@@ -318,45 +318,47 @@ body.touchui.upright #xp{width:calc(min(140px,32vw)*var(--uis,1))}
 .card .bad{color:#ff7a7a}.card .good{color:#a7f070}
 .stat{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #241c2e;font-size:20px}
 .stat .pl{width:34px;height:34px;padding:0;font-size:22px}
-/* ---- the Tree of Aranya (tree.js): the skill page, over the whole window. The world (.tworld) is moved and scaled by tree.js; --lz is
-   1/zoom, so names and tap targets keep their size on the screen. Art: batch 37 (--tfimg frames, --tbimg bloom, --tsimg blossoms) */
-#modal.treeon{padding:0;background:#160308}
-.treep{position:relative;width:100%;height:100%;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;background:#3c060d}
+/* ---- the Tree of Aranya (tree.js): the skill page, over the whole window, the tree on black (Mathis, 2026-11-29). tree.js draws the wood
+   on the view's canvas (.twood) and moves the world (.tworld: nodes, names, blossoms) over it with a plain shift; the zoom (--z) places and
+   sizes each thing in it on its own (--x, --y: its middle in world px), so the world is never one big scaled layer: Safari keeps a
+   scaled layer at the screen's full sharpness in its own unscaled size (zoomed out, hundreds of MB on an iPhone). --lz is 1/zoom, so
+   tap targets keep their size on the screen. Art: batch 37 (--tfimg frames, --tbimg bloom, --tsimg blossoms, --tpimg pictures).
+   No CSS filters or endless animations on the nodes: on an iPhone each one is drawn apart, again and again */
+#modal.treeon{padding:0;background:#030203}
+.treep{position:relative;width:100%;height:100%;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;background:#040303}
 .duo .side > .treep{align-self:stretch}
 .duo .side[data-hero="0"] > .treep{box-shadow:inset 0 0 0 2px rgba(255,205,117,.55)}
 .duo .side[data-hero="1"] > .treep{box-shadow:inset 0 0 0 2px rgba(125,249,255,.55)}
-.tview{position:absolute;inset:0;overflow:hidden;background-color:#3c060d;background-repeat:repeat;cursor:grab;touch-action:none}
+.tview{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse 75% 65% at 50% 55%,#0f0c0b 0,#070505 55%,#020102 100%);cursor:grab;touch-action:none}
 .tview.pan{cursor:grabbing}
-.tview::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 80% 75% at 50% 50%,rgba(12,0,3,0) 58%,rgba(12,0,3,.5) 100%)}
-.tworld{position:absolute;left:0;top:0;transform-origin:0 0}
-.treep.moving .tworld{will-change:transform}
-.twood{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.tworld{position:absolute;left:0;top:0;width:1300px;height:1300px;transform-origin:0 0;will-change:transform;--z:1}
+.tworld .tn,.tdeco i,.tbloom{left:0;top:0;transform-origin:50% 50%;transform:translate(calc(var(--x)*var(--z)*1px - 50%),calc(var(--y)*var(--z)*1px - 50%)) scale(var(--z)) rotate(var(--r,0deg))}
+.twood{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 .tnodes,.tdeco,.tfx{position:absolute;left:0;top:0;width:0;height:0}
 .tdeco,.tfx{pointer-events:none}
 .tdeco i{position:absolute;background-image:var(--tsimg);background-repeat:no-repeat}
-.tn{position:absolute;padding:0;margin:0;border:0;border-radius:50%;background:#1d060a;isolation:isolate;-webkit-touch-callout:none;touch-action:none;cursor:pointer}
+.tn{position:absolute;padding:0;margin:0;border:0;border-radius:50%;background:#0b0807;isolation:isolate;-webkit-touch-callout:none;touch-action:none;cursor:pointer}
 .tn::before{content:'';position:absolute;inset:calc(-7px*var(--lz,1));border-radius:50%}
 .tn .tp{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;display:block;pointer-events:none;image-rendering:auto}
 .tsp{background-image:var(--tpimg);background-size:800% 400%;background-repeat:no-repeat}
 .tn .tf{position:absolute;pointer-events:none;background-image:var(--tfimg);background-repeat:no-repeat}
-.tn.k-bud{background:radial-gradient(circle at 50% 45%,#4a1c12 0,#1d060a 75%)}
-.tn.k-bud.s-on{background:radial-gradient(circle at 45% 40%,#fffbe6 0,#ffe39a 38%,#d9a54e 75%,#8a5a22 100%)}
-.tn.k-bud.s-av,.tn.k-bud.s-pick{background:radial-gradient(circle at 50% 45%,#8a5a22 0,#3a1408 80%)}
+.tn.k-bud{background:radial-gradient(circle at 42% 38%,#4b3f35 0,#1f1915 58%,#0b0807 100%)}
+.tn.k-bud.s-on{background:radial-gradient(circle at 50% 46%,#fff0c4 0,#f0c26a 24%,#93642a 60%,#241810 100%)}
+.tn.k-bud.s-av,.tn.k-bud.s-pick{background:radial-gradient(circle at 45% 40%,#a2722e 0,#40291a 80%)}
 .tn.s-av::after,.tn.s-pick::after,.tn.s-on.k-bud::after{content:'';position:absolute;inset:-45%;border-radius:50%;z-index:-1;pointer-events:none;background:radial-gradient(circle,rgba(255,214,120,.75) 0,rgba(255,200,100,.28) 45%,rgba(255,200,100,0) 70%)}
-.tn.s-av::after,.tn.s-pick::after{animation:tglow 1.6s ease-in-out infinite}
-.tn.s-on.k-bud::after{inset:-30%;opacity:.55}
-@keyframes tglow{0%,100%{opacity:.3}50%{opacity:1}}
-.tn.s-next .tp{filter:brightness(.8) saturate(.85)}
-.tn.s-lock .tp{filter:grayscale(.85) brightness(.42)}
-.tn.s-lock .tf,.tn.s-next .tf{filter:brightness(.62) saturate(.7)}
-.tn.s-dead{opacity:.5}.tn.s-dead .tp{filter:grayscale(1) brightness(.35)}.tn.s-dead .tf{filter:grayscale(.8) brightness(.45)}
-.tn.k-ult.s-lock .tp{filter:grayscale(.6) brightness(.5)}
-.tn.sel .tf{filter:brightness(1.3) drop-shadow(0 0 5px #ffe9a8)}
-.tn.sel{box-shadow:0 0 0 calc(2px*var(--lz,1)) #fff3c0}
-.tn .tf.tchain,.tn.s-lock .tf.tchain{filter:none}
+.tn.s-av::after,.tn.s-pick::after{opacity:.85}
+.tn.s-on.k-bud::after{inset:-30%;opacity:.4}
+.tn .tdim{position:absolute;inset:0;border-radius:50%;pointer-events:none;display:none}
+.tn.s-next .tdim{display:block;background:rgba(8,6,5,.22)}
+.tn.s-lock .tdim{display:block;background:rgba(8,6,5,.6)}
+.tn.k-ult.s-lock .tdim{background:rgba(8,6,5,.5)}
+.tn.s-dead .tdim{display:block;background:rgba(6,4,4,.74)}
+.tn.s-lock .tf,.tn.s-next .tf{opacity:.62}.tn.s-dead .tf{opacity:.4}
+.tn.sel{box-shadow:0 0 0 calc(2px*var(--lz,1)) #fff3c0,0 0 calc(14px*var(--lz,1)) rgba(255,233,168,.55)}
+.tn .tf.tchain,.tn.s-lock .tf.tchain{opacity:1}
 .tn .tchain.brk{animation:tchain 1.2s ease-in .25s forwards}
 @keyframes tchain{0%{transform:scale(1);opacity:1}25%{transform:scale(.96) rotate(-2deg);opacity:1}100%{transform:scale(1.4) rotate(10deg);opacity:0}}
-.tl{position:absolute;transform-origin:0 0;transform:scale(var(--lz,1)) translate(var(--tx,-50%),var(--ty,5px));white-space:nowrap;text-align:center;pointer-events:none;color:#f3e2b8;line-height:1;font-size:19px;text-shadow:0 2px 0 #000,0 0 5px #000,0 0 2px #000}
+.tl{position:absolute;left:0;top:0;transform:translate(calc(var(--x)*var(--z)*1px),calc(var(--y)*var(--z)*1px)) translate(var(--tx,-50%),var(--ty,5px));white-space:nowrap;text-align:center;pointer-events:none;color:#f3e2b8;line-height:1;font-size:19px;text-shadow:0 2px 0 #000,0 0 5px #000,0 0 2px #000}
 .tl b{display:block;font-family:"Pirata One",serif;font-weight:normal;font-size:25px;color:#ffe39a;letter-spacing:.03em}
 .tl small{display:block;font-size:17px;color:#e6cf9a;margin-top:1px}
 .tl .g{color:#a7f070}
@@ -366,7 +368,7 @@ body.touchui.upright #xp{width:calc(min(140px,32vw)*var(--uis,1))}
 .tl.rt{font-size:19px;color:#f1dcae}.tl.rt small{font-size:15px;color:#c9a870}
 .tl.l1,.tl.l2{display:none}
 .treep.zl1 .tl.l1,.treep.zl2 .tl.l2{display:block}
-.thead{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:calc(6px + var(--st)) calc(10px + var(--sr)) 16px calc(12px + var(--sl));background:linear-gradient(rgba(20,4,8,.94),rgba(20,4,8,.7) 62%,rgba(20,4,8,0));pointer-events:none}
+.thead{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:calc(6px + var(--st)) calc(10px + var(--sr)) 16px calc(12px + var(--sl));background:linear-gradient(rgba(5,4,4,.94),rgba(5,4,4,.7) 62%,rgba(5,4,4,0));pointer-events:none}
 .thead > *{pointer-events:auto}
 .thead h2{margin:0;font-family:"Pirata One",serif;font-weight:normal;font-size:32px;color:var(--gold);text-shadow:2px 2px 0 #000;white-space:nowrap}
 .tpts{font-size:21px;color:#ffe39a;background:rgba(29,12,14,.9);border:2px solid #c08a3e;border-radius:6px;padding:1px 9px;white-space:nowrap}
@@ -374,11 +376,11 @@ body.touchui.upright #xp{width:calc(min(140px,32vw)*var(--uis,1))}
 .thint{flex:1;min-width:0;font-size:17px;color:#d7c39a;text-shadow:0 2px 0 #000;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tbtn{width:42px;height:42px;flex:none;padding:0;border:2px solid #8a6a32;background:rgba(28,12,14,.9);color:#ffcd75;font-size:26px;line-height:1;border-radius:6px;box-shadow:0 2px 0 #000;display:flex;align-items:center;justify-content:center}
 .tbtn.x{color:#eadcc4}
-.tmap{position:absolute;right:calc(10px + var(--sr));top:calc(66px + var(--st));z-index:3;width:150px;height:150px;background:rgba(30,5,9,.85);border:2px solid #8a6a32;border-radius:6px;box-shadow:0 2px 0 #000;touch-action:none;cursor:pointer}
+.tmap{position:absolute;right:calc(10px + var(--sr));top:calc(66px + var(--st));z-index:3;width:150px;height:150px;background:rgba(8,6,6,.88);border:2px solid #8a6a32;border-radius:6px;box-shadow:0 2px 0 #000;touch-action:none;cursor:pointer}
 .tbar{position:absolute;left:50%;bottom:calc(8px + var(--sb));transform:translateX(-50%);z-index:3;padding:7px 10px 8px;background:rgba(12,6,12,.92);border:2px solid #5a3a2a;border-radius:8px;box-shadow:0 0 0 2px #000}
 .tbar .lrow{gap:8px}
 .tmsg{font-size:16px;color:var(--gold);text-align:center;margin-top:5px;max-width:330px}
-.tcard{position:absolute;left:0;top:0;z-index:4;width:min(330px,calc(100% - 16px));max-height:calc(100% - 120px);overflow-y:auto;padding:10px 12px;background:linear-gradient(rgba(30,14,20,.97),rgba(18,8,12,.97));border:2px solid #c08a3e;border-radius:8px;box-shadow:0 0 0 2px #000,0 10px 30px #000;font-size:18px;line-height:1.1;-webkit-overflow-scrolling:touch}
+.tcard{position:absolute;left:0;top:0;z-index:4;width:min(330px,calc(100% - 16px));max-height:calc(100% - 120px);overflow-y:auto;padding:10px 12px;background:linear-gradient(rgba(22,17,16,.97),rgba(11,8,8,.97));border:2px solid #c08a3e;border-radius:8px;box-shadow:0 0 0 2px #000,0 10px 30px #000;font-size:18px;line-height:1.1;-webkit-overflow-scrolling:touch}
 .tcard .tcx{position:absolute;right:6px;top:6px;width:30px;height:30px;font-size:17px}
 .tch{display:flex;gap:10px;align-items:center;padding-right:34px;margin-bottom:6px}
 .tch .tp{width:48px;height:48px;border-radius:50%;border:2px solid #c08a3e;flex:none;image-rendering:auto}
@@ -687,7 +689,7 @@ setTimeout(stInit, 0);
 // ---- Report a bug / share an idea. Each report is posted to Mathis's Google Form (its answers fill a Google Sheet that Claude reads).
 // REPORT.form: the form's /formResponse address; REPORT.f: the entry ids of its questions. Empty = not wired yet: reports wait on the device.
 const REPORT = {form:'https://docs.google.com/forms/d/e/1FAIpQLScxkx9EH5JrIl3sv-kmJCeBhfmK7VFl6_9q2C7KEp91dp3fpg/formResponse', f:{kind:'entry.1266972860', text:'entry.559001655', contact:'entry.927686679', info:'entry.1743785591'}};
-const GAME_VER = '0.1.65';
+const GAME_VER = '0.1.66';
 const ERRLOG = [];
 window.addEventListener('error', e => { ERRLOG.push(String(e.message || e).slice(0, 160) + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '')); if(ERRLOG.length > 5) ERRLOG.shift(); });
 
@@ -8952,25 +8954,29 @@ addEventListener('wheel', e => {
 }, {passive:false});
 
 // ============ THE TREE OF ARANYA: the skill page (2026-11-28, Mathis) ============
-// The pale gold tree on the Aranyan Guard's crimson banner (trailer, Bane War shot). It opens over the whole window and is much bigger
-// than it: drag (or WASD / the arrows, or a controller's right stick) to move round it in every direction, pinch or the mouse wheel
-// (L2 / R2) to zoom, tap the small map to jump there. One shape for every hero (aranyaLayout); each hero has a tree of their own:
+// The tree on the Aranyan Guard's banner (trailer, Bane War shot), grown real: an old dark tree standing in the black (Mathis,
+// 2026-11-29: not the banner's gold on crimson, which looked tacky). It opens over the whole window and is much bigger than it: drag (or
+// WASD / the arrows, or a controller's right stick) to move round it in every direction, pinch or the mouse wheel (L2 / R2) to zoom, tap
+// the small map to jump there. One shape for every hero (aranyaLayout); each hero has a tree of their own:
 //  - the heart: the hero's portrait at the foot of the trunk, where the roots meet it
 //  - the crown: four great limbs, one per skill, left to right in the order the hero gets them. Each carries ranks 1-5 (the skill's
 //    blossom, then buds); at rank 5 it forks into two twists (data.js TWISTS). Rank 6 on one side picks that twist for good (the other
 //    twig goes dark; the Cleansing Ritual opens it again) and ranks 6-10 grow up it
-//  - the leader, straight up the middle, carries the ultimate to the top (it opens by itself at level 30, free)
+//  - the trunk grows on up the middle as the leader and carries the ultimate at the top (it opens by itself at level 30, free)
 //  - seven roots below, three nodes each, the third a bigger bonus (data.js ROOTS), the same for every hero
 // A node can be learned once the one below it is learned; a skill point every level up to 50, no level limits.
-// The branches are drawn here (SVG ribbons through every node, sharp at any zoom) and painted with ChatGPT's gold wood; everything else is
-// ChatGPT's art (batch 37 part 1, assets/tree, made ready by tools_tree_art.py: the banner's cloth, the wood, the node frames, the bloom
-// when a node is learned, the blossoms and leaves on learned wood). The five-slot bar sits along the bottom: drag a blossom or the
-// ultimate onto a slot, or tap a node and pick its slot in its card.
+// The tree itself is ChatGPT's painting (batch 38: a real old tree painted over this layout, tools_tree38.py, see "drawing"); the rest is
+// ChatGPT's art too (batch 37, assets/tree, made ready by tools_tree_art.py: the node frames, the bloom when a node is learned, the
+// blossoms on learned wood, the twists' and roots' pictures). The five-slot bar sits along the bottom: drag a blossom or the ultimate
+// onto a slot, or tap a node and pick its slot in its card.
 
-// ---------- the shape. Units: CSS px at zoom 1, y grows down; the heart at (0, 0), the trunk's crotch at (0, -440) ----------
+// ---------- the shape. Units: CSS px at zoom 1, y grows down; the heart at (0, 0), the limbs leave the trunk between y -370 and -455 ----------
 // nodes: {id, kind:'heart'|'skill'|'bud'|'twist'|'ult'|'root'|'rootn', x, y, r, parent, kids, limb, rank, side, root, seg}
 //   seg: the centreline of the wood between the node below and this one ([x, y, w] points), for the light that fills a learned branch
 // wood: [{pts:[[x, y, w], ...], deco, tag}] tapered ribbons drawn under the nodes (tag 'li'+side: a twist's twig and its twigs)
+// each node's small move across its branch onto the painted wood's middle (tools_tree38.py writes this line: GPT's branches wander a few
+// px off the layout's centrelines)
+const TREE_NUDGE = {s0_1:[2, -4.5], s0_4:[-1.5, 3.5], s0_5:[2.5, -8.5], s0a_6:[1, -3.5], s0a_8:[-1.5, 7], s1_2:[-9.5, 8.5], s1_3:[-7.5, 5], s1_4:[-5.5, 3.5], s1b_6:[-5, 1], s1b_7:[-3, 0.5], s1b_8:[4.5, -0.5], s1b_10:[3, -0.5], s2_1:[-8.5, -6], s2_2:[-3, -2], s2_3:[-8.5, -5.5], s2_4:[4, 3], s2a_6:[-4.5, -1.5], s2a_8:[-5, -1], s2a_9:[-4.5, -1], s2b_7:[-2.5, -4.5], s3_2:[2, 4.5], s3_3:[1.5, 3.5], s3_4:[-7, -13.5], s3_5:[-6.5, -4.5], s3a_7:[-6, -3.5], s3a_10:[4.5, 2], s3b_6:[-1, -3.5], r0_1:[-0.5, -3], r0_3:[-7.5, -8.5], r1_2:[-12, -9.5], r1_3:[-7, -6.5], r2_3:[-9.5, -5.5], r3_1:[5, 1.5], r3_2:[-7, -1.5], r3_3:[-11, -2], r4_1:[-6.5, 3], r4_2:[-6.5, 3], r4_3:[3.5, -2], r5_1:[-4.5, 6], r6_1:[-1, 4], r6_2:[4.5, -6.5], r6_3:[-2, 2.5]};
 function aranyaLayout(){
   const D = Math.PI/180, N = [], wood = [], byId = {};
   const add = n => { n.kids = []; N.push(n); byId[n.id] = n; if(n.parent && byId[n.parent]) byId[n.parent].kids.push(n.id); return n; };
@@ -8979,6 +8985,12 @@ function aranyaLayout(){
     const n = Math.max(4, Math.ceil(len/8)), pts = [[x, y, w0]]; let px = x, py = y;
     for(let i = 1; i <= n; i++){ const t = i/n, aa = a + bend*t + wob*Math.sin(t*Math.PI*2 + seed)*0.5;
       px += Math.cos(aa)*len/n; py += Math.sin(aa)*len/n; pts.push([px, py, w0 + (w1 - w0)*t]); }
+    return pts;
+  }
+  // the same, its heading also wandering on a few waves ([amount, times along it, phase]; it still sets off heading a), w(t) its width
+  function gnarl(x, y, a, len, bend, waves, w){
+    const n = Math.max(4, Math.ceil(len/8)), pts = [[x, y, w(0)]], h = t => waves.reduce((s, [A, f, p]) => s + A*(Math.sin(t*f*Math.PI*2 + p) - Math.sin(p)), a + bend*t);
+    for(let i = 1; i <= n; i++){ const t = i/n, aa = h(t - 0.5/n); x += Math.cos(aa)*len/n; y += Math.sin(aa)*len/n; pts.push([x, y, w(t)]); }
     return pts;
   }
   const at = (pts, d) => {   // the point, heading and width at distance d along a sampled curve
@@ -8998,21 +9010,20 @@ function aranyaLayout(){
       twiglet(e[0], e[1], m.a + 22*D, l*0.5, Math.max(1.4, e[2]*1.1), depth - 1, seed + 2, tag); }
   }
   add({id:'heart', kind:'heart', x:0, y:0, r:64});
-  const C = {x:0, y:-440};
-  // the trunk: two strands, like the banner's (the light climbs a straight line between them)
-  wood.push({pts:curve(-12, 40, -90*D - 2*D, 484, 3*D, 104, 70, 0.02, 1)});
-  wood.push({pts:curve(14, 40, -90*D + 3*D, 484, -4*D, 70, 50, 0.03, 2), strand:1});
-  const trunk = curve(0, -30, -90*D, 410, 0, 64, 50);
-  // the leader: straight up to the ultimate
-  const lead = curve(C.x, C.y + 10, -90*D, 700, 0, 46, 24, 0.035, 3); wood.push({pts:lead});
-  const ue = lead[lead.length - 1]; add({id:'ult', kind:'ult', x:ue[0], y:ue[1] - 6, r:58, parent:'heart', seg:lead.slice(0, -4)});
-  twiglet(ue[0], ue[1] - 40, -90*D - 22*D, 120, 10, 2, 5); twiglet(ue[0], ue[1] - 40, -90*D + 22*D, 120, 10, 2, 6);
-  // four skill limbs: ranks 1-5 on the limb, then a fork into two twigs (twist a, b) with ranks 6-10
-  const LIMBS = [{a:-164, bend:16, tw:[-18, 21]}, {a:-124, bend:7, tw:[-21, 19]}, {a:-56, bend:-7, tw:[-19, 21]}, {a:-16, bend:-16, tw:[-21, 18]}];
+  // the trunk: one old trunk, flaring at its foot and wandering a little as it climbs, that grows on up the middle as the leader to the
+  // ultimate; the four limbs leave it at different heights and angles and each bends its own way (a real tree's shape, not an emblem's)
+  const SL = 1182, stem = gnarl(2, 46, -88*D, SL, 0, [[3.5*D, 0.6, 3.6], [2.2*D, 1.5, 2.4], [1.1*D, 3.2, 0.3]], t => 30 + 110*Math.pow(1 - t, 1.2) + 26*Math.exp(-t/0.05));
+  wood.push({pts:stem});
+  // four skill limbs (d: where each leaves the trunk): ranks 1-5 on the limb, then a fork into two twigs (twist a, b) with ranks 6-10
+  const LIMBS = [{d:420, a:-160, bend:18, tw:[-17, 22], wv:[[5*D, 0.8, 1.1], [2.5*D, 2.2, 0.2]]}, {d:500, a:-129, bend:7, tw:[-23, 17], wv:[[4*D, 0.9, 2.8], [2*D, 2.6, 1.5]]},
+                 {d:478, a:-52, bend:-10, tw:[-15, 24], wv:[[4.5*D, 0.7, 4.0], [2.2*D, 2.4, 0.6]]}, {d:445, a:-21, bend:-15, tw:[-22, 16], wv:[[5*D, 0.85, 5.2], [2.4*D, 2.0, 3.3]]}];
   const R1 = [246, 336, 418, 500, 582], R2 = [126, 208, 288, 368, 448];
+  const top = Math.max(...LIMBS.map(Lb => Lb.d)), trunk = cut(stem, 0, top), ue = stem[stem.length - 1];   // trunk: lit when anything is learned
+  add({id:'ult', kind:'ult', x:ue[0], y:ue[1] - 6, r:58, parent:'heart', seg:cut(stem, top, SL - 32)});
+  twiglet(ue[0], ue[1] - 40, -90*D - 22*D, 120, 10, 2, 5); twiglet(ue[0], ue[1] - 40, -90*D + 22*D, 120, 10, 2, 6);
   const twigs = [];
   LIMBS.forEach((Lb, li) => {
-    const pts = curve(C.x, C.y, Lb.a*D, 612, Lb.bend*D, 60, 26, 0.03, li + 7); wood.push({pts});
+    const o = at(stem, Lb.d), w0 = o.w*0.8, pts = gnarl(o.x, o.y, Lb.a*D, 612, Lb.bend*D, Lb.wv, t => w0 + (26 - w0)*Math.pow(t, 0.8)); wood.push({pts});
     let par = 'heart', d0 = 0;
     R1.forEach((d, k) => { const p = at(pts, d), id = `s${li}_${k + 1}`;
       add({id, kind:k === 0 ? 'skill' : 'bud', x:p.x, y:p.y, r:k === 0 ? 42 : 20, parent:par, limb:li, rank:k + 1, seg:cut(pts, d0, d)}); par = id; d0 = d; });
@@ -9030,19 +9041,27 @@ function aranyaLayout(){
     [150, 455].forEach((d, j) => { const p = at(pts, d); twiglet(p.x, p.y, p.a + (j % 2 ? 1 : -1)*(Lb.a < -90 ? 1 : -1)*62*D, 92, 9, 1, li*7 + j, undefined, (p.w/2 - 3.5)/Math.sin(62*D)); });
   });
   // seven roots, three nodes each (the third bigger: a notable bonus); left to right as data.js ROOTS lists them
-  const ROOTA = [{a:172, b:-26}, {a:148, b:-20}, {a:122, b:-12}, {a:90, b:0}, {a:58, b:12}, {a:32, b:20}, {a:8, b:26}], RR = [130, 222, 318], tips = [];
+  // (each its own length and thickness, the outer two the biggest: they hold the tree up)
+  const ROOTA = [{a:176, b:-36, l:420, w:60}, {a:150, b:-15, l:400, w:44}, {a:124, b:-12, l:405, w:52}, {a:90, b:4, l:395, w:42}, {a:63, b:11, l:410, w:50}, {a:36, b:23, l:400, w:44}, {a:5, b:32, l:425, w:62}];
+  const RR = [130, 222, 318], tips = [];
   ROOTA.forEach((Rt, ri) => {
-    const sx = (Rt.a - 90)*-0.55, pts = curve(sx, 22, Rt.a*D, 400, Rt.b*D, 52, 12, 0.09, ri + 11); wood.push({pts});
+    const sx = (Rt.a - 90)*-0.55, pts = gnarl(sx, 22, Rt.a*D, Rt.l, Rt.b*D, [[7*D, 0.9, ri*1.7], [3*D, 2.3, ri*2.9 + 1]], t => 11 + (Rt.w - 11)*Math.pow(1 - t, 1.6)); wood.push({pts});
     let par = 'heart', d0 = 0;
     RR.forEach((d, k) => { const p = at(pts, d), id = `r${ri}_${k + 1}`;
       add({id, kind:k === 2 ? 'rootn' : 'root', x:p.x, y:p.y, r:k === 2 ? 30 : 20, parent:par, root:ri, rank:k + 1, seg:k ? cut(pts, d0, d) : [[0, 0, 40]].concat(cut(pts, 0, d))}); par = id; d0 = d; });
-    const e = pts[pts.length - 1], m = at(pts, 380); tips[ri] = {x:e[0], y:e[1]};
+    const e = pts[pts.length - 1], m = at(pts, Rt.l - 20); tips[ri] = {x:e[0], y:e[1]};
     twiglet(e[0], e[1], m.a - 24*D, 70, 7, 1, ri, undefined, 2.5); twiglet(e[0], e[1], m.a + 26*D, 60, 6, 1, ri + 2, undefined, 2.5);
   });
   [-150, -30].forEach((a, j) => twiglet(j ? 30 : -30, 30, a*D, 60, 8, 1, j + 20));   // short rootlets off the trunk's foot
+  const NUD = typeof TREE_NUDGE === 'object' ? TREE_NUDGE : {}; for(const n of N){ const m = NUD[n.id]; if(m){ n.x += m[0]; n.y += m[1]; } }   // (onto the painting)
   // where each twist's name goes: on the side away from its sister twist
   for(const n of N) if(n.kind === 'twist'){ const s = byId[n.id.replace(/([ab])_6$/, (_, c) => (c === 'a' ? 'b' : 'a') + '_6')], vx = n.x - s.x, vy = n.y - s.y, vl = Math.hypot(vx, vy) || 1;
     n.lab = {x:n.x + vx/vl*(n.r + 10), y:n.y + vy/vl*(n.r + 10), ux:vx/vl, uy:vy/vl}; }
+  // a root's name: out past the root's end, along it (below it, an outer root's name ran into its neighbour's frame)
+  for(const n of N) if(n.kind === 'rootn'){ const p = byId[n.parent], vx = n.x - p.x, vy = n.y - p.y, vl = Math.hypot(vx, vy) || 1;
+    n.lab = {x:n.x + vx/vl*(n.r + 8), y:n.y + vy/vl*(n.r + 8), ux:vx/vl, uy:vy/vl}; }
+  // a skill's name hangs below its frame, but the two steep inner limbs have the lower limbs' frames below them: theirs go beside, outward
+  LIMBS.forEach((Lb, li) => { if(Math.abs(Lb.a + 90) < 50) byId[`s${li}_1`].labSide = Lb.a < -90 ? -1 : 1; });
   const bad = [];   // nodes too close together (a check while the shape is tuned)
   for(let i = 0; i < N.length; i++) for(let j = i + 1; j < N.length; j++){ const a = N[i], b = N[j], d = Math.hypot(a.x - b.x, a.y - b.y); if(d < a.r + b.r + 12) bad.push([a.id, b.id, Math.round(d)]); }
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
@@ -9061,7 +9080,6 @@ function ribbonPath(pts){
   const e = pts[pts.length - 1], r = (e[2]/2).toFixed(1);
   return 'M' + L.map(f).join('L') + `A${r} ${r} 0 0 1 ` + f(Rr[Rr.length - 1]) + 'L' + Rr.reverse().map(f).join('L') + 'Z';
 }
-const linePath = pts => 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L');
 
 // ---------- the art (batch 37 part 1) ----------
 const TREE_ART = 'assets/tree/';
@@ -9075,7 +9093,7 @@ function treeFrame(cell, r, cls = 'tf'){   // a frame round a node of radius r: 
 function treeHash(str){ let h = 2166136261; for(let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); h ^= h >>> 15; return (h >>> 0)/4294967296; }
 
 // ---------- the rules (data.js TWISTS, ROOTS; points: core.js gainXP) ----------
-const TREE = {L:null, views:new WeakMap(), live:new Set(), raf:0, t:0};
+const TREE = {L:null, views:new WeakMap(), live:new Set(), raf:0, t:0, sapGeo:new WeakMap(), lit:new Map()};
 function treeL(){ return TREE.L || (TREE.L = aranyaLayout()); }
 function treeSkill(P, n){ return n && n.limb != null ? CLASSES[P.cls].skills[n.limb] : null; }
 // what a node is for this hero: 'on' learned, 'av' can be learned now, 'next' its turn but no point to spend, 'lock' the one below
@@ -9118,44 +9136,82 @@ function treeTap(id){
 }
 
 // ---------- drawing ----------
-const TREE_LZ = [0.3, 0.46];   // below these zooms the names are hidden (skills and the ultimate; twists and roots)
-const TREE_GRAIN = 12, TREE_BARK = [270, 300];   // grain directions (every 15 degrees); the wood's tile in world px (tree_bark.webp is 848 x 943)
-function treeWoodSVG(){
-  // layers: the dark outline round everything; the wood; a darker rim inside each thick branch (drawn as the whole branch darkened,
-  // then the wood again a little narrower, so where branches meet the rims vanish and only the outside edge keeps one); the fine
-  // twigs (no rim); a pale gold wash; a soft light down the middle of each thick branch
-  if(TREE.wood) return TREE.wood; const L = treeL(), B = L.bounds, st = 180/TREE_GRAIN, mk = () => Array.from({length:TREE_GRAIN}, () => []);
-  const full = mk(), inner = mk(), fine = mk(); let thick = '', thin = '', hi = '', seam = '';
-  for(const w of L.wood){ const a = w.pts[0], e = w.pts[w.pts.length - 1], t = Math.atan2(e[1] - a[1], e[0] - a[0])*180/Math.PI - 90;   // the grain runs down the picture: turned to run along the branch
-    const k = Math.round((((t % 180) + 180) % 180)/st) % TREE_GRAIN, d = ribbonPath(w.pts), ww = w.pts.reduce((s, p) => s + p[2], 0)/w.pts.length;
-    if(ww < 9){ fine[k].push(d); thin += `<path d="${d}"/>`; continue; }
-    full[k].push(d); thick += `<path d="${d}"/>`;
-    inner[k].push(ribbonPath(w.pts.map(p => [p[0], p[1], Math.max(0.8, p[2] - 2*Math.min(2.5, p[2]*0.18))])));
-    hi += `<path d="${linePath(w.pts.slice(1, -2))}" stroke-width="${(ww*0.16).toFixed(1)}"/>`;
-    if(w.strand){ const q = []; for(let i = 0; i < w.pts.length*0.82; i++){ const p0 = w.pts[Math.max(0, i - 1)], p1 = w.pts[Math.min(w.pts.length - 1, i + 1)], dx = p1[0] - p0[0], dy = p1[1] - p0[1], l = Math.hypot(dx, dy) || 1;
-      q.push([w.pts[i][0] - (-dy/l)*w.pts[i][2]/2, w.pts[i][1] - (dx/l)*w.pts[i][2]/2]); }   // the line between the trunk's two strands
-      seam += `<path d="${linePath(q)}"/>`; }
-  }
-  const fills = by => by.map((ds, k) => ds.length ? `<g fill="url(#tbk${k})">${ds.map(d => `<path d="${d}"/>`).join('')}</g>` : '').join('');
-  const pat = full.map((_, k) => `<pattern id="tbk${k}" patternUnits="userSpaceOnUse" width="${TREE_BARK[0]}" height="${TREE_BARK[1]}" patternTransform="rotate(${k*st})"><image href="${TREE_ART}tree_bark.webp" width="${TREE_BARK[0]}" height="${TREE_BARK[1]}" preserveAspectRatio="none"/></pattern>`).join('');
-  return TREE.wood = `<defs>${pat}<linearGradient id="tgold" x1="0" y1="${B.y0}" x2="0" y2="${B.y1}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f4e6b8"/><stop offset=".5" stop-color="#e2cb92"/><stop offset="1" stop-color="#c9ab6a"/></linearGradient></defs>`
-    + `<g fill="#26080b" stroke="#26080b" stroke-linejoin="round"><g stroke-width="7">${thick}</g><g stroke-width="3.5">${thin}</g></g>`
-    + fills(full) + `<g fill="#4a2a08" opacity=".5">${thick}</g>` + fills(inner) + fills(fine)
-    + `<g fill="url(#tgold)" opacity=".34">${thick}${thin}</g>`
-    + (seam ? `<g fill="none" stroke="#4a2a08" stroke-opacity=".55" stroke-width="3" stroke-linecap="round">${seam}</g>` : '')
-    + `<g fill="none" stroke="#fff4d0" opacity=".3" stroke-linecap="round" stroke-linejoin="round">${hi}</g>`;
+const TREE_LZ = [0.34, 0.58];   // below these zooms the names are hidden (skills and the ultimate; twists and roots)
+// The tree is ChatGPT's painting (batch 38 part 1: the tree painted in three overlapping windows of this layout, joined by tools_tree38.py
+// into assets/tree/tree38.webp; TREE_PAINT: the world rect it covers and its picture px a world px), drawn on a canvas the size of the
+// view (.twood, under the nodes) again whenever the view moves or the hero's tree changes, with the light of the learned wood on it.
+// Until 0.1.65 the branches were SVG paths filled with an SVG <pattern> of a bark picture, and iOS Safari keeps its own copy of the
+// pattern for every path it fills, at the screen's full sharpness and zoom: the tree asked an iPhone for hundreds of MB at the first
+// view and GBs zoomed in, so it slowed down, the game restarted and the page said "Couldn't load" (Mathis, 2026-11-29). The memory now
+// is the same at every zoom: the painting (about 12 MB once decoded), the hero's lit copy of it (as much again), both kept only while the
+// page is open, and a canvas the size of the view.
+const TREE_PAINT = {src:'tree38.webp', x0:-1192.5, y0:-1543.75, s:0.8};
+function treePaintImg(){   // the painting once it's in (null till then: every open tree is drawn again when it comes)
+  let im = TREE.img; if(!im){ im = TREE.img = new Image(); im.onload = () => { if(TREE.img === im) for(const T of TREE.live) treeApply(T); }; im.src = TREE_ART + TREE_PAINT.src; }
+  return im.complete && im.naturalWidth ? im : null;
 }
-// the light in the learned wood, and the dark of a twist not taken
-function treeSapSVG(P){
-  const L = treeL(); let glow = '', dark = '';
-  const any = CLASSES[P.cls].skills.some(s => P.skills[s.id] > 0) || P.lvl >= ULTIMATES[P.cls].req;
-  if(any) glow += linePath(L.trunk);
+function treeLetGo(){   // (the page closed: the painting and the lit copies let go)
+  if(TREE.img){ TREE.img.onload = null; TREE.img.removeAttribute('src'); TREE.img = null; }
+  for(const l of TREE.lit.values()) l.cv.width = l.cv.height = 0; TREE.lit.clear();
+}
+// while the painting loads: the layout's own branches, plain dark wood
+function treeSil(){ return TREE.sil || (TREE.sil = new Path2D(treeL().wood.map(w => ribbonPath(w.pts)).join(''))); }
+// the light in the learned wood (from the heart up the trunk and out along every learned branch, as if it glowed inside), and the dark
+// of a twist not taken; Path2D made again only when the hero's tree changes. The painted branches run up to about 15 px off the layout's
+// centrelines and are wider than its widths (the trunk by about 50 px a side, a limb by 20), so the light is three ever wider bands, soft
+// at its edge, cut to the painted wood
+function treeSapGeo(P){
+  const L = treeL(), key = P.cls + ':' + P.lvl + ':' + L.nodes.map(n => treeState(P, n)[0]).join(''); let g = TREE.sapGeo.get(P);
+  if(g && g.key === key) return g;
+  const band = (seg, f) => ribbonPath(seg.map(q => [q[0], q[1], f(q[2])])), F = [w => w*1.6 + 12, w => w*1.3 + 8, w => w*1.05 + 4, w => w*0.2];
+  let b = F.map(() => ''), dark = ''; const light = seg => { b = b.map((s, i) => s + band(seg, F[i])); };
+  if(CLASSES[P.cls].skills.some(s => P.skills[s.id] > 0) || P.lvl >= ULTIMATES[P.cls].req) light(L.trunk);
   for(const n of L.nodes){ if(!n.seg) continue; const st = treeState(P, n);
-    if(st === 'on') glow += linePath(n.seg);
-    if(st === 'dead' && n.kind === 'twist'){ const tag = n.limb + n.side; for(const w of L.wood) if(w.tag === tag) dark += `<path d="${ribbonPath(w.pts)}"/>`; } }
-  return (dark ? `<g fill="#14040a" opacity=".62">${dark}</g>` : '')
-    + (glow ? `<path d="${glow}" fill="none" stroke="#ffcf5a" stroke-opacity=".38" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="${glow}" fill="none" stroke="#fff1c4" stroke-opacity=".9" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>` : '');
+    if(st === 'on') light(n.seg);
+    if(st === 'dead' && n.kind === 'twist'){ const tag = n.limb + n.side; for(const w of L.wood) if(w.tag === tag) dark += band(w.pts, w => w*1.5 + 6); } }
+  g = {key, bands:b[0] ? b.map(s => new Path2D(s)) : null, dark:dark && new Path2D(dark)}; TREE.sapGeo.set(P, g); return g;
 }
+function treeSapPaint(x, P, paint){   // paint(): the painting again, to cut the light to its wood
+  const g = treeSapGeo(P); x.save();
+  if(g.dark){ x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(3,2,3,.7)'; x.fill(g.dark); }
+  // (a warm light in the wood itself, its bark still showing, and a faint vein of it down the middle: warm living wood against the cold
+  // grey of the rest, never the gold of batch 37's tree)
+  if(g.bands){ const [b1, b2, b3, core] = g.bands; x.globalCompositeOperation = 'overlay'; x.fillStyle = 'rgba(255,160,70,.14)'; x.fill(b1); x.fill(b2); x.fill(b3);
+    x.globalCompositeOperation = 'lighter'; x.fillStyle = 'rgba(255,190,105,.1)'; x.fill(core);
+    if(paint){ x.clip(b1); x.globalCompositeOperation = 'destination-in'; paint(); } }
+  x.restore();
+}
+function treeRootFade(x){   // the roots sunk into the dark below the heart
+  x.save(); const g = x.createLinearGradient(0, 70, 0, 470); g.addColorStop(0, 'rgba(2,1,2,0)'); g.addColorStop(1, 'rgba(2,1,2,.66)');
+  x.globalCompositeOperation = 'source-atop'; x.fillStyle = g; x.fillRect(-900, 70, 1800, 520); x.restore();
+}
+// the hero's lit painting: the painting at its own size with the roots' dark and the learned wood's light in it, made again only when the
+// hero's tree changes, so a move of the view is one picture drawn (null while the painting loads)
+function treeLit(P){
+  const im = treePaintImg(); if(!im) return null; const key = treeSapGeo(P).key; let l = TREE.lit.get(P);
+  if(l && l.key === key && l.cv.width) return l.cv;
+  if(!l){ l = {cv:mkCanvas(2, 2)}; TREE.lit.set(P, l); }
+  const c = l.cv, A = TREE_PAINT; l.key = key; c.width = im.naturalWidth; c.height = im.naturalHeight;
+  const x = c.getContext('2d'), paint = () => { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(im, 0, 0); x.restore(); };
+  x.clearRect(0, 0, c.width, c.height); paint(); x.setTransform(A.s, 0, 0, A.s, -A.x0*A.s, -A.y0*A.s);   // (world px from here)
+  treeRootFade(x); treeSapPaint(x, P, paint); return c;
+}
+// the view's canvas: cleared, then the hero's lit painting moved and scaled onto it
+function treePaint(T){
+  const c = T.cv; if(!c || !T.el.isConnected) return; const F = treeFree(T); if(!F.W || !F.H) return;
+  const uz = treeUZ(T), k = Math.min(devicePixelRatio || 1, isTouch ? 2 : 3)*uz, cw = Math.max(1, Math.round(F.W*k)), ch = Math.max(1, Math.round(F.H*k));
+  if(c.width !== cw || c.height !== ch){ c.width = cw; c.height = ch; }
+  const x = c.getContext('2d'), S = T.S, z = S.z, q = k*z, lit = treeLit(T.P), A = TREE_PAINT;
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cw, ch);
+  x.setTransform(q, 0, 0, q, k*(F.W/2 - S.cx*z), k*(F.H/2 - S.cy*z));
+  x.imageSmoothingEnabled = true; try{ x.imageSmoothingQuality = 'high'; }catch(e){}
+  if(lit) x.drawImage(lit, A.x0, A.y0, lit.width/A.s, lit.height/A.s);
+  else { const sil = () => { x.fillStyle = '#2a241f'; x.fill(treeSil()); }; sil(); treeRootFade(x); treeSapPaint(x, T.P, sil); }
+  T.painted = (T.painted || 0) + 1;
+}
+// a name set off from its node along u (n.lab: the side it hangs on, out from a point just past the frame)
+function treeLabAt(u, L){ const tx = u.ux > 0.35 ? '0' : u.ux < -0.35 ? '-100%' : '-50%', ty = u.uy > 0.5 ? '0' : u.uy < -0.5 ? '-100%' : '-50%';
+  return `--x:${(u.x - L.ox).toFixed(1)};--y:${(u.y - L.oy).toFixed(1)};--tx:${tx};--ty:${ty};text-align:${tx === '0' ? 'left' : tx === '-100%' ? 'right' : 'center'}`; }
 // a node's picture: the hero's face in the heart, the skill pictures on the limbs and the ultimate, and the twists' and roots' own pictures
 // (batch 37 part 2) from tree_pics.webp: eight 256 px cells a row, a row of twists for each hero in skill order (side a, then b), then the
 // seven roots (tools_tree_art.py)
@@ -9175,42 +9231,44 @@ function treeNodesHTML(P){
   const L = treeL(), sel = UI.sel && UI.sel.tn, C = CLASSES[P.cls], gear = P.d && P.d.powers ? P.d.powers.allskills : 0; let h = '', lab = '';
   const first = L.nodes.find(n => treeState(P, n) === 'av'), main = sel || (first ? first.id : 'heart');
   for(const n of L.nodes){
-    const st = treeState(P, n), d = n.r*2, x = n.x - L.ox - n.r, y = n.y - L.oy - n.r, sk = treeSkill(P, n);
+    const st = treeState(P, n), d = n.r*2, sk = treeSkill(P, n);
     let drag = '';
     if(n.kind === 'skill' && slotOpen(P, sk.id)) drag = ` data-drag="sk:${sk.id}"`;
     if(n.kind === 'ult' && slotOpen(P, 'ult')) drag = ' data-drag="sk:ult"';
     let fr = treeFrame(n.kind, n.r);
-    if(n.kind === 'ult' && (st === 'lock' || !P.ultChain)){ fr += treeFrame('chain', n.r, 'tf tchain' + (st === 'lock' ? '' : ' brk')); if(st !== 'lock') P.ultChain = 1; }   // the chain breaks away the first time the tree is seen with the ultimate open
-    h += `<button class="tn k-${n.kind} s-${st}${n.side ? ' tw-' + n.side : ''}${sel === n.id ? ' sel' : ''}" data-n="${n.id}"${drag}${main === n.id ? ' data-pmain="1"' : ''} style="left:${x}px;top:${y}px;width:${d}px;height:${d}px" onclick="treeTap('${n.id}')">${treePic(P, n)}${fr}</button>`;
+    if(n.kind === 'ult' && (st === 'lock' || !P.ultChain)){ const ch = treeFrame('chain', n.r, 'tf tchain' + (st === 'lock' ? '' : ' brk')); fr += st === 'lock' ? ch : ch.replace('<i ', '<i onanimationend="this.remove()" '); if(st !== 'lock') P.ultChain = 1; }   // the chain breaks away the first time the tree is seen with the ultimate open (and is gone once it has: a finished animation left in place keeps a layer of its own on an iPhone)
+    h += `<button class="tn k-${n.kind} s-${st}${n.side ? ' tw-' + n.side : ''}${sel === n.id ? ' sel' : ''}" data-n="${n.id}"${drag}${main === n.id ? ' data-pmain="1"' : ''} style="--x:${(n.x - L.ox).toFixed(1)};--y:${(n.y - L.oy).toFixed(1)};width:${d}px;height:${d}px" onclick="treeTap('${n.id}')">${treePic(P, n)}<i class="tdim"></i>${fr}</button>`;
     const ax = n.x - L.ox, ay = n.y - L.oy;
     if(n.kind === 'skill'){ const r = P.skills[sk.id] || 0, tw = P.twists && P.twists[sk.id];
-      lab += `<div class="tl l1" style="left:${ax}px;top:${ay + n.r}px"><b>${sk.name}</b><small>${r ? `${r}${gear ? `<span class="g">+${gear}</span>` : ''}/${SKILL_MAX}` : 'not learned'}${tw ? ' · ' + TWISTS[sk.id][tw === 'a' ? 0 : 1].name : ''}</small></div>`; }
-    if(n.kind === 'twist'){ const T = TWISTS[sk.id][n.side === 'a' ? 0 : 1], u = n.lab, tx = u.ux > 0.35 ? '0' : u.ux < -0.35 ? '-100%' : '-50%', ty = u.uy > 0.5 ? '0' : u.uy < -0.5 ? '-100%' : '-50%';
-      lab += `<div class="tl l2 tw s-${st}" style="left:${u.x - L.ox}px;top:${u.y - L.oy}px;--tx:${tx};--ty:${ty}">${T.name}</div>`; }
+      const sd = n.labSide, pos = sd ? `--x:${(ax + sd*(n.r + 6)).toFixed(1)};--y:${ay.toFixed(1)};--tx:${sd > 0 ? '0' : '-100%'};--ty:-50%;text-align:${sd > 0 ? 'left' : 'right'}` : `--x:${ax.toFixed(1)};--y:${(ay + n.r).toFixed(1)}`;
+      lab += `<div class="tl l1" style="${pos}"><b>${sk.name}</b><small>${r ? `${r}${gear ? `<span class="g">+${gear}</span>` : ''}/${SKILL_MAX}` : 'not learned'}${tw ? ' · ' + TWISTS[sk.id][tw === 'a' ? 0 : 1].name : ''}</small></div>`; }
+    if(n.kind === 'twist'){ const T = TWISTS[sk.id][n.side === 'a' ? 0 : 1];
+      lab += `<div class="tl l2 tw s-${st}" style="${treeLabAt(n.lab, L)}">${T.name}</div>`; }
     if(n.kind === 'ult'){ const U = ULTIMATES[P.cls];
-      lab += `<div class="tl l1" style="left:${ax}px;top:${ay + n.r}px"><b>${U.name}</b><small>${st === 'on' ? 'Ultimate' : `Opens at level ${U.req}`}</small></div>`; }   // (below it, on the leader: clear of the twists' names)
+      lab += `<div class="tl l1" style="--x:${ax.toFixed(1)};--y:${(ay + n.r).toFixed(1)}"><b>${U.name}</b><small>${st === 'on' ? 'Ultimate' : `Opens at level ${U.req}`}</small></div>`; }   // (below it, on the leader: clear of the twists' names)
     if(n.kind === 'rootn'){ const R = ROOTS[n.root];
-      lab += `<div class="tl l2 rt" style="left:${ax}px;top:${ay + n.r}px"><small>${R.name}</small>${R.big}</div>`; }
+      lab += `<div class="tl l2 rt" style="${treeLabAt(n.lab, L)}"><small>${R.name}</small>${R.big}</div>`; }
   }
   return h + lab;
 }
 // small gold blossoms and leaves on learned wood (tree_blossoms.webp: four blossoms on top, four leaves below, 384 x 512 cells, each
 // about 300 px across), placed by a hash of the node so they stay put; leaves grow out from the branch's edge, blossoms sit on it
+const TREE_DECO = {every:110, leaves:false};   // one every 110 px of learned wood; no gilt leaves on the dark tree (2026-11-29, until batch 38's)
 function treeDecoHTML(P){
   const L = treeL(), f = v => v.toFixed(1); let h = '';
   for(const n of L.nodes){
     if(!n.seg || n.root != null || treeState(P, n) !== 'on') continue;
     const q = n.seg, acc = [0]; for(let i = 1; i < q.length; i++) acc.push(acc[i - 1] + Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]));
-    const len = acc[acc.length - 1], cnt = Math.floor(len/62);
+    const len = acc[acc.length - 1], cnt = Math.floor(len/TREE_DECO.every);
     for(let k = 0; k < cnt; k++){
       const h1 = treeHash(n.id + '/' + k), h2 = treeHash(k + '|' + n.id), d = (k + 0.3 + 0.4*h1)/cnt*len;
       let i = 1; while(i < q.length - 1 && acc[i] < d) i++;
       const t = Math.max(0, Math.min(1, (d - acc[i - 1])/((acc[i] - acc[i - 1]) || 1))), x = q[i - 1][0] + (q[i][0] - q[i - 1][0])*t, y = q[i - 1][1] + (q[i][1] - q[i - 1][1])*t, w = q[i - 1][2] + (q[i][2] - q[i - 1][2])*t;
       const a = Math.atan2(q[i][1] - q[i - 1][1], q[i][0] - q[i - 1][0]), sd = (k + (h2 < 0.5 ? 0 : 1)) % 2 ? 1 : -1, nx = -Math.sin(a)*sd, ny = Math.cos(a)*sd;
-      const leaf = h2 % 0.5 < 0.29, size = leaf ? 30 + 6*h1 : 24 + 6*h1, s = size/300, cell = Math.floor((h1*7.3 % 1)*4);
+      const leaf = TREE_DECO.leaves && h2 % 0.5 < 0.29, size = leaf ? 30 + 6*h1 : 24 + 6*h1, s = size/300, cell = Math.floor((h1*7.3 % 1)*4);
       const off = leaf ? w/2 + size*0.26 : w/2 - size*0.1, cx = x + nx*off - L.ox, cy = y + ny*off - L.oy;
       const rot = leaf ? Math.atan2(ny, nx)*180/Math.PI + 45 + (h2 - 0.5)*30 : h2*360;
-      h += `<i style="left:${f(cx - 192*s)}px;top:${f(cy - 256*s)}px;width:${f(384*s)}px;height:${f(512*s)}px;background-size:${f(1536*s)}px ${f(1024*s)}px;background-position:${f(-cell*384*s)}px ${f(-(leaf ? 512 : 0)*s)}px;transform:rotate(${f(rot)}deg)"></i>`;
+      h += `<i style="--x:${f(cx)};--y:${f(cy)};--r:${f(rot)}deg;width:${f(384*s)}px;height:${f(512*s)}px;background-size:${f(1536*s)}px ${f(1024*s)}px;background-position:${f(-cell*384*s)}px ${f(-(leaf ? 512 : 0)*s)}px"></i>`;
     }
   }
   return h;
@@ -9277,8 +9335,7 @@ function treeHTML(){
   const P = G.P, L = treeL(), hero = G.heroes ? Math.max(0, G.heroes.indexOf(P)) : 0, sel = UI.sel && UI.sel.tn && L.byId[UI.sel.tn] ? UI.sel.tn : '';
   if(UI.sel && !sel) UI.sel = null;
   const css = `--tfimg:url(${TREE_ART}tree_nodes.webp);--tbimg:url(${TREE_ART}tree_bloom.webp);--tsimg:url(${TREE_ART}tree_blossoms.webp);--tpimg:url(${TREE_ART}tree_pics.webp)`;
-  return `<div class="treep" data-hero="${hero}" style="${css}"><div class="tview" data-drop="sklist"><div class="tworld" style="width:${L.w}px;height:${L.h}px">`
-    + `<svg class="twood" width="${L.w}" height="${L.h}" viewBox="${L.ox} ${L.oy} ${L.w} ${L.h}">${treeWoodSVG()}<g class="tsap">${treeSapSVG(P)}</g></svg>`
+  return `<div class="treep" data-hero="${hero}" style="${css}"><div class="tview" data-drop="sklist"><canvas class="twood"></canvas><div class="tworld">`
     + `<div class="tdeco">${treeDecoHTML(P)}</div><div class="tnodes">${treeNodesHTML(P)}</div><div class="tfx"></div></div></div>`
     + `<div class="thead">${treeHeadHTML(P)}</div><canvas class="tmap"></canvas>`
     + `<div class="tcard${sel ? '' : ' hide'}" data-n="${sel}">${sel ? treeCardHTML(P, sel) : ''}</div><div class="tbar">${treeBarHTML(P)}</div></div>`;
@@ -9292,7 +9349,7 @@ function treeMountAll(m){
     const hero = G.heroes ? G.heroes[+el.dataset.hero] || G.P : G.P;
     let S = TREE.views.get(hero); if(!S){ S = {cx:0, cy:-560, z:0.6, fresh:true, vx:0, vy:0, anim:null}; TREE.views.set(hero, S); }
     S.vx = S.vy = 0; S.anim = null;
-    const T = el._T = {P:hero, el, S, view:el.querySelector('.tview'), world:el.querySelector('.tworld'), nodes:el.querySelector('.tnodes'), sap:el.querySelector('.tsap'), fx:el.querySelector('.tfx'), deco:el.querySelector('.tdeco'),
+    const T = el._T = {P:hero, el, S, view:el.querySelector('.tview'), world:el.querySelector('.tworld'), nodes:el.querySelector('.tnodes'), cv:el.querySelector('.twood'), fx:el.querySelector('.tfx'), deco:el.querySelector('.tdeco'),
       head:el.querySelector('.thead'), map:el.querySelector('.tmap'), card:el.querySelector('.tcard'), bar:el.querySelector('.tbar'), ptrs:new Map(), panning:false};
     treeBind(T); TREE.live.add(T);
     const c = T.card.dataset.n && treeL().byId[T.card.dataset.n]; T.pend = c && S.showSel !== c.id ? c : true; if(c) S.showSel = c.id;
@@ -9306,7 +9363,7 @@ function treeSettle(T){ if(!T.pend || !T.view.clientWidth || !T.view.clientHeigh
 function treeRefresh(m){
   if(UI.duo) return false; const el = m.querySelector(':scope > .treep'); if(!el || !el._T || el._T.P !== G.P) return false;
   const T = el._T, P = G.P, L = treeL(); let sel = UI.sel && UI.sel.tn && L.byId[UI.sel.tn] ? UI.sel.tn : ''; if(UI.sel && !sel) UI.sel = null;
-  T.nodes.innerHTML = treeNodesHTML(P); T.sap.innerHTML = treeSapSVG(P); T.deco.innerHTML = treeDecoHTML(P); T.head.innerHTML = treeHeadHTML(P); T.bar.innerHTML = treeBarHTML(P);
+  T.nodes.innerHTML = treeNodesHTML(P); T.deco.innerHTML = treeDecoHTML(P); T.head.innerHTML = treeHeadHTML(P); T.bar.innerHTML = treeBarHTML(P);
   T.card.classList.toggle('hide', !sel); T.card.dataset.n = sel; T.card.innerHTML = sel ? treeCardHTML(P, sel) : '';
   T.miniKey = null; treeApply(T); return true;
 }
@@ -9332,17 +9389,15 @@ function treeApply(T){
   S.z = Math.max(z0, Math.min(z1, S.z));
   S.cx = Math.max(B.x0, Math.min(B.x1, S.cx)); S.cy = Math.max(B.y0, Math.min(B.y1, S.cy));
   const tx = F.W/2 - (S.cx - L.ox)*S.z, ty = F.H/2 - (S.cy - L.oy)*S.z;
-  T.world.style.transform = `translate(${tx.toFixed(2)}px,${ty.toFixed(2)}px) scale(${S.z.toFixed(4)})`;
-  const lz = 1/S.z; T.el.style.setProperty('--lz', lz.toFixed(4));
+  T.world.style.transform = `translate(${tx.toFixed(2)}px,${ty.toFixed(2)}px)`;   // (a drag only shifts the world: nothing in it is drawn again)
+  const zs = S.z.toFixed(4); if(T.zs !== zs){ T.zs = zs; T.world.style.setProperty('--z', zs); T.el.style.setProperty('--lz', (1/S.z).toFixed(4)); }
   T.el.classList.toggle('zl1', S.z >= TREE_LZ[0]); T.el.classList.toggle('zl2', S.z >= TREE_LZ[1]);
-  const cw = 460*S.z; T.view.style.backgroundSize = `${cw.toFixed(2)}px ${cw.toFixed(2)}px`; T.view.style.backgroundPosition = `${(tx % cw).toFixed(2)}px ${(ty % cw).toFixed(2)}px`;
-  if(!T.clothOn){ T.clothOn = true; T.view.style.backgroundImage = `url(${TREE_ART}tree_cloth.webp)`; }
-  treeCardPlace(T); treeMini(T);
+  treePaint(T); treeCardPlace(T); treeMini(T);
 }
-function treeAnim(T, cx, cy, z, dur = 0.32){ const S = T.S; S.vx = S.vy = 0; S.anim = {cx0:S.cx, cy0:S.cy, z0:S.z, cx, cy, z, t:0, dur}; treeMoving(T); treeKick(); }
+function treeAnim(T, cx, cy, z, dur = 0.32){ const S = T.S; S.vx = S.vy = 0; S.anim = {cx0:S.cx, cy0:S.cy, z0:S.z, cx, cy, z, t:0, dur}; treeKick(); }
 function treeZoomAt(T, sx, sy, z){
   const S = T.S, F = treeFree(T), [z0, z1] = treeZRange(T), wx = S.cx + (sx - F.W/2)/S.z, wy = S.cy + (sy - F.H/2)/S.z;
-  S.anim = null; S.z = Math.max(z0, Math.min(z1, z)); S.cx = wx - (sx - F.W/2)/S.z; S.cy = wy - (sy - F.H/2)/S.z; treeMoving(T); treeApply(T);
+  S.anim = null; S.z = Math.max(z0, Math.min(z1, z)); S.cx = wx - (sx - F.W/2)/S.z; S.cy = wy - (sy - F.H/2)/S.z; treeApply(T);
 }
 // a node out of sight (or under the bar, the header or its card) is brought into view
 function treeShow(T, n, now){
@@ -9357,23 +9412,22 @@ function treeReveal(el){ const T = treeOf(el); if(!T || !el.closest('.tworld')) 
 function treeZoomBtn(b, d){ const T = treeOf(b); if(!T) return; const F = treeFree(T), S = T.S, [z0, z1] = treeZRange(T); treeAnim(T, S.cx, S.cy, Math.max(z0, Math.min(z1, S.z*(d > 0 ? 1.4 : 1/1.4))), 0.22); sfx('click'); }
 function treeFitBtn(b){ const T = treeOf(b); if(!T) return; const B = treeL().bounds, F = treeFree(T), [z0, , fit] = treeZRange(T), z = Math.max(z0, fit);
   treeAnim(T, (B.x0 + B.x1)/2, (B.y0 + B.y1)/2 - (F.top - (F.H - F.bot))/2/z, z, 0.4); sfx('click'); }
-function treeMoving(T){ T.el.classList.add('moving'); clearTimeout(T.mvT); T.mvT = setTimeout(() => T.el.classList.remove('moving'), 260); }   // (sharp again once still)
 function treeKick(){ if(!TREE.raf) TREE.raf = requestAnimationFrame(treeTick); }
 function treeTick(now){
   TREE.raf = 0; const dt = Math.min(0.05, Math.max(0, (now - (TREE.t || now))/1000)); TREE.t = now; let on = false;
   for(const T of [...TREE.live]){
-    if(!T.el.isConnected){ TREE.live.delete(T); continue; } on = true;
+    if(!T.el.isConnected){ TREE.live.delete(T); for(const c of [T.cv, T.mini]) if(c){ c.width = c.height = 0; } continue; } on = true;
     if(T.pend && !treeSettle(T)) continue;
     const S = T.S; let ch = false;
     if(S.anim){ const A = S.anim; A.t = Math.min(1, A.t + dt/A.dur); const e = 1 - Math.pow(1 - A.t, 3);
-      S.cx = A.cx0 + (A.cx - A.cx0)*e; S.cy = A.cy0 + (A.cy - A.cy0)*e; S.z = A.z0 + (A.z - A.z0)*e; if(A.t >= 1) S.anim = null; ch = true; treeMoving(T); }
-    else if(!T.ptrs.size && (Math.abs(S.vx) > 6 || Math.abs(S.vy) > 6)){ S.cx -= S.vx*dt/S.z; S.cy -= S.vy*dt/S.z; const f = Math.exp(-dt*4.2); S.vx *= f; S.vy *= f; ch = true; treeMoving(T); }
+      S.cx = A.cx0 + (A.cx - A.cx0)*e; S.cy = A.cy0 + (A.cy - A.cy0)*e; S.z = A.z0 + (A.z - A.z0)*e; if(A.t >= 1) S.anim = null; ch = true; }
+    else if(!T.ptrs.size && (Math.abs(S.vx) > 6 || Math.abs(S.vy) > 6)){ S.cx -= S.vx*dt/S.z; S.cy -= S.vy*dt/S.z; const f = Math.exp(-dt*4.2); S.vx *= f; S.vy *= f; ch = true; }
     else if(S.vx || S.vy){ S.vx = S.vy = 0; }
     // the keyboard moves Player 1's tree (WASD, the arrows: whatever moves the hero)
-    if(T.P === hudHero() && !UI.dialog && !UI.rebind && typeof keyMove === 'function'){ const [kx, ky] = keyMove(); if(kx || ky){ S.anim = null; S.cx += kx*760*dt/S.z; S.cy += ky*760*dt/S.z; ch = true; treeMoving(T); } }
+    if(T.P === hudHero() && !UI.dialog && !UI.rebind && typeof keyMove === 'function'){ const [kx, ky] = keyMove(); if(kx || ky){ S.anim = null; S.cx += kx*760*dt/S.z; S.cy += ky*760*dt/S.z; ch = true; } }
     if(ch) treeApply(T);
   }
-  if(on) treeKick();
+  if(on) treeKick(); else treeLetGo();   // (the page closed: the painting let go; iOS counts every picture's memory)
 }
 addEventListener('resize', () => { for(const T of TREE.live) if(T.el.isConnected) treeApply(T); });
 
@@ -9386,12 +9440,12 @@ function treeBind(T){
   v.addEventListener('lostpointercapture', e => { if(e.target === v && T.ptrs.has(e.pointerId)) treeUp(T, e, true); });   // (not a node's or the world's own touch capture handing over to the view)
   v.addEventListener('wheel', e => { e.preventDefault(); const r = v.getBoundingClientRect(), uz = treeUZ(T), dy = e.deltaMode === 1 ? e.deltaY*33 : e.deltaMode === 2 ? e.deltaY*400 : e.deltaY;
     treeZoomAt(T, (e.clientX - r.left)/uz, (e.clientY - r.top)/uz, T.S.z*Math.exp(-dy*(e.ctrlKey ? 0.01 : 0.0016))); }, {passive:false});
-  v.addEventListener('click', e => { if(e.target.closest && e.target.closest('.tn')) return; if(UI.sel || UI.armSlot != null){ UI.sel = null; UI.armSlot = null; refreshPanel(); } });   // a tap on the cloth closes the card
+  v.addEventListener('click', e => { if(e.target.closest && e.target.closest('.tn')) return; if(UI.sel || UI.armSlot != null){ UI.sel = null; UI.armSlot = null; refreshPanel(); } });   // a tap on the bare dark closes the card
   for(const el of [T.el, v]) el.addEventListener('scroll', () => { el.scrollTop = 0; el.scrollLeft = 0; });   // (a focused node must never scroll the view itself)
   const mp = e => { e.stopPropagation(); e.preventDefault(); const M = T.mm; if(!M) return; const r = T.map.getBoundingClientRect(), uz = treeUZ(T);
     const wx = ((e.clientX - r.left)/uz - M.ox)/M.s, wy = ((e.clientY - r.top)/uz - M.oy)/M.s; return [wx, wy]; };
   T.map.addEventListener('pointerdown', e => { const p = mp(e); if(!p) return; T.mapDrag = e.pointerId; try{ T.map.setPointerCapture(e.pointerId); }catch(er){} treeAnim(T, p[0], p[1], T.S.z, 0.25); });
-  T.map.addEventListener('pointermove', e => { if(T.mapDrag !== e.pointerId) return; const p = mp(e); if(!p) return; T.S.anim = null; T.S.cx = p[0]; T.S.cy = p[1]; treeMoving(T); treeApply(T); });
+  T.map.addEventListener('pointermove', e => { if(T.mapDrag !== e.pointerId) return; const p = mp(e); if(!p) return; T.S.anim = null; T.S.cx = p[0]; T.S.cy = p[1]; treeApply(T); });
   for(const t of ['pointerup', 'pointercancel']) T.map.addEventListener(t, e => { if(T.mapDrag === e.pointerId) T.mapDrag = null; });
 }
 function treeLocal(T, e){ const r = T.view.getBoundingClientRect(), uz = treeUZ(T); return [(e.clientX - r.left)/uz, (e.clientY - r.top)/uz]; }
@@ -9408,7 +9462,7 @@ function treePinch(T){
   if(DND.p && !DND.p.on){ clearTimeout(DND.p.timer); if(DND.p.el) DND.p.el.classList.remove('dndarm'); DND.p = null; }   // two fingers: never a drag
 }
 function treePanStart(T, e){
-  T.panning = true; T.view.classList.add('pan'); treeMoving(T);
+  T.panning = true; T.view.classList.add('pan');
   if(e){ if(DND.p && DND.p.id === e.pointerId && !DND.p.on){ clearTimeout(DND.p.timer); DND.p = null; }   // moved before the hold armed it: a pan, not a drag
     try{ T.view.setPointerCapture(e.pointerId); }catch(er){} }
 }
@@ -9418,7 +9472,7 @@ function treeMove(T, e){
   const [x, y] = treeLocal(T, e), dx = x - p.x, dy = y - p.y; p.x = x; p.y = y;
   const S = T.S;
   if(T.ptrs.size >= 2 && T.pin){ const [a, b] = [...T.ptrs.values()], F = treeFree(T), [z0, z1] = treeZRange(T), mx = (a.x + b.x)/2, my = (a.y + b.y)/2;
-    S.z = Math.max(z0, Math.min(z1, T.pin.z*Math.hypot(a.x - b.x, a.y - b.y)/T.pin.d)); S.cx = T.pin.wx - (mx - F.W/2)/S.z; S.cy = T.pin.wy - (my - F.H/2)/S.z; treeMoving(T); treeApply(T); return; }
+    S.z = Math.max(z0, Math.min(z1, T.pin.z*Math.hypot(a.x - b.x, a.y - b.y)/T.pin.d)); S.cx = T.pin.wx - (mx - F.W/2)/S.z; S.cy = T.pin.wy - (my - F.H/2)/S.z; treeApply(T); return; }
   if(!T.panning){
     if(Math.hypot(x - p.x0, y - p.y0) < (p.mouse ? 4 : 8)) return;
     if(p.mouse && DND.p && DND.p.id === e.pointerId) return;   // a mouse pressed on a skill drags the skill
@@ -9427,7 +9481,7 @@ function treeMove(T, e){
   const now = performance.now(), dtm = Math.max(4, now - T.lt)/1000; T.lt = now;
   S.cx -= dx/S.z; S.cy -= dy/S.z;
   S.vx = S.vx*0.6 + Math.max(-3200, Math.min(3200, dx/dtm))*0.4; S.vy = S.vy*0.6 + Math.max(-3200, Math.min(3200, dy/dtm))*0.4;
-  treeMoving(T); treeApply(T);
+  treeApply(T);
 }
 function treeUp(T, e, cancel){
   const p = T.ptrs.get(e.pointerId); if(!p) return; T.ptrs.delete(e.pointerId);
@@ -9459,12 +9513,13 @@ function treeMini(T){
   const cw = c.clientWidth, ch = c.clientHeight, dpr = Math.min(3, (devicePixelRatio || 1)*treeUZ(T));
   if(c.width !== Math.round(cw*dpr) || c.height !== Math.round(ch*dpr)){ c.width = Math.round(cw*dpr); c.height = Math.round(ch*dpr); T.miniKey = null; }
   const s = Math.min((cw - 10)/(B.x1 - B.x0), (ch - 10)/(B.y1 - B.y0)), ox = (cw - (B.x1 - B.x0)*s)/2 - B.x0*s, oy = (ch - (B.y1 - B.y0)*s)/2 - B.y0*s; T.mm = {s, ox, oy};
-  const key = c.width + ':' + T.P.skillPts + ':' + L.nodes.map(n => treeState(T.P, n)[0]).join('');
+  const im = treeLit(T.P), A = TREE_PAINT, key = c.width + ':' + (im ? 1 : 0) + ':' + T.P.skillPts + ':' + L.nodes.map(n => treeState(T.P, n)[0]).join('');
   if(T.miniKey !== key){ T.miniKey = key; const m = T.mini || (T.mini = mkCanvas(2, 2)); m.width = c.width; m.height = c.height; const x = m.getContext('2d');
     x.setTransform(dpr, 0, 0, dpr, 0, 0); x.lineCap = x.lineJoin = 'round';
-    for(const w of L.wood){ x.beginPath(); w.pts.forEach(([px, py], i) => i ? x.lineTo(ox + px*s, oy + py*s) : x.moveTo(ox + px*s, oy + py*s)); x.lineWidth = Math.max(0.7, w.pts[0][2]*s*0.8); x.strokeStyle = '#cdb27a'; x.stroke(); }
+    if(im){ try{ x.imageSmoothingQuality = 'high'; }catch(e){} x.drawImage(im, ox + A.x0*s, oy + A.y0*s, im.width/A.s*s, im.height/A.s*s); }   // the hero's lit painting, small
+    else for(const w of L.wood){ x.beginPath(); w.pts.forEach(([px, py], i) => i ? x.lineTo(ox + px*s, oy + py*s) : x.moveTo(ox + px*s, oy + py*s)); x.lineWidth = Math.max(0.7, w.pts[0][2]*s*0.8); x.strokeStyle = '#75685a'; x.stroke(); }
     for(const n of L.nodes){ const st = treeState(T.P, n); x.beginPath(); x.arc(ox + n.x*s, oy + n.y*s, Math.max(1.4, n.r*s*0.9), 0, 7);
-      x.fillStyle = st === 'on' ? '#fff2b0' : st === 'av' || st === 'pick' ? '#ffb040' : st === 'dead' ? '#3a1a1a' : '#5e4626'; x.fill(); } }
+      x.fillStyle = st === 'on' ? '#ffdc8c' : st === 'av' || st === 'pick' ? '#ff9f3a' : st === 'dead' ? '#1a1414' : '#40362e'; x.fill(); } }
   const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); x.drawImage(T.mini, 0, 0);
   x.setTransform(dpr, 0, 0, dpr, 0, 0); const vw = F.W/S.z, vh = F.H/S.z;
   x.strokeStyle = '#ffffff'; x.lineWidth = 1.3; x.strokeRect(ox + (S.cx - vw/2)*s, oy + (S.cy - vh/2)*s, vw*s, vh*s);
@@ -9472,7 +9527,7 @@ function treeMini(T){
 // the burst when a node is learned: tree_bloom.webp's eight frames (384 x 512 cells, the open blossom about 330 px across), 0.8 s
 function treeBloom(n){
   const T = treeMine(); if(!T) return; const L = treeL(), s = Math.max(26, n.r)*2.7/330, b = document.createElement('div');
-  b.className = 'tbloom'; b.style.cssText = `left:${(n.x - L.ox - 192*s).toFixed(1)}px;top:${(n.y - L.oy - 256*s).toFixed(1)}px;width:${(384*s).toFixed(1)}px;height:${(512*s).toFixed(1)}px`; T.fx.appendChild(b); setTimeout(() => b.remove(), 900);
+  b.className = 'tbloom'; b.style.cssText = `--x:${(n.x - L.ox).toFixed(1)};--y:${(n.y - L.oy).toFixed(1)};width:${(384*s).toFixed(1)}px;height:${(512*s).toFixed(1)}px`; T.fx.appendChild(b); setTimeout(() => b.remove(), 900);
 }
 
 // ---------- keys and the controller (main.js, coop.js) ----------
@@ -9489,7 +9544,7 @@ function treeKey(k, e){
 function treePad(box, rx, ry, zoom, dt){
   const el = box && (box.matches && box.matches('.treep') ? box : box.querySelector('.treep')), T = el && el._T; if(!T) return false;
   const S = T.S, m = Math.hypot(rx, ry);
-  if(m > 0.15){ S.anim = null; S.cx += rx*Math.min(1, m)*900*dt/S.z; S.cy += ry*Math.min(1, m)*900*dt/S.z; treeMoving(T); }
+  if(m > 0.15){ S.anim = null; S.cx += rx*Math.min(1, m)*900*dt/S.z; S.cy += ry*Math.min(1, m)*900*dt/S.z; }
   if(zoom){ const F = treeFree(T); treeZoomAt(T, F.W/2, F.H/2, S.z*Math.exp(zoom*1.5*dt)); }
   else if(m > 0.15) treeApply(T);
   return true;
