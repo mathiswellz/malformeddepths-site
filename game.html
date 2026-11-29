@@ -86,8 +86,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
 .sk .lk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;color:#ffcd75;text-shadow:1px 1px 0 #000}
 .sk.empty{border:2px dashed #5a4870;background:rgba(20,18,28,.55);box-shadow:none}
 .sk .plus,.lslot .plus{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;color:#6a5a80;line-height:1}
-/* skill tree: the five slots and the slot pickers */
-.loadout{position:sticky;top:0;z-index:3;border:2px solid var(--edge);background:#0b0810;padding:7px 8px 8px;border-radius:4px;margin-bottom:10px;box-shadow:0 8px 10px -6px #000}
+/* the skill tree's slot bar and the slot pickers */
 .lrow{display:flex;gap:6px;justify-content:center}
 .lslot{position:relative;width:58px;height:58px;padding:0;border:2px solid #000;background:#14121c;box-shadow:inset 0 0 0 1px #4a3e5a;border-radius:3px;-webkit-touch-callout:none}
 .lslot img{width:100%;height:100%;display:block;image-rendering:pixelated;pointer-events:none}
@@ -100,7 +99,6 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
 .slotpick .sub{font-size:16px;margin-right:2px}
 .sp{min-width:34px;height:30px;padding:0 6px;border:2px solid #5a4870;background:linear-gradient(#2a2032,#1a1220);color:var(--text);font-size:17px;border-radius:3px;box-shadow:0 2px 0 #000}
 .sp.on{border-color:#c08a3e;color:#1a1008;background:linear-gradient(#ffd98a,#d89a3a)}
-.skn img.dragsk{cursor:grab;-webkit-touch-callout:none;touch-action:none}
 /* bag: sort bar and drag and drop */
 .sortbar{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-bottom:5px}
 .sortbar .sub{font-size:16px;margin-right:2px}
@@ -320,12 +318,90 @@ body.touchui.upright #xp{width:calc(min(140px,32vw)*var(--uis,1))}
 .card .bad{color:#ff7a7a}.card .good{color:#a7f070}
 .stat{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #241c2e;font-size:20px}
 .stat .pl{width:34px;height:34px;padding:0;font-size:22px}
-.skn{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--edge);background:#0b0810;padding:8px;border-radius:4px;position:relative}
-.skn img{width:54px;height:54px;image-rendering:pixelated;flex:none}
-.skn.lock{opacity:.55}
-.skn .r{color:var(--gold)}
-.pips{display:inline-flex;gap:3px;margin-left:6px}.pips i{width:9px;height:9px;border:1px solid #c08a3e;display:inline-block}.pips i.on{background:var(--gold)}
-.conn{width:4px;height:16px;background:#3a2e4a;margin:0 auto 0 33px}
+/* ---- the Tree of Aranya (tree.js): the skill page, over the whole window. The world (.tworld) is moved and scaled by tree.js; --lz is
+   1/zoom, so names and tap targets keep their size on the screen. Art: batch 37 (--tfimg frames, --tbimg bloom, --tsimg blossoms) */
+#modal.treeon{padding:0;background:#160308}
+.treep{position:relative;width:100%;height:100%;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;background:#3c060d}
+.duo .side > .treep{align-self:stretch}
+.duo .side[data-hero="0"] > .treep{box-shadow:inset 0 0 0 2px rgba(255,205,117,.55)}
+.duo .side[data-hero="1"] > .treep{box-shadow:inset 0 0 0 2px rgba(125,249,255,.55)}
+.tview{position:absolute;inset:0;overflow:hidden;background-color:#3c060d;background-repeat:repeat;cursor:grab;touch-action:none}
+.tview.pan{cursor:grabbing}
+.tview::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 80% 75% at 50% 50%,rgba(12,0,3,0) 58%,rgba(12,0,3,.5) 100%)}
+.tworld{position:absolute;left:0;top:0;transform-origin:0 0}
+.treep.moving .tworld{will-change:transform}
+.twood{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.tnodes,.tdeco,.tfx{position:absolute;left:0;top:0;width:0;height:0}
+.tdeco,.tfx{pointer-events:none}
+.tdeco i{position:absolute;background-image:var(--tsimg);background-repeat:no-repeat}
+.tn{position:absolute;padding:0;margin:0;border:0;border-radius:50%;background:#1d060a;isolation:isolate;-webkit-touch-callout:none;touch-action:none;cursor:pointer}
+.tn::before{content:'';position:absolute;inset:calc(-7px*var(--lz,1));border-radius:50%}
+.tn .tp{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;display:block;pointer-events:none;image-rendering:auto}
+.tsp{background-image:var(--tpimg);background-size:800% 400%;background-repeat:no-repeat}
+.tn .tf{position:absolute;pointer-events:none;background-image:var(--tfimg);background-repeat:no-repeat}
+.tn.k-bud{background:radial-gradient(circle at 50% 45%,#4a1c12 0,#1d060a 75%)}
+.tn.k-bud.s-on{background:radial-gradient(circle at 45% 40%,#fffbe6 0,#ffe39a 38%,#d9a54e 75%,#8a5a22 100%)}
+.tn.k-bud.s-av,.tn.k-bud.s-pick{background:radial-gradient(circle at 50% 45%,#8a5a22 0,#3a1408 80%)}
+.tn.s-av::after,.tn.s-pick::after,.tn.s-on.k-bud::after{content:'';position:absolute;inset:-45%;border-radius:50%;z-index:-1;pointer-events:none;background:radial-gradient(circle,rgba(255,214,120,.75) 0,rgba(255,200,100,.28) 45%,rgba(255,200,100,0) 70%)}
+.tn.s-av::after,.tn.s-pick::after{animation:tglow 1.6s ease-in-out infinite}
+.tn.s-on.k-bud::after{inset:-30%;opacity:.55}
+@keyframes tglow{0%,100%{opacity:.3}50%{opacity:1}}
+.tn.s-next .tp{filter:brightness(.8) saturate(.85)}
+.tn.s-lock .tp{filter:grayscale(.85) brightness(.42)}
+.tn.s-lock .tf,.tn.s-next .tf{filter:brightness(.62) saturate(.7)}
+.tn.s-dead{opacity:.5}.tn.s-dead .tp{filter:grayscale(1) brightness(.35)}.tn.s-dead .tf{filter:grayscale(.8) brightness(.45)}
+.tn.k-ult.s-lock .tp{filter:grayscale(.6) brightness(.5)}
+.tn.sel .tf{filter:brightness(1.3) drop-shadow(0 0 5px #ffe9a8)}
+.tn.sel{box-shadow:0 0 0 calc(2px*var(--lz,1)) #fff3c0}
+.tn .tf.tchain,.tn.s-lock .tf.tchain{filter:none}
+.tn .tchain.brk{animation:tchain 1.2s ease-in .25s forwards}
+@keyframes tchain{0%{transform:scale(1);opacity:1}25%{transform:scale(.96) rotate(-2deg);opacity:1}100%{transform:scale(1.4) rotate(10deg);opacity:0}}
+.tl{position:absolute;transform-origin:0 0;transform:scale(var(--lz,1)) translate(var(--tx,-50%),var(--ty,5px));white-space:nowrap;text-align:center;pointer-events:none;color:#f3e2b8;line-height:1;font-size:19px;text-shadow:0 2px 0 #000,0 0 5px #000,0 0 2px #000}
+.tl b{display:block;font-family:"Pirata One",serif;font-weight:normal;font-size:25px;color:#ffe39a;letter-spacing:.03em}
+.tl small{display:block;font-size:17px;color:#e6cf9a;margin-top:1px}
+.tl .g{color:#a7f070}
+.tl.side{--tx:0;--ty:-50%;text-align:left}
+.tl.tw{font-size:20px;color:#f6e3b4}
+.tl.tw.s-dead{color:#8a7666}
+.tl.rt{font-size:19px;color:#f1dcae}.tl.rt small{font-size:15px;color:#c9a870}
+.tl.l1,.tl.l2{display:none}
+.treep.zl1 .tl.l1,.treep.zl2 .tl.l2{display:block}
+.thead{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:calc(6px + var(--st)) calc(10px + var(--sr)) 16px calc(12px + var(--sl));background:linear-gradient(rgba(20,4,8,.94),rgba(20,4,8,.7) 62%,rgba(20,4,8,0));pointer-events:none}
+.thead > *{pointer-events:auto}
+.thead h2{margin:0;font-family:"Pirata One",serif;font-weight:normal;font-size:32px;color:var(--gold);text-shadow:2px 2px 0 #000;white-space:nowrap}
+.tpts{font-size:21px;color:#ffe39a;background:rgba(29,12,14,.9);border:2px solid #c08a3e;border-radius:6px;padding:1px 9px;white-space:nowrap}
+.tpts.none{color:#bfae98;border-color:#6a5038}
+.thint{flex:1;min-width:0;font-size:17px;color:#d7c39a;text-shadow:0 2px 0 #000;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbtn{width:42px;height:42px;flex:none;padding:0;border:2px solid #8a6a32;background:rgba(28,12,14,.9);color:#ffcd75;font-size:26px;line-height:1;border-radius:6px;box-shadow:0 2px 0 #000;display:flex;align-items:center;justify-content:center}
+.tbtn.x{color:#eadcc4}
+.tmap{position:absolute;right:calc(10px + var(--sr));top:calc(66px + var(--st));z-index:3;width:150px;height:150px;background:rgba(30,5,9,.85);border:2px solid #8a6a32;border-radius:6px;box-shadow:0 2px 0 #000;touch-action:none;cursor:pointer}
+.tbar{position:absolute;left:50%;bottom:calc(8px + var(--sb));transform:translateX(-50%);z-index:3;padding:7px 10px 8px;background:rgba(12,6,12,.92);border:2px solid #5a3a2a;border-radius:8px;box-shadow:0 0 0 2px #000}
+.tbar .lrow{gap:8px}
+.tmsg{font-size:16px;color:var(--gold);text-align:center;margin-top:5px;max-width:330px}
+.tcard{position:absolute;left:0;top:0;z-index:4;width:min(330px,calc(100% - 16px));max-height:calc(100% - 120px);overflow-y:auto;padding:10px 12px;background:linear-gradient(rgba(30,14,20,.97),rgba(18,8,12,.97));border:2px solid #c08a3e;border-radius:8px;box-shadow:0 0 0 2px #000,0 10px 30px #000;font-size:18px;line-height:1.1;-webkit-overflow-scrolling:touch}
+.tcard .tcx{position:absolute;right:6px;top:6px;width:30px;height:30px;font-size:17px}
+.tch{display:flex;gap:10px;align-items:center;padding-right:34px;margin-bottom:6px}
+.tch .tp{width:48px;height:48px;border-radius:50%;border:2px solid #c08a3e;flex:none;image-rendering:auto}
+.tch .tbud{width:30px;height:30px;margin:9px;flex:none;border-radius:50%;border:2px solid #c08a3e;background:radial-gradient(circle at 45% 40%,#fffbe6 0,#ffe39a 38%,#d9a54e 75%,#8a5a22 100%)}
+.tct{font-family:"Pirata One",serif;font-size:25px;color:var(--gold);line-height:1}
+.tcard .sub{font-size:16px;color:#c3b3c0}
+.tcd{color:#ddd2dc;margin:5px 0}
+.tcd.tw{color:#f1dcae}
+.tcn{color:#cfc4e0;margin:4px 0}.tcn.nx{color:#a7f070}
+.tcard .g{color:#a7f070}
+.tcs{margin-top:7px;font-size:17px}.tcs.on{color:#ffe39a}.tcs.lock{color:#ff9a8a}
+.tcl{display:flex;align-items:center;gap:10px;margin-top:8px}.tcl .btn{font-size:20px;padding:6px 14px}
+.tbloom{position:absolute;pointer-events:none;background-image:var(--tbimg);background-size:400% 200%;background-repeat:no-repeat;animation:tbloom .8s steps(1,end) forwards}
+@keyframes tbloom{0%{background-position:0 0}12.5%{background-position:33.333% 0}25%{background-position:66.667% 0}37.5%{background-position:100% 0}50%{background-position:0 100%}62.5%{background-position:33.333% 100%}75%{background-position:66.667% 100%}87.5%,100%{background-position:100% 100%}}
+@media (max-width:760px){.thint{display:none}}
+@media (max-width:520px){.thead h2{font-size:24px}.thead{gap:6px}.tbtn.z{display:none}.tpts{font-size:18px}}
+@media (max-height:520px){.tmap{width:112px;height:112px;top:calc(58px + var(--st))}.thead h2{font-size:27px}.tbtn{width:38px;height:38px;font-size:23px}
+  .tl{font-size:15px}.tl b{font-size:19px}.tl small{font-size:13px}.tl.tw{font-size:15px}.tl.rt{font-size:14px}.tl.rt small{font-size:12px}
+  .tcard{font-size:15px;padding:7px 10px;width:min(370px,calc(100% - 16px))}.tcard .tcx{width:28px;height:28px;font-size:15px;right:5px;top:5px}
+  .tch{gap:8px;margin-bottom:3px}.tch .tp{width:38px;height:38px}.tch .tbud{width:24px;height:24px;margin:7px}.tct{font-size:21px}.tcard .sub{font-size:13px}
+  .tcd,.tcn{margin:3px 0}.tcs{font-size:14px;margin-top:5px}.tcard .tcl{display:inline-flex;margin:6px 10px 0 0;vertical-align:middle}.tcl .btn{font-size:17px;padding:4px 10px}.tcl .sub{display:none}
+  .tcard .slotpick{display:inline-flex;vertical-align:middle;margin-top:6px}.tcard .sp{min-width:30px;height:28px;font-size:15px}}
+.duo .thead h2{font-size:24px}.duo .tmap{width:110px;height:110px}.duo .thint{display:none}
 .dlg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--sb));width:min(640px,96vw);background:linear-gradient(#17121e,#0e0a12);border:2px solid var(--edge);box-shadow:0 0 0 2px #000,0 10px 30px #000;border-radius:6px;padding:10px 12px;pointer-events:auto;display:flex;gap:10px;max-height:80vh}
 .dlg .pt{width:92px;flex:none;align-self:flex-start}
 .dlg .pt img{width:92px;height:92px;display:block;image-rendering:auto;border:2px solid var(--edge);border-radius:4px;background:radial-gradient(circle at 50% 40%,#2a2234,#0e0a12);box-shadow:0 0 0 1px #000}
@@ -611,7 +687,7 @@ setTimeout(stInit, 0);
 // ---- Report a bug / share an idea. Each report is posted to Mathis's Google Form (its answers fill a Google Sheet that Claude reads).
 // REPORT.form: the form's /formResponse address; REPORT.f: the entry ids of its questions. Empty = not wired yet: reports wait on the device.
 const REPORT = {form:'https://docs.google.com/forms/d/e/1FAIpQLScxkx9EH5JrIl3sv-kmJCeBhfmK7VFl6_9q2C7KEp91dp3fpg/formResponse', f:{kind:'entry.1266972860', text:'entry.559001655', contact:'entry.927686679', info:'entry.1743785591'}};
-const GAME_VER = '0.1.64';
+const GAME_VER = '0.1.65';
 const ERRLOG = [];
 window.addEventListener('error', e => { ERRLOG.push(String(e.message || e).slice(0, 160) + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '')); if(ERRLOG.length > 5) ERRLOG.shift(); });
 
@@ -799,6 +875,35 @@ const ULT_TEXT = "The river clay in your veins remembers the hands that shaped i
 const SKILL_MAX = 10;
 const SKILL_REQ = [1, 1, 1, 1];                 // skill points can be spent at any level (Mathis, 2026-11-12)
 const rankReq = (si, r) => 1;
+// the Tree of Aranya (tree.js, 2026-11-28, Mathis: own tree per hero, the plan as written). A skill point every level up to 50.
+// Every skill forks at rank 5: rank 6 on one side picks that twist for good (the Cleansing Ritual opens the other again) and ranks
+// 6-10 grow on it. [side a, side b] per skill; a is the left twig. (Twist pictures: ChatGPT batch 37 part 2, in this order.)
+const TREE_PTS_TO = 50;
+const TWISTS = {
+  bash:    [{name:'Shockwave', desc:'A wave runs on ahead of the bash and strikes enemies further away.'}, {name:'Shield Wall', desc:'For 4 seconds after a bash you take 30% less damage.'}],
+  charge:  [{name:'Trail of Light', desc:'The charge leaves burning holy ground behind it for 3 seconds.'}, {name:'Rally', desc:'Each enemy the charge strikes heals you 3% of your life, up to 15%.'}],
+  whirl:   [{name:'Iron Tempest', desc:'Spin for 3 seconds instead of 2, at full walking speed.'}, {name:'Pulling Gale', desc:'The spin drags nearby enemies in toward you. Bosses hold their ground.'}],
+  cry:     [{name:'Lasting Cry', desc:'The cry lasts 14 seconds instead of 8.'}, {name:'Dread', desc:'Enemies around you no longer flee: for 8 seconds they deal 30% less damage instead. Works on bosses.'}],
+  fireball:[{name:'Inferno', desc:'A bigger blast, and the burning lasts twice as long.'}, {name:'Seeking Flame', desc:'The fireball flies faster and curves toward enemies.'}],
+  nova:    [{name:'Shatter', desc:'A frozen enemy that dies bursts into ice shards that strike those around it.'}, {name:'Ice Field', desc:'Leaves frozen ground for 4 seconds that slows enemies on it.'}],
+  blink:   [{name:'Second Blink', desc:'Blink twice before the cooldown starts: the second within 4 seconds of the first.'}, {name:'Mirror Image', desc:'Leaves an image of you behind. Enemies near it attack it for 3 seconds, then it bursts. Bosses are not fooled.'}],
+  meteor:  [{name:'Meteor Shower', desc:'Three smaller meteors fall around the target.'}, {name:'Cataclysm', desc:'One huge meteor that stuns for 1.5 seconds.'}],
+  fan:     [{name:'Venom Fan', desc:'The knives poison what they hit.'}, {name:'Second Fan', desc:'A second ring of knives follows half a second later.'}],
+  step:    [{name:'Vanish', desc:'Enemies lose you for 2 seconds (bosses do not), and your next hit is a critical.'}, {name:'Death Mark', desc:'The target takes 30% more damage for 5 seconds.'}],
+  venom:   [{name:'Plague', desc:'When a poisoned enemy dies, the poison jumps to one nearby.'}, {name:'Lifeblood', desc:'Your poison heals you for 15% of the damage it does.'}],
+  blossom: [{name:'Bleeding Bloom', desc:'Every hit makes them bleed (up to 6 bleeds at once).'}, {name:'Bloom of Knives', desc:'Ends by throwing a ring of knives.'}]
+};
+// the seven roots under the trunk, left to right (the same for every hero): two small bonuses each, then a bigger one. Ultimate in the
+// middle, under the leader that carries it; the hero's guard to the left, their strikes to the right. (core.js derive and friends)
+const ROOTS = [
+  {id:'life',  name:'Life',      col:'#e43b44', glyph:'heart',  n:['+4% life', '+4% life'], big:'Heartwood', bigDesc:'Health potions heal 25% more.'},
+  {id:'armor', name:'Armor',     col:'#c3cad8', glyph:'shield', n:['+6% armor', '+6% armor'], big:'Ironbark', bigDesc:'+5% Poison and Malformed resistance.'},
+  {id:'speed', name:'Speed',     col:'#5ae8ff', glyph:'speed',  n:['+3% movement speed', '+3% attack speed'], big:'Quickening', bigDesc:'Your dodge recharges 20% faster.'},
+  {id:'ult',   name:'Ultimate',  col:'#ffcd75', glyph:'crown',  n:["Your ultimate's cooldown is 8% shorter", "Your ultimate's cooldown is 8% shorter again"], big:'Crowned', bigDesc:'Your ultimate costs 25% less mana.'},
+  {id:'dmg',   name:'Damage',    col:'#ff7a3c', glyph:'power',  n:['+3% damage', '+3% damage'], big:'Thornheart', bigDesc:'+4% critical chance.'},
+  {id:'cdr',   name:'Cooldowns', col:'#b98cff', glyph:'slow',   n:['+2% cooldown reduction', '+2% cooldown reduction'], big:'Still Water', bigDesc:'Your skills cost 8% less mana.'},
+  {id:'mana',  name:'Mana',      col:'#5fa8ff', glyph:'drop',   n:['+5% mana', '+5% mana'], big:'Deep Well', bigDesc:'+15% mana regeneration.'}
+];
 
 // ---------- monsters ----------
 const MONS = {
@@ -2738,7 +2843,8 @@ function newPlayer(cls, name){
     inv:new Array(INV_SIZE).fill(null), eq:{}, buffs:[], cds:{}, x:0, y:0, r:6, face:1, aim:0, atkT:0, swing:null, flash:0, invuln:0,
     done:0, prog:{breeze:0, nightmare:0, malformed:0}, unlocked:{breeze:true, nightmare:false, malformed:false},
     quests:{aldren:'none', broodmother:'none'}, bossKills:{breeze:{}, nightmare:{}, malformed:{}}, wonDiff:{}, ganeshAgain:{},
-    ganeshHeard:-1, notes:{}, talked:{}, seeds:{}, kills:0, deaths:0, playTime:0, walk:0, won:false, swCd:0, shockCd:0, slots:[null, null, null, null, null]};
+    ganeshHeard:-1, notes:{}, talked:{}, seeds:{}, kills:0, deaths:0, playTime:0, walk:0, won:false, swCd:0, shockCd:0, slots:[null, null, null, null, null],
+    twists:{}, roots:ROOTS.map(() => 0), treeV:1};
   C.skills.forEach(s => P.skills[s.id] = 0);
   P.skills[C.skills[0].id] = 1;
   // a full set of plain Typical gear, no rings or amulet: the hero wakes by the river already dressed for war (2026-11-17, Mathis)
@@ -2764,6 +2870,13 @@ function migratePlayer(P){
   if(!Array.isArray(P.slots)){ const C = CLASSES[P.cls]; P.slots = C.skills.map(sk => P.skills && P.skills[sk.id] ? sk.id : null).slice(0, 4).concat([P.lvl >= ULTIMATES[P.cls].req ? 'ult' : null]); }
   P.slots = cleanSlots(P);
   if(P.lvl > LEVEL_CAP) P.lvl = LEVEL_CAP;
+  // the Tree of Aranya (0.1.65): twists and roots; points now come every level to 50, so a hero past 40 gets the ones missed. Ranks
+  // already past 5 stay, their twist waiting to be picked (free) in the tree
+  P.twists = P.twists && typeof P.twists === 'object' ? P.twists : {};
+  for(const id in P.twists) if(!TWISTS[id] || !(P.skills[id] >= 6) || (P.twists[id] !== 'a' && P.twists[id] !== 'b')) delete P.twists[id];
+  P.roots = ROOTS.map((_, i) => Math.max(0, Math.min(3, Array.isArray(P.roots) ? P.roots[i] | 0 : 0)));
+  P.blink2 = 0; P.critNext = 0;   // (the Second Blink and Vanish timers run on this session's clock)
+  if(!P.treeV){ P.treeV = 1; if(P.lvl > 40) P.skillPts = (P.skillPts || 0) + Math.min(P.lvl, TREE_PTS_TO) - 40; }
   delete P.diff; delete P.cleared;
   return P;
 }
@@ -2781,7 +2894,7 @@ function eqTarget(it, P = G.P){
 }
 function derive(P){
   for(const s in P.eq) godlyGrow(P.eq[s], P.lvl);   // Godly pieces keep up with the hero
-  const C = CLASSES[P.cls], s = {...P.stats}, add = {hp:0, mp:0, crit:0, as:0, ms:0, dmg:0, loh:0, arm:0, cdr:0, rpoi:0, rmal:0};
+  const C = CLASSES[P.cls], s = {...P.stats}, add = {hp:0, mp:0, crit:0, as:0, ms:0, dmg:0, loh:0, arm:0, cdr:0, rpoi:0, rmal:0}, RK = rootCounts(P);
   const pw = {allskills:0, lifesteal:0, thorns:0, shock:0, secondwind:0, greed:0, wellspring:0, executioner:0, ward:0, rime:0, bloodrush:0, manasiphon:0, giantsbane:0, ironskin:0, swiftness:0, chainspark:0, corpseburst:0, bulwark:0, crusader:0, pyre:0, permafrost:0, venomlord:0, phantom:0};
   let armor = 0, wmin = 2, wmax = 4, wspd = 1; const off = DUAL_WIELD[P.cls] && itemActive(P.eq.offhand) ? P.eq.offhand : null;
   const dupPow = {}, owner = {};   // heroic powers do not stack: the first piece (in EQ_SLOTS order) with a power keeps it, the rest are greyed out
@@ -2799,6 +2912,7 @@ function derive(P){
   const wornU = new Set(eqSlots(P).map(sl => P.eq[sl]).filter(x => itemActive(x) && x.uniq).map(x => x.uniq)); let setTier = 0, setKey = null;
   for(const k in GODLY_SETS){ const S = GODLY_SETS[k]; S.tiers.forEach((t, i) => { if(t.need.every(u => wornU.has(u))){ setTier = i + 1; setKey = k; } }); }
   if(setKey){ const t = GODLY_SETS[setKey].tiers[setTier - 1]; if(t.res){ add.rpoi += t.res; add.rmal += t.res; } if(t.stats) for(const st of ['str', 'dex', 'int', 'vit']) s[st] += t.stats; }
+  if(RK.armor >= 3){ add.rpoi += 5; add.rmal += 5; }   // the Tree of Aranya's roots: Ironbark
   if(P._setTier !== undefined && setTier > P._setTier && G.state === 'play' && typeof sfx === 'function'){ sfx('set_complete'); toast(`${GODLY_SETS[setKey].name}: ${GODLY_SETS[setKey].tiers[setTier - 1].text}`, GODLY_COL, 5); }
   P._setTier = setTier;
   // Aranyan Stones: every worn stone's own bonus; two or three of one element wake its powers, as strong as their weakest stone
@@ -2814,22 +2928,26 @@ function derive(P){
   d.stone = {sets:ss, life:one('prithvi')/100, mreg:one('jala')/100, armor:set('prithvi', 2)/100, heart:set('prithvi', 3)/100, tide:set('jala', 2)/100, wave:set('jala', 3)/100,
     kindle:set('agni', 2)/100, wrath:set('agni', 3)/100, wind:set('vayu', 2)/100, evade:set('vayu', 3)/100};
   d.gp = {}; for(const k in pw) if(pw[k] === 2) d.gp[k] = true;   // which powers are worn at Godly strength
+  // the Tree of Aranya's roots (data.js ROOTS): two small bonuses each, then the bigger one
+  const two = id => Math.min(2, RK[id]);
+  d.root = {life:0.04*two('life'), armor:0.06*two('armor'), ms:RK.speed >= 1 ? 0.03 : 0, as:RK.speed >= 2 ? 0.03 : 0, ult:0.08*two('ult'), dmg:0.03*two('dmg'), cdr:0.02*two('cdr'), mana:0.05*two('mana'),
+    heartwood:RK.life >= 3, quick:RK.speed >= 3, crown:RK.ult >= 3, thorn:RK.dmg >= 3, still:RK.cdr >= 3, well:RK.mana >= 3};
   d.powers = {allskills:pw.allskills === 2 ? GODLY_POWERS.allskills.v : pw.allskills, lifesteal:0.03*pw.lifesteal, thorns:0.35*pw.thorns, shock:Math.min(0.5, 0.12*pw.shock), secondwind:pw.secondwind > 0, greed:0.5*pw.greed,
     wellspring:pw.wellspring ? 0.2 : 0, executioner:pw.executioner ? 0.4 : 0, ward:pw.ward ? 0.15 : 0, rime:pw.rime ? 0.25 : 0, bloodrush:pw.bloodrush > 0,
     manasiphon:pw.manasiphon ? 0.01 : 0, giantsbane:pw.giantsbane === 2 ? GODLY_POWERS.giantsbane.v : pw.giantsbane ? 0.3 : 0, ironskin:pw.ironskin ? 0.12 : 0, swiftness:pw.swiftness ? 0.15 : 0, chainspark:pw.chainspark > 0, corpseburst:pw.corpseburst ? 0.25 : 0,
     bulwark:pw.bulwark > 0, crusader:pw.crusader ? 0.2 : 0, pyre:pw.pyre > 0, permafrost:pw.permafrost ? 0.3 : 0, venomlord:pw.venomlord > 0, phantom:pw.phantom > 0};
-  d.maxhp = Math.round(((C.hp + s.vit*5 + (P.lvl - 1)*4)*0.85 + add.hp)*(1 + d.stone.life));   // souls-like: heroes 15% frailer (Prithvi stones: more life)
-  d.maxmp = Math.round(C.mp + s.int*3 + (P.lvl - 1)*3 + add.mp);
-  d.mult = (1 + s[C.primary]*0.015 + add.dmg/100 + bDmg)*0.85;   // and hit 15% softer
+  d.maxhp = Math.round(((C.hp + s.vit*5 + (P.lvl - 1)*4)*0.85 + add.hp)*(1 + d.stone.life + d.root.life));   // souls-like: heroes 15% frailer (Prithvi stones: more life)
+  d.maxmp = Math.round((C.mp + s.int*3 + (P.lvl - 1)*3 + add.mp)*(1 + d.root.mana));
+  d.mult = (1 + s[C.primary]*0.015 + add.dmg/100 + bDmg + d.root.dmg)*0.85;   // and hit 15% softer
   d.min = wmin; d.max = wmax;
-  d.crit = Math.min(0.75, 0.05 + s.dex*0.0015 + add.crit/100);
+  d.crit = Math.min(0.75, 0.05 + s.dex*0.0015 + add.crit/100 + (d.root.thorn ? 0.04 : 0));
   d.critMult = P.cls === 'rogue' ? 2.1 : 1.75;
-  d.armor = Math.round((armor + add.arm + s.str*0.4 + bArm)*(1 + d.stone.armor));   // two Prithvi: Rooted
-  d.as = wspd*(1 + s.dex*0.003 + add.as/100 + bAs);
-  d.ms = 74*(1 + Math.min(0.6, add.ms/100 + bMs + d.powers.swiftness + d.stone.wind));   // two Vayu: Tailwind
-  d.loh = add.loh; d.cdr = Math.min(0.4, add.cdr/100);
+  d.armor = Math.round((armor + add.arm + s.str*0.4 + bArm)*(1 + d.stone.armor + d.root.armor));   // two Prithvi: Rooted
+  d.as = wspd*(1 + s.dex*0.003 + add.as/100 + bAs + d.root.as);
+  d.ms = 74*(1 + Math.min(0.6, add.ms/100 + bMs + d.powers.swiftness + d.stone.wind + d.root.ms));   // two Vayu: Tailwind
+  d.loh = add.loh; d.cdr = Math.min(0.4, add.cdr/100 + d.root.cdr);
   d.res = {poison:Math.min(RES_CAP, add.rpoi), malformed:Math.min(RES_CAP, add.rmal)};   // percent, per element
-  d.hpReg = 0.1 + s.vit*0.012; d.mpReg = (1.4 + s.int*0.05)*(1 + d.stone.mreg);   // life comes back slowly (was 0.4 + vit*0.06); none at all in Palli
+  d.hpReg = 0.1 + s.vit*0.012; d.mpReg = (1.4 + s.int*0.05)*(1 + d.stone.mreg + (d.root.well ? 0.15 : 0));   // life comes back slowly (was 0.4 + vit*0.06); none at all in Palli
   d.avg = (wmin + wmax)/2*d.mult;
   if(P.hp > d.maxhp) P.hp = d.maxhp; if(P.mp > d.maxmp) P.mp = d.maxmp;
 }
@@ -2840,18 +2958,21 @@ function gainXP(n){
   P.xp += Math.round(n);
   while(P.lvl < LEVEL_CAP && P.xp >= xpNeed(P.lvl)){
     P.xp -= xpNeed(P.lvl); P.lvl++;
-    const sp = P.lvl > 40 ? 6 : 4, kp = P.lvl <= 40 ? 1 : 0;
+    const sp = P.lvl > 40 ? 6 : 4, kp = P.lvl <= TREE_PTS_TO ? 1 : 0;
     P.statPts += sp; P.skillPts += kp;
     godlyGrowAll(P); derive(P); P.hp = P.d.maxhp; P.mp = P.d.maxmp;
     ftext(P.x, P.y - 26, P.lvl === LEVEL_CAP ? 'MAX LEVEL' : 'LEVEL UP', '#ffcd75', 1.4);
     for(let i = 0; i < 36; i++){ const a = i/36*Math.PI*2; G.parts.push({x:P.x, y:P.y - 6, vx:Math.cos(a)*90, vy:Math.sin(a)*90, life:0.8, max:0.8, c: i % 2 ? '#ffcd75' : '#fff6c2', g:0, s:1}); }
     fxSpr('lvlup', P.x, P.y, 28, 0.9, {follow:P}); sfx('levelup'); toast(`Level ${P.lvl}! +${sp} stat points${kp ? ', +1 skill point' : ''}`, '#ffcd75');
-    if(P.lvl === ULTIMATES[P.cls].req){ const U = ULTIMATES[P.cls]; setTimeout(() => whenFree(() => { sfx('unlock'); showDialog('Ultimate Unlocked', `${ULT_TEXT}\n\n${U.name.toUpperCase()}\n${U.desc}\n\n(Open the skill tree to put it in any of your five skill slots.)`, [{label:'Skill Tree', fn:() => { closeDialog(); openPanel('skills'); }}, {label:'Continue', fn:closeDialog}], 'boss'); }), 900); }
+    if(P.lvl === ULTIMATES[P.cls].req){ const U = ULTIMATES[P.cls]; setTimeout(() => whenFree(() => { sfx('unlock'); showDialog('Ultimate Unlocked', `${ULT_TEXT}\n\n${U.name.toUpperCase()}\n${U.desc}\n\n(It opens at the top of the Tree of Aranya: put it in any of your five skill slots there.)`, [{label:'Skill Tree', fn:() => { closeDialog(); openPanel('skills'); }}, {label:'Continue', fn:closeDialog}], 'boss'); }), 900); }
     uiDirty();
   }
   if(P.lvl >= LEVEL_CAP) P.xp = 0;
 }
 function skillDef(id){ return CLASSES[G.P.cls].skills.find(s => s.id === id); }
+// the Tree of Aranya: a skill's twist counts once rank 6 is learned on its side; root counts by data.js ROOTS id
+function twistOn(id, side, P = G.P){ return !!(P && P.twists && P.twists[id] === side && P.skills[id] >= 6); }
+function rootCounts(P){ const o = {}; ROOTS.forEach((R, i) => o[R.id] = Math.max(0, Math.min(3, (P.roots || [])[i] | 0))); return o; }
 function skillRank(id){ const P = G.P, r = P.skills[id] || 0; return r ? r + (P.d.powers ? P.d.powers.allskills : 0) : 0; }
 function skillMult(id){ const r = Math.max(1, skillRank(id)); return 1 + 0.22*(r - 1); }
 function skillCdFor(sk, rank){ return sk.cd*(1 - 0.035*(Math.max(1, rank) - 1))*(1 - G.P.d.cdr); }
@@ -2861,9 +2982,9 @@ function skillCd(sk){ return skillCdFor(sk, skillRank(sk.id)); }
 // 3 a level. Tuned so a hard fight empties a Knight or Rogue in ~20-30 s of steady skills and a Mage in ~40-80 s: a mana potion a fight.
 const MANA_MULT = 2.5, ULT_MANA_MULT = 2, MANA_PER_RANK = 0.04;
 function manaCost(sk, P = G.P, rank){
-  if(!sk) return 0; if(sk === ULTIMATES[P.cls]) return Math.round(sk.mana*ULT_MANA_MULT);
+  if(!sk) return 0; const rt = P.d && P.d.root; if(sk === ULTIMATES[P.cls]) return Math.round(sk.mana*ULT_MANA_MULT*(rt && rt.crown ? 0.75 : 1));   // roots: Crowned
   const r0 = rank != null ? rank : (P.skills[sk.id] || 0), r = Math.max(1, r0 + (r0 && P.d && P.d.powers ? P.d.powers.allskills : 0));
-  return Math.round(sk.mana*MANA_MULT*(1 + MANA_PER_RANK*(r - 1)));
+  return Math.round(sk.mana*MANA_MULT*(1 + MANA_PER_RANK*(r - 1))*(rt && rt.still ? 0.92 : 1));   // roots: Still Water
 }
 function addBuff(id, dur, extra = {}){ const P = G.P; P.buffs = P.buffs.filter(b => b.id !== id); P.buffs.push({id, t:dur, dur, ...extra}); derive(P); }
 
@@ -2977,7 +3098,9 @@ function hitMonster(m, amt, o = {}){
   if(P.d.powers.executioner && m.hp < m.maxhp*0.3) amt *= 1 + P.d.powers.executioner;   // heroic: Executioner
   if(P.d.powers.giantsbane && (m.boss || m.elite)) amt *= 1 + P.d.powers.giantsbane;     // heroic: Giantsbane
   if(P.d.powers.permafrost && m.freeze > 0) amt *= 1 + P.d.powers.permafrost;           // heroic: Permafrost (mage)
+  if(m.mark > 0) amt *= 1.3;                                                             // twist: Death Mark (Shadow Step)
   let crit = o.crit !== undefined ? o.crit : R() < P.d.crit;
+  if(o.crit === undefined && !o.noProc && P.critNext > G.time){ crit = true; P.critNext = 0; }   // twist: Vanish, the next hit is a critical
   if(crit) amt *= P.d.critMult;
   if(m.elite && m.elite.id === 'warded') amt *= 0.7;
   if(m.shield > 0) amt *= 0.3;
@@ -2989,8 +3112,9 @@ function hitMonster(m, amt, o = {}){
   if(o.kb && !m.d.stationary && !(m.root > 0)){ const a = Math.atan2(m.y - (o.fy ?? P.y), m.x - (o.fx ?? P.x)); const k = m.boss ? o.kb*0.15 : o.kb; m.kbx += Math.cos(a)*k; m.kby += Math.sin(a)*k; }
   if(o.stun && !m.boss) m.stun = Math.max(m.stun, o.stun); else if(o.stun) m.stun = Math.max(m.stun, o.stun*0.25);
   if(o.freeze){ m.freeze = Math.max(m.freeze, m.boss ? o.freeze*0.3 : o.freeze); }
-  if(o.poison) m.poison = {dps:o.poison, t:4};
-  if(o.burn) m.poison = {dps:o.burn, t:3, fire:true};
+  if(o.poison) m.poison = {dps:o.poison, t:4, by:twistOn('venom', 'b') ? P : null};   // twist: Lifeblood, the poison heals whoever laid it
+  if(o.burn) m.poison = {dps:o.burn, t:o.burnT || 3, fire:true};
+  if(o.bleed) m.bleed = {n:Math.min(6, (m.bleed ? m.bleed.n : 0) + 1), t:4, dps:o.bleed};
   if(o.fear && !m.boss) m.fear = o.fear;
   if(!o.noLoh && P.d.loh) P.hp = Math.min(P.d.maxhp, P.hp + P.d.loh);
   if(P.d.powers.lifesteal && !o.noProc) P.hp = Math.min(P.d.maxhp, P.hp + amt*P.d.powers.lifesteal);
@@ -3043,6 +3167,8 @@ function hurtPlayer(amt, src, melee, elem){
   const S = P.d.stone;
   if(S && S.evade && R() < S.evade){ ftext(P.x, P.y - 28, 'Evaded', '#d6e2f0'); burst(P.x, P.y - 8, 8, ['#d6e2f0', '#ffffff', '#9fb4cc'], 50, -20, 0.5); sfx('dodge'); return; }   // three Vayu: Eye of the Storm
   if(src && src.weak > 0) amt *= 0.75;   // Poison Oil weakens enemy attacks
+  if(src && src.dread > 0) amt *= 0.7;   // twist: Dread (War Cry)
+  if(P.buffs.some(b => b.id === 'wall')) amt *= 0.7;   // twist: Shield Wall (Shield Bash)
   const lvl = src && src.lvl ? src.lvl : P.lvl;
   // Poison and Malformed hits pass through armor (resistance is their defense) and hit a little softer to make up for it; bosses' a little softer still
   const dr = elem ? 0 : Math.min(0.75, P.d.armor/(P.d.armor + 50 + 10*lvl));
@@ -3073,6 +3199,16 @@ function hurtPlayer(amt, src, melee, elem){
   }
   if(P.hp <= 0) playerDie();
 }
+// the Tree of Aranya's twists that act when an enemy dies
+function novaShatter(m){
+  const s = skillMult('nova'); sfx('ice', m); burst(m.x, m.y - 6, 16, ['#cbe9ff', '#86d4ff', '#ffffff'], 90, 40, 0.5);
+  for(let k = 0; k < 8; k++){ const a = k/8*Math.PI*2 + R()*0.3; G.projs.push({x:m.x, y:m.y - 6, vx:Math.cos(a)*230, vy:Math.sin(a)*230, r:3, dmg:rollDamage(0.6*s), team:'p', life:0.45, kind:'shard', color:'#bfefff', hit:new Set([m]), pierce:0, ang:a}); }
+}
+function plagueJump(m){
+  let best = null, bd = 120; for(const o of G.M.monsters) if(o !== m && !o.dead){ const d = Math.hypot(o.x - m.x, o.y - m.y); if(d < bd){ bd = d; best = o; } }
+  if(!best) return; best.poison = {dps:m.poison.dps, t:4, by:m.poison.by}; best.alert = true;
+  G.fx.push({kind:'zap', x:m.x, y:m.y - 8, x2:best.x, y2:best.y - 8, t:0, dur:0.25, color:'#a7f070'}); burst(best.x, best.y - 6, 8, ['#a7f070', '#38b764'], 40, -30, 0.5); sfx('venom', best);
+}
 function carbonMult(){ return DIFFS[curDiff()].carbon*(1 + G.P.d.powers.greed); }
 function killMonster(m){
   if(m.dead) return; m.dead = true;
@@ -3082,6 +3218,8 @@ function killMonster(m){
     G.fx.push({kind:'boom', x:m.x, y:m.y - 6, r:56, t:0, dur:0.35, color:'#e43b44', fxn:'boom_fire', tint:'hue:#e43b44'}); burst(m.x, m.y - 6, 22, ['#e43b44', '#b13e53', '#8f3b55'], 140, 160, 0.6); sfx('meteor', m); G.shake = Math.max(G.shake, 3);
     for(const o2 of G.M.monsters.slice()) if(o2 !== m && !o2.dead && Math.hypot(o2.x - m.x, o2.y - m.y) < 56 + o2.r) hitMonster(o2, rollDamage(1.5), {noProc:true, silent:true, kb:40, fx:m.x, fy:m.y, color:'#ff8080'});
   }
+  if(m.freeze > 0 && twistOn('nova', 'a')) novaShatter(m);                      // twist: Shatter (Frost Nova)
+  if(m.poison && !m.poison.fire && twistOn('venom', 'a')) plagueJump(m);        // twist: Plague (Venom Coat)
   const mi = M.monsters.indexOf(m); if(mi >= 0) M.monsters.splice(mi, 1);
   { const ck = monKey(m), split = m.kind === 'malformed' && !m.mini && SPLITTERS.includes(m.type);
     if(ck) (G.corpses = G.corpses || []).push({k:ck, x:m.x, y:m.y, face:m.face, t0:G.time, map:M, split, mini:!!m.mini, sc:m.scale || 1});
@@ -3290,29 +3428,39 @@ function useSkill(i){
       sfx('bash'); G.shake = 3; P.swing = {t:0, dur:0.25, ang, arc:1.6};
       G.fx.push({kind:'slash', x:cx, y:cy, ang, arc:1.7, r:50, t:0, dur:0.22, color:'#c3cad8', wide:true}); fxSpr('shock', cx + Math.cos(ang)*22, cy + Math.sin(ang)*22 + 6, 84, 0.35, {ground:true});
       hitProps(cx, cy, 52, ang, 1.8); for(const m of G.M.monsters.slice()){ const d = Math.hypot(m.x - cx, m.y - cy); if(d < 52 + m.r && (Math.abs(angDiff(Math.atan2(m.y - cy, m.x - cx), ang)) < 0.9 || d < m.r + 8)) hitMonster(m, rollDamage(1.9*s*(P.d.powers.bulwark ? 1.5 : 1)), {kb:60, stun:1.2 + 0.1*rank + (P.d.powers.bulwark ? 1 : 0)}); }
+      if(twistOn('bash', 'a')){   // twist: Shockwave, a wave runs on ahead and strikes further away
+        for(let k = 1; k <= 3; k++) later(0.06*k, () => fxSpr('shock', cx + Math.cos(ang)*(36 + k*40), cy + Math.sin(ang)*(36 + k*40) + 6, 54 + k*8, 0.3, {ground:true}));
+        hitProps(cx + Math.cos(ang)*110, cy + Math.sin(ang)*110, 60); for(const m of G.M.monsters.slice()){ const d = Math.hypot(m.x - cx, m.y - cy); if(d >= 52 + m.r && d < 172 + m.r && Math.abs(angDiff(Math.atan2(m.y - cy, m.x - cx), ang)) < 0.4) hitMonster(m, rollDamage(1.2*s), {kb:40, stun:0.5, fx:cx, fy:cy}); }
+      }
+      if(twistOn('bash', 'b')) addBuff('wall', 4);   // twist: Shield Wall
       break; }
     case 'charge': {
-      sfx('charge'); P.dash = {vx:dirx*520, vy:diry*520, t:0, dur:0.26, hit:new Set(), mult:2.0*s, kind:'charge'}; P.invuln = 0.3; break; }
-    case 'whirl': { sfx('whirl'); P.spin = {t:0, dur:2.0, tick:0, every:0.25, r:48, mult:0.72*s, color:'#e8e4d8', speed:0.75}; break; }
+      sfx('charge'); P.dash = {vx:dirx*520, vy:diry*520, t:0, dur:0.26, hit:new Set(), mult:2.0*s, kind:'charge', trail:twistOn('charge', 'a') ? P.d.avg*0.6*s : 0, rally:twistOn('charge', 'b') ? 5 : 0}; P.invuln = 0.3; break; }   // twists: Trail of Light, Rally (sim.js)
+    case 'whirl': { sfx('whirl'); const it = twistOn('whirl', 'a'); P.spin = {t:0, dur:it ? 3 : 2.0, tick:0, every:0.25, r:48, mult:0.72*s, color:'#e8e4d8', speed:it ? 1 : 0.75, pull:twistOn('whirl', 'b')}; break; }   // twists: Iron Tempest, Pulling Gale
     case 'cry': {
-      sfx('cry'); G.shake = 4; addBuff('cry', 8, {dmg:0.3 + 0.06*rank, arm:25 + 8*rank});
+      sfx('cry'); G.shake = 4; addBuff('cry', twistOn('cry', 'a') ? 14 : 8, {dmg:0.3 + 0.06*rank, arm:25 + 8*rank});   // twist: Lasting Cry
       if(P.d.powers.crusader){ const h = Math.round(P.d.maxhp*P.d.powers.crusader); P.hp = Math.min(P.d.maxhp, P.hp + h); ftext(P.x, P.y - 34, '+' + h, '#7bd36b', 1.2); }   // heroic: Crusader
       fxSpr('cry', P.x, P.y, 270, 0.7, {ground:true, follow:P, glow:true, alpha:0.72});   // the shockwave rises around his feet and moves with him; 270 wide, so at its widest the ring reaches the 130 the cry frightens
-      for(const m of G.M.monsters) if(dist(m, P) < 130){ if(!m.boss) m.fear = 2; m.alert = true; }
+      { const dread = twistOn('cry', 'b'); for(const m of G.M.monsters) if(dist(m, P) < 130){ if(dread) m.dread = 8; else if(!m.boss) m.fear = 2; m.alert = true; } }   // twist: Dread, they stay but hit softer (bosses too)
       break; }
     case 'fireball': {
       sfx('fire'); P.swing = {t:0, dur:0.2, ang, arc:0.4, cast:true};
-      G.projs.push({x:cx + dirx*10, y:cy + diry*10, vx:dirx*240, vy:diry*240, r:6, dmg:rollDamage(2.2*s), team:'p', life:1.4, kind:'fire', color:'#ef7d57', hit:new Set(), pierce:0, explode:{r:40, burn:P.d.avg*0.35*s}});
+      const inf = twistOn('fireball', 'a'), seek = twistOn('fireball', 'b'), fv = seek ? 330 : 240, bt = inf ? 6 : 3;   // twists: Inferno, Seeking Flame
+      G.projs.push({x:cx + dirx*10, y:cy + diry*10, vx:dirx*fv, vy:diry*fv, r:inf ? 7 : 6, dmg:rollDamage(2.2*s), team:'p', life:1.4, kind:'fire', color:'#ef7d57', hit:new Set(), pierce:0, explode:{r:inf ? 58 : 40, burn:P.d.avg*0.35*s, burnT:bt}, seek});
       if(P.d.powers.pyre) for(const da of P.d.gp.pyre ? [-0.5, -0.25, 0.25, 0.5] : [-0.25, 0.25]){ const a = ang + da;   // heroic: Pyre (Godly: five flames), two smaller flames fan out beside it
-        G.projs.push({x:cx + Math.cos(a)*10, y:cy + Math.sin(a)*10, vx:Math.cos(a)*240, vy:Math.sin(a)*240, r:5, dmg:rollDamage(1.1*s), team:'p', life:1.4, kind:'fire', color:'#ef7d57', hit:new Set(), pierce:0, explode:{r:32, burn:P.d.avg*0.18*s}}); }
+        G.projs.push({x:cx + Math.cos(a)*10, y:cy + Math.sin(a)*10, vx:Math.cos(a)*fv, vy:Math.sin(a)*fv, r:5, dmg:rollDamage(1.1*s), team:'p', life:1.4, kind:'fire', color:'#ef7d57', hit:new Set(), pierce:0, explode:{r:inf ? 46 : 32, burn:P.d.avg*0.18*s, burnT:bt}, seek}); }
       break; }
     case 'nova': {
       sfx('ice'); ring(cx, cy, 84, '#7df9ff', 0.45); G.fx.push({kind:'frost', x:cx, y:cy, r:84, t:0, dur:0.6});
       hitProps(cx, cy, 84); for(const m of G.M.monsters.slice()) if(Math.hypot(m.x - cx, m.y - cy) < 84 + m.r) hitMonster(m, rollDamage(1.3*s), {freeze:2 + 0.15*rank, color:'#7df9ff'});
       burst(cx, cy, 40, ['#7df9ff', '#f4f4f4', '#41a6f6'], 140, 0, 0.6);
+      if(twistOn('nova', 'b')) G.fx.push({kind:'icefield', x:cx, y:cy + 6, r:84, t:0, dur:4});   // twist: Ice Field (Shatter: killMonster)
       break; }
     case 'blink': {
       sfx('blink'); const ox = P.x, oy = P.y;
+      if(twistOn('blink', 'b')){ const f = {kind:'decoy', x:ox, y:oy, t:0, dur:3, tick:0, dmg:rollDamage(1.6*s), gh:typeof heroGhost === 'function' ? heroGhost(P, true) : null, face:P.face};   // twist: Mirror Image (sim.js)
+        G.fx.push(f); for(const m of G.M.monsters) if(!m.boss && !m.dead && !m.d.stationary && Math.hypot(m.x - ox, m.y - oy) < 200) m.decoy = f; }
+      if(twistOn('blink', 'a')){ if(P.blink2 > G.time) P.blink2 = 0; else { P.blink2 = G.time + 4; P.cds.blink = 0.35; } }   // twist: Second Blink (the window ends in sim.js)
       G.fx.push({kind:'boom', x:ox, y:oy - 6, r:42, t:0, dur:0.3, color:'#b98cff', fxn:'smoke', fw:40});
       hitProps(ox, oy, 44); for(const m of G.M.monsters.slice()) if(Math.hypot(m.x - ox, m.y - oy) < 44 + m.r) hitMonster(m, rollDamage(1.0*s), {kb:40, color:'#b98cff'});
       for(let d = 0; d < 125; d += 4){ const nx = P.x + dirx*4, ny = P.y + diry*4; if(blockedCircle(G.M, nx, ny, P.r)) break; P.x = nx; P.y = ny; }
@@ -3324,11 +3472,17 @@ function useSkill(i){
       if(INPUT.mouseAim && INPUT.mouseWorld){ tx = INPUT.mouseWorld.x; ty = INPUT.mouseWorld.y; const dd = Math.hypot(tx - P.x, ty - P.y); if(dd > 260){ tx = P.x + (tx - P.x)/dd*260; ty = P.y + (ty - P.y)/dd*260; } }
       if(!isFinite(tx) || !isFinite(ty)){ tx = P.x + dirx*90; ty = P.y + diry*90; }
       if(Math.hypot(tx - P.x, ty - P.y) > 8){ P.aim = Math.atan2(ty - P.y, tx - P.x); if(Math.abs(Math.cos(P.aim)) > 0.2) P.face = Math.cos(P.aim) >= 0 ? 1 : -1; }   // she turns to where it falls
-      G.fx.push({kind:'meteor', x:tx, y:ty, r:64, t:0, dur:1.0, dmg:rollDamage(5*s), burn:P.d.avg*0.6*s});
+      if(twistOn('meteor', 'a')) for(let k = 0; k < 3; k++){ const a = k/3*Math.PI*2 + R()*0.6, rr = 36 + R()*14;   // twist: Meteor Shower
+        G.fx.push({kind:'meteor', x:tx + Math.cos(a)*rr, y:ty + Math.sin(a)*rr*0.75, r:44, t:0, dur:1.0 + k*0.16, dmg:rollDamage(2.4*s), burn:P.d.avg*0.35*s}); }
+      else { const ca = twistOn('meteor', 'b'); G.fx.push({kind:'meteor', x:tx, y:ty, r:ca ? 92 : 64, t:0, dur:1.0, dmg:rollDamage((ca ? 6 : 5)*s), burn:P.d.avg*0.6*s, stun:ca ? 1.5 : 0.5, big:ca}); }   // twist: Cataclysm
       break; }
     case 'fan': {
       sfx('knives');
-      for(let k = 0; k < 14; k++){ const a = ang + k/14*Math.PI*2; G.projs.push({x:cx, y:cy, vx:Math.cos(a)*280, vy:Math.sin(a)*280, r:3, dmg:rollDamage(0.95*s), team:'p', life:0.6, kind:'knife', color:'#c3cad8', hit:new Set(), pierce:1, ang:a}); }
+      const psn = twistOn('fan', 'a') ? P.d.avg*0.5*s : 0;   // twist: Venom Fan
+      for(let k = 0; k < 14; k++){ const a = ang + k/14*Math.PI*2; G.projs.push({x:cx, y:cy, vx:Math.cos(a)*280, vy:Math.sin(a)*280, r:3, dmg:rollDamage(0.95*s), team:'p', life:0.6, kind:'knife', color:psn ? '#a7f070' : '#c3cad8', hit:new Set(), pierce:1, ang:a, psn}); }
+      if(twistOn('fan', 'b')){ const h = P; later(0.5, () => { if(G.state === 'play' && !(h.down > 0)) asHero(h, () => {   // twist: Second Fan, half a second later from where she stands then
+        const s2 = skillMult('fan'), x0 = h.x, y0 = h.y - 6; sfx('knives');
+        for(let k = 0; k < 14; k++){ const a = ang + (k + 0.5)/14*Math.PI*2; G.projs.push({x:x0, y:y0, vx:Math.cos(a)*280, vy:Math.sin(a)*280, r:3, dmg:rollDamage(0.6*s2), team:'p', life:0.6, kind:'knife', color:psn ? '#a7f070' : '#c3cad8', hit:new Set(), pierce:1, ang:a, psn}); } }); }); }
       break; }
     case 'step': {
       sfx('shadowstep'); const t = aimTarget(180);
@@ -3339,19 +3493,21 @@ function useSkill(i){
         if(blockedCircle(G.M, nx, ny, P.r)){ nx = t.x - Math.cos(a)*(t.r + 10); ny = t.y - Math.sin(a)*(t.r + 10); }
         if(!blockedCircle(G.M, nx, ny, P.r)){ P.x = nx; P.y = ny; }
         P.aim = a + Math.PI; P.face = Math.cos(P.aim) >= 0 ? 1 : -1;
+        if(twistOn('step', 'b')){ t.mark = 5; burst(t.x, t.y - 10, 10, ['#e43b44', '#8e4ba8'], 40, -20, 0.5); }   // twist: Death Mark
         hitMonster(t, rollDamage(2.2*s), {crit:true, stun:0.8});
         if(P.d.powers.phantom && !t.dead) for(let k = 1; k <= (P.d.gp.phantom ? 2 : 1); k++) setTimeout(() => { if(!t.dead && G.state === 'play') hitMonster(t, rollDamage(2.2*s), {crit:true, stun:0.8, color:'#b98cff'}); }, 180*k);   // Godly: three strikes   // heroic: Phantom strikes again
         G.fx.push({kind:'slash', x:P.x, y:P.y - 6, ang:P.aim, arc:1.4, r:30, t:0, dur:0.18, color:'#b98cff'});
       } else { for(let d = 0; d < 80; d += 4){ const nx = P.x + dirx*4, ny = P.y + diry*4; if(blockedCircle(G.M, nx, ny, P.r)) break; P.x = nx; P.y = ny; } }
       burst(P.x, P.y - 8, 18, ['#8e4ba8', '#5d275d'], 50, 0, 0.6);
+      if(twistOn('step', 'a')){ addBuff('vanish', 2); P.critNext = G.time + 6; }   // twist: Vanish (monsters: sim.js, coop.js monTarget)
       P.invuln = 0.3; break; }
     case 'venom': { sfx('venom'); addBuff('venom', P.d.powers.venomlord ? 16 : 8); burst(P.x, P.y - 8, 24, ['#a7f070', '#38b764'], 60, -30, 0.8); break; }
-    case 'blossom': { sfx('blossom'); P.spin = {t:0, dur:2.5, tick:0, every:0.14, r:58, mult:0.45*s, color:'#e43b44', speed:0.9, blades:true}; break; }
+    case 'blossom': { sfx('blossom'); P.spin = {t:0, dur:2.5, tick:0, every:0.14, r:58, mult:0.45*s, color:'#e43b44', speed:0.9, blades:true, bleed:twistOn('blossom', 'a') ? P.d.avg*0.1*s : 0, ring:twistOn('blossom', 'b')}; break; }   // twists: Bleeding Bloom, Bloom of Knives (sim.js)
   }
   uiDirty();
 }
 function ultScale(){ return 1 + 0.04*Math.max(0, G.P.lvl - 30); }
-function ultCd(){ return ULTIMATES[G.P.cls].cd*(1 - G.P.d.cdr); }
+function ultCd(){ return ULTIMATES[G.P.cls].cd*(1 - G.P.d.cdr)*(1 - (G.P.d.root ? G.P.d.root.ult : 0)); }
 function useUltimate(){
   const P = G.P; if(G.state !== 'play') return;
   if(G.M && G.M.isTown && !inTraining()){ toast('Skills cannot be used in Palli, except at the training ground.', '#94b0c2'); return; }
@@ -3399,7 +3555,7 @@ function dodge(){
   const D = DODGE[P.cls] || DODGE.knight, m = Math.hypot(INPUT.mx, INPUT.my), ang = m > 0.2 ? Math.atan2(INPUT.my, INPUT.mx) : (P.face >= 0 ? 0 : Math.PI);
   const ease = P.cls === 'knight', v = D.dist/D.dur/(ease ? 0.7 : 1);   // the roll slows as it ends (average speed x0.7)
   P.dodge = {t:0, dur:D.dur, vx:Math.cos(ang)*v, vy:Math.sin(ang)*v, ang, kind:P.cls, ease, x0:P.x, y0:P.y, trail:[]};
-  P.dodgeCd = P.dodgeCdMax = DODGE_CD*(1 - 2*(P.d.stone ? P.d.stone.wind : 0)); P.invuln = Math.max(P.invuln || 0, D.iframe); P.swing = null; P.spin = null;
+  P.dodgeCd = P.dodgeCdMax = DODGE_CD*(1 - 2*(P.d.stone ? P.d.stone.wind : 0))*(P.d.root && P.d.root.quick ? 0.8 : 1);   // roots: Quickening P.invuln = Math.max(P.invuln || 0, D.iframe); P.swing = null; P.spin = null;
   if(Math.abs(Math.cos(ang)) > 0.2) P.face = Math.cos(ang) >= 0 ? 1 : -1;
   sfx(P.cls === 'knight' ? 'roll' : 'dodge'); uiDirty(); return true;
 }
@@ -3410,7 +3566,7 @@ function drinkPotion(kind){
   if(typeof P.potCd !== 'object' || !P.potCd) P.potCd = {hp:0, mp:0};
   if(P.potCd[kind] > 0){ if(kind === 'hp') toast(`Health potion ready in ${P.potCd.hp.toFixed(1)} s`, '#94b0c2', 1); return; }
   P.pots[kind]--; P.potCd[kind] = kind === 'hp' ? 3 : 0.8;   // a health potion every 3 seconds at most
-  const amt = Math.round(((kind === 'hp' ? P.d.maxhp : P.d.maxmp)*0.45 + 15)*(1 + (P.d.stone ? P.d.stone.tide : 0)));   // two Jala: Tidewater
+  const amt = Math.round(((kind === 'hp' ? P.d.maxhp : P.d.maxmp)*0.45 + 15)*(1 + (P.d.stone ? P.d.stone.tide : 0) + (kind === 'hp' && P.d.root && P.d.root.heartwood ? 0.25 : 0)));   // two Jala: Tidewater; roots: Heartwood
   P.regenPot = {kind, amt, t:1.2, dur:1.2};
   ftext(P.x, P.y - 26, '+' + amt, kind === 'hp' ? '#e43b44' : '#5fa8ff');
   burst(P.x, P.y - 6, 16, kind === 'hp' ? ['#e43b44', '#ff8a8a'] : ['#5fa8ff', '#a8c4ff'], 40, -50, 0.8);
@@ -4152,6 +4308,7 @@ function updatePlayer(dt){
     G._domeAt = at; }
   if(P.atkT > 0) P.atkT -= dt;
   for(const k in P.cds) if(P.cds[k] > 0) P.cds[k] = Math.max(0, P.cds[k] - dt);
+  if(P.blink2 && G.time > P.blink2){ P.blink2 = 0; const bs = CLASSES[P.cls].skills.find(q => q.id === 'blink'); if(bs) P.cds.blink = Math.max(P.cds.blink || 0, skillCd(bs) - 4); }   // twist: Second Blink, the second one was not used in time
   if(P.potCd && typeof P.potCd === 'object'){ if(P.potCd.hp > 0) P.potCd.hp -= dt; if(P.potCd.mp > 0) P.potCd.mp -= dt; } else if(P.potCd > 0) P.potCd -= dt;
   if(P.dodgeCd > 0) P.dodgeCd -= dt;
   if(P.swCd > 0) P.swCd -= dt; if(P.shockCd > 0) P.shockCd -= dt; if(P.rimeCd > 0) P.rimeCd -= dt;
@@ -4225,18 +4382,27 @@ function updatePlayer(dt){
     const D = P.dash; D.t += dt;
     const steps = 4; for(let s = 0; s < steps; s++){ const ox = P.x, oy = P.y; moveEnt(P, D.vx*dt/steps, D.vy*dt/steps); if(ox === P.x && oy === P.y){ D.t = D.dur; break; } }
     G.parts.push({x:P.x + (R() - 0.5)*8, y:P.y - 8 + (R() - 0.5)*12, vx:-D.vx*0.05, vy:-D.vy*0.05, life:0.4, max:0.4, c:rpick(['#ffcd75', '#fff6c2']), g:0, s:2});
-    hitProps(P.x, P.y, 16); for(const m of M.monsters.slice()){ if(D.hit.has(m)) continue; if(Math.hypot(m.x - P.x, m.y - P.y) < m.r + 16){ D.hit.add(m); hitMonster(m, rollDamage(D.mult), {kb:80, stun:0.6}); } }
+    hitProps(P.x, P.y, 16); for(const m of M.monsters.slice()){ if(D.hit.has(m)) continue; if(Math.hypot(m.x - P.x, m.y - P.y) < m.r + 16){ D.hit.add(m); hitMonster(m, rollDamage(D.mult), {kb:80, stun:0.6});
+      if(D.rally > 0){ D.rally--; const h = Math.round(P.d.maxhp*0.03); P.hp = Math.min(P.d.maxhp, P.hp + h); ftext(P.x, P.y - 30, '+' + h, '#a7f070', 0.9); } } }   // twist: Rally
+    if(D.trail){ if(!D.tf){ D.tf = {kind:'holy', pts:[], r:17, t:0, dur:3.3, dps:D.trail, tick:0.2}; G.fx.push(D.tf); }   // twist: Trail of Light, one strip of holy ground (an enemy in it burns once a tick, however many pieces it touches)
+      const q = D.tf.pts, l = q[q.length - 1]; if(!l || Math.hypot(P.x - l[0], P.y - l[1]) >= 12) q.push([P.x, P.y, G.time]); }
     if(D.t >= D.dur){ if(D.kind === 'charge') fxSpr('shock', P.x, P.y + 2, 96, 0.4, {ground:true}); P.dash = null; }
     return;
   }
   // spin skills
   if(P.spin){
     const S = P.spin; S.t += dt; S.tick -= dt;
+    if(S.pull){   // twist: Pulling Gale, enemies near are dragged into the blades (bosses hold their ground)
+      for(const m of M.monsters){ if(m.boss || m.dead || m.d.stationary) continue; const ddx = P.x - m.x, ddy = P.y - m.y, dd = Math.hypot(ddx, ddy); if(dd < 130 && dd > S.r*0.4){ const k = 95*dt; moveEnt(m, ddx/dd*k, ddy/dd*k); m.alert = true; } }
+      if(R() < 0.7){ const a = R()*Math.PI*2, rr = 110; G.parts.push({x:P.x + Math.cos(a)*rr, y:P.y - 4 + Math.sin(a)*rr*0.7, vx:-Math.cos(a)*170, vy:-Math.sin(a)*120, life:0.5, max:0.5, c:rpick(['#e8e4d8', '#94b0c2', '#c3cad8']), g:0, s:1}); }
+    }
     if(S.tick <= 0){
       S.tick = S.every; sfx('spintick');
-      hitProps(P.x, P.y - 4, S.r); for(const m of M.monsters.slice()) if(Math.hypot(m.x - P.x, m.y - (P.y - 4)) < S.r + m.r) hitMonster(m, rollDamage(S.mult), {kb:16, silent:true, poison: P.buffs.find(b => b.id === 'venom') ? P.d.avg*0.5*skillMult('venom') : 0});
+      hitProps(P.x, P.y - 4, S.r); for(const m of M.monsters.slice()) if(Math.hypot(m.x - P.x, m.y - (P.y - 4)) < S.r + m.r) hitMonster(m, rollDamage(S.mult), {kb:S.pull ? 0 : 16, silent:true, poison: P.buffs.find(b => b.id === 'venom') ? P.d.avg*0.5*skillMult('venom') : 0, bleed:S.bleed || 0});
     }
-    if(S.t >= S.dur) P.spin = null;
+    if(S.t >= S.dur){ P.spin = null;
+      if(S.ring){ const s = skillMult('blossom'); sfx('knives'); for(let k = 0; k < 16; k++){ const a = k/16*Math.PI*2; G.projs.push({x:P.x, y:P.y - 6, vx:Math.cos(a)*280, vy:Math.sin(a)*280, r:3, dmg:rollDamage(0.95*s), team:'p', life:0.6, kind:'knife', color:'#e43b44', hit:new Set(), pierce:1, ang:a}); } }   // twist: Bloom of Knives
+    }
   }
   // movement
   let mx = INPUT.mx, my = INPUT.my; const mag = Math.hypot(mx, my);
@@ -4263,8 +4429,9 @@ function updateMonster(m, dt){
   if(m.atkT > 0) m.atkT -= dt;
   if(m.slow > 0) m.slow -= dt;
   if(m.weak > 0) m.weak -= dt; if(m.chillT > 0) m.chillT -= dt;
+  if(m.dread > 0) m.dread -= dt; if(m.mark > 0) m.mark -= dt;   // twists: Dread (War Cry), Death Mark (Shadow Step)
   if(m.root > 0){ m.root -= dt; if(R() < 0.15) G.parts.push({x:m.x + (R() - 0.5)*m.r*1.6, y:m.y - 1, vx:0, vy:-6, life:0.5, max:0.5, c:'#5fc98a', g:0, s:1}); }
-  if(m.poison){ m.poison.t -= dt; m.poisonTick = (m.poisonTick || 0) - dt; if(m.poisonTick <= 0){ m.poisonTick = 0.5; const amt = Math.max(1, Math.round(m.poison.dps*0.5)); m.hp -= amt; ftext(m.x, m.y - m.r - 8, amt, m.poison.fire ? '#ef7d57' : '#a7f070', 0.8); if(R() < 0.8) burst(m.x, m.y - 6, 3, m.poison.fire ? ['#ef7d57', '#ffcd75'] : ['#a7f070', '#38b764'], 20, -40, 0.5); if(m.hp <= 0){ killMonster(m); return; } } if(m.poison.t <= 0) m.poison = null; }
+  if(m.poison){ m.poison.t -= dt; m.poisonTick = (m.poisonTick || 0) - dt; if(m.poisonTick <= 0){ m.poisonTick = 0.5; const amt = Math.max(1, Math.round(m.poison.dps*0.5)); m.hp -= amt; ftext(m.x, m.y - m.r - 8, amt, m.poison.fire ? '#ef7d57' : '#a7f070', 0.8); { const by = m.poison.by; if(by && !m.poison.fire && !(by.down > 0) && by.hp > 0 && by.d) by.hp = Math.min(by.d.maxhp, by.hp + amt*0.15); } if(R() < 0.8) burst(m.x, m.y - 6, 3, m.poison.fire ? ['#ef7d57', '#ffcd75'] : ['#a7f070', '#38b764'], 20, -40, 0.5); if(m.hp <= 0){ killMonster(m); return; } } if(m.poison.t <= 0) m.poison = null; }
   if(m.bleed){ m.bleed.t -= dt; m.bleedTick = (m.bleedTick || 0) - dt; if(m.bleedTick <= 0){ m.bleedTick = 0.5; const amt = Math.max(1, Math.round(m.bleed.n*m.bleed.dps*0.5)); m.hp -= amt; ftext(m.x, m.y - m.r - 8, amt, '#d0233c', 0.8); burst(m.x, m.y - 4, 1 + m.bleed.n, ['#d0233c', '#8f3b55'], 20, -30, 0.5); if(m.hp <= 0){ killMonster(m); return; } } if(m.bleed.t <= 0) m.bleed = null; }
   if(m.d.stationary){
     if(m.type === 'egg'){ m.hatch -= dt; if(m.hatch <= 0){ m.dead = true; M.monsters.splice(M.monsters.indexOf(m), 1); burst(m.x, m.y - 4, 16, ['#d77a8a', '#8f3b55', '#a7f070'], 60, 140, 0.6); sfx('hatch', m); for(let k = 0; k < 3; k++){ const s2 = makeMonster('fleshling', m.x + (R() - 0.5)*16, m.y + (R() - 0.5)*16, false, k === 0 && m.kind === 'malformed' ? 'malformed' : null); s2.alert = true; s2.xp *= 0.3; M.monsters.push(s2); } } }
@@ -4274,6 +4441,13 @@ function updateMonster(m, dt){
   if(m.kbx || m.kby){ moveEnt(m, m.kbx*dt*6, m.kby*dt*6); m.kbx *= Math.pow(0.0001, dt); m.kby *= Math.pow(0.0001, dt); if(Math.abs(m.kbx) < 1) m.kbx = 0; if(Math.abs(m.kby) < 1) m.kby = 0; }
   if(m.freeze > 0){ m.freeze -= dt; m.windup = 0; return; }
   if(m.stun > 0){ m.stun -= dt; m.windup = 0; return; }
+  if(m.decoy){ const f = m.decoy;   // twist: Mirror Image, it goes for the image and strikes at it until it bursts
+    if(f.gone || f.t >= f.dur || G.state !== 'play'){ m.decoy = null; m.windup = 0; }
+    else { const ddx = f.x - m.x, ddy = f.y - m.y, dd = Math.hypot(ddx, ddy) || 1; m.alert = true; m.face = ddx > 0 ? 1 : -1;
+      if(m.windup > 0){ m.windup -= dt; m.moving = false; if(m.windup <= 0) burst(f.x + (R() - 0.5)*8, f.y - 10, 6, ['#7df9ff', '#b98cff', '#e8fdff'], 40, 0, 0.4); return; }
+      if(dd > (m.d.range || 18) + 10){ const sp = m.root > 0 ? 0 : m.speed*(m.slow > 0 ? 0.5 : 1); moveEnt(m, ddx/dd*sp*dt, ddy/dd*sp*dt); m.moving = true; }
+      else { m.moving = false; if(m.atkT <= 0){ m.windup = 0.4; m.atkT = (m.d.atkCd || 1.2)*(m.atkMul || 1); } }
+      return; } }
   // awareness
   if(!m.alert){
     if(d < 8.5*TS && M.vis[Math.floor(m.y/TS)*M.w + Math.floor(m.x/TS)] && losClear(M, m.x, m.y - 4, P.x, P.y - 4)){
@@ -4285,6 +4459,7 @@ function updateMonster(m, dt){
     }
   }
   if(G.state !== 'play') return;
+  if(!m.boss && P.buffs && P.buffs.some(b => b.id === 'vanish')){ m.windup = 0; m.moving = false; if(R() < dt*2) m.face = -m.face; return; }   // twist: Vanish, they have lost the rogue (bosses have not)
   if(m.boss && updateBoss(m, dt, d, dx, dy)) return;
   const D = m.d;
   let speed = m.root > 0 ? 0 : m.speed*(m.slow > 0 ? 0.5 : 1);   // Slime Oil sticks enemies in place
@@ -4430,6 +4605,8 @@ function projOne(p, dt){
   const P = G.P, M = G.M;
     p.life -= dt; if(p.life <= 0){ if(p.explode) explodeProj(p); return false; }
     if(p.homing && p.team === 'm'){ const T = nearestHero(p) || P, a = Math.atan2(T.y - 6 - p.y, T.x - p.x), cur = Math.atan2(p.vy, p.vx), sp = Math.hypot(p.vx, p.vy); const na = cur + clamp(angDiff(a, cur), -2*dt, 2*dt); p.vx = Math.cos(na)*sp; p.vy = Math.sin(na)*sp; }
+    if(p.seek && p.team === 'p'){ const cur = Math.atan2(p.vy, p.vx); let T = null, bd = 230; for(const m of M.monsters){ if(m.dead || p.hit.has(m)) continue; const dd = Math.hypot(m.x - p.x, m.y - 6 - p.y); if(dd < bd && Math.abs(angDiff(Math.atan2(m.y - 6 - p.y, m.x - p.x), cur)) < 1.6){ bd = dd; T = m; } }   // twist: Seeking Flame
+      if(T){ const a = Math.atan2(T.y - 6 - p.y, T.x - p.x), sp = Math.hypot(p.vx, p.vy), na = cur + clamp(angDiff(a, cur), -4.5*dt, 4.5*dt); p.vx = Math.cos(na)*sp; p.vy = Math.sin(na)*sp; } }
     p.x += p.vx*dt; p.y += p.vy*dt;
     if(R() < 0.6) G.parts.push({x:p.x, y:p.y, vx:(R() - 0.5)*10, vy:(R() - 0.5)*10, life:0.3, max:0.3, c:p.color, g:0, s:1});
     if(solidAt(M, p.x, p.y + 6)){ if(p.explode) explodeProj(p); else burst(p.x, p.y, 4, [p.color], 30, 0, 0.3); return false; }
@@ -4439,7 +4616,7 @@ function projOne(p, dt){
         if(Math.hypot(m.x - p.x, m.y - 6 - p.y) < m.r + p.r + 2){
           p.hit.add(m);
           if(p.explode){ explodeProj(p); return false; }
-          hitMonster(m, p.dmg, {kb:14, fx:p.x - p.vx, fy:p.y - p.vy, color: p.kind === 'bolt' ? '#d8c0ff' : undefined, poison: p.kind === 'knife' && P.buffs.find(b => b.id === 'venom') ? P.d.avg*0.4 : 0, imbue:p.basic}); if(p.basic) oilCost();
+          hitMonster(m, p.dmg, {kb:14, fx:p.x - p.vx, fy:p.y - p.vy, color: p.kind === 'bolt' ? '#d8c0ff' : undefined, poison: p.psn || (p.kind === 'knife' && P.buffs.find(b => b.id === 'venom') ? P.d.avg*0.4 : 0), imbue:p.basic}); if(p.basic) oilCost();
           if(p.pierce-- <= 0) return false;
         }
       }
@@ -4457,7 +4634,7 @@ function explodeProj(p){
   sfx('explode', p); G.shake = Math.max(G.shake, 3);
   G.fx.push({kind:'boom', x:p.x, y:p.y, r:p.explode.r, t:0, dur:0.35, color:'#ef7d57', fxn:'boom_fire'});
   burst(p.x, p.y, 30, ['#ef7d57', '#ffcd75', '#e43b44', '#fff6c2'], 120, 60, 0.7);
-  hitProps(p.x, p.y + 6, p.explode.r); for(const m of G.M.monsters.slice()) if(Math.hypot(m.x - p.x, m.y - 6 - p.y) < p.explode.r + m.r) hitMonster(m, p.dmg, {kb:40, fx:p.x, fy:p.y, burn:p.explode.burn, silent:true});
+  hitProps(p.x, p.y + 6, p.explode.r); for(const m of G.M.monsters.slice()) if(Math.hypot(m.x - p.x, m.y - 6 - p.y) < p.explode.r + m.r) hitMonster(m, p.dmg, {kb:40, fx:p.x, fy:p.y, burn:p.explode.burn, burnT:p.explode.burnT, silent:true});
 }
 function updateFx(dt){
   const old = G.fx; G.fx = [];   // effects started during this update (Meteor's blast and burning ground, the Brood Mother's acid pools, the Singularity's collapse) land in the fresh list; pushed into the list being filtered they were lost
@@ -4476,7 +4653,8 @@ function fxOne(f, dt){
       sfx('meteorhit', f); G.shake = 6;
       G.fx.push({kind:'boom', x:f.x, y:f.y - 10, r:f.r, t:0, dur:0.5, color:'#ffcd75', fxn:'boom_fire'});
       burst(f.x, f.y, 60, ['#ef7d57', '#ffcd75', '#e43b44', '#fff6c2', '#5a2e22'], 160, 120, 1);
-      hitProps(f.x, f.y, f.r); for(const m of G.M.monsters.slice()) if(Math.hypot(m.x - f.x, m.y - f.y) < f.r + m.r) hitMonster(m, f.dmg, {kb:70, fx:f.x, fy:f.y, stun:0.5});
+      hitProps(f.x, f.y, f.r); for(const m of G.M.monsters.slice()) if(Math.hypot(m.x - f.x, m.y - f.y) < f.r + m.r) hitMonster(m, f.dmg, {kb:f.big ? 110 : 70, fx:f.x, fy:f.y, stun:f.stun || 0.5});
+      if(f.big){ G.shake = 9; ring(f.x, f.y, f.r*1.1, '#fff6c2', 0.5); }   // twist: Cataclysm
       G.fx.push({kind:'burn', x:f.x, y:f.y, r:f.r*0.8, t:0, dur:3, dps:f.burn, tick:0});
       return false;
     }
@@ -4508,6 +4686,23 @@ function fxOne(f, dt){
     if(f.kind === 'acidtele' && f.t >= f.dur){ G.fx.push({kind:'acid', x:f.x, y:f.y, r:f.r, t:0, dur:5, dmg:f.dmg, src:f.src, tick:0}); sfx('acidpool', f); return false; }
     if(f.kind === 'acid'){ for(const h of heroesUp()) if(!h.dodge && Math.hypot(h.x - f.x, h.y - f.y) < f.r) poisonHero(h, 6);   // a foot in the pool: poisoned for six seconds after stepping out
       f.tick -= dt; if(f.tick <= 0){ f.tick = 0.5; for(const h of heroesUp()) if(Math.hypot(h.x - f.x, h.y - f.y) < f.r) asHero(h, () => hurtPlayer(f.dmg, f.src, false, 'poison')); } if(R() < 0.3) G.parts.push({x:f.x + (R() - 0.5)*f.r*1.6, y:f.y + (R() - 0.5)*f.r, vx:0, vy:-12, life:0.6, max:0.6, c:rpick(['#a7f070', '#38b764']), g:0, s:1}); }
+    if(f.kind === 'icefield'){   // twist: Ice Field (Frost Nova), the ground stays frozen and slows whoever walks on it
+      for(const m of G.M.monsters) if(!m.dead && Math.hypot(m.x - f.x, (m.y - f.y)/0.72) < f.r + m.r){ m.slow = Math.max(m.slow || 0, 0.3); }
+      if(R() < 0.5){ const a = R()*Math.PI*2, rr = Math.sqrt(R())*f.r; G.parts.push({x:f.x + Math.cos(a)*rr, y:f.y + Math.sin(a)*rr*0.72, vx:0, vy:-10, life:0.7, max:0.7, c:rpick(['#cbe9ff', '#86d4ff', '#ffffff']), g:0, s:1}); }
+    }
+    if(f.kind === 'holy'){   // twist: Trail of Light, the Holy Charge's burning strip
+      f.tick -= dt; if(f.tick <= 0 && f.pts.length){ f.tick = 0.5; for(const m of G.M.monsters.slice()) if(!m.dead && f.pts.some(q => Math.hypot(m.x - q[0], m.y - q[1]) < f.r + m.r)) hitMonster(m, f.dps*0.5, {silent:true, color:'#ffe9a8', crit:false, noLoh:true, noProc:true}); }
+      if(f.pts.length && R() < 0.8){ const q = f.pts[Math.floor(R()*f.pts.length)]; G.parts.push({x:q[0] + (R() - 0.5)*f.r*1.4, y:q[1] + (R() - 0.5)*f.r*0.7, vx:0, vy:-26 - R()*16, life:0.6, max:0.6, c:rpick(['#ffe9a8', '#fff6c2', '#ffcd75']), g:0, s:1}); }
+    }
+    if(f.kind === 'decoy'){   // twist: Mirror Image, enemies near are drawn to it; after three seconds it bursts
+      f.tick -= dt; if(f.tick <= 0){ f.tick = 0.3; for(const m of G.M.monsters) if(!m.boss && !m.dead && !m.d.stationary && !m.decoy && Math.hypot(m.x - f.x, m.y - f.y) < 170) m.decoy = f; }
+      if(f.t >= f.dur){ f.gone = true; sfx('explode', f); G.shake = Math.max(G.shake, 3);
+        G.fx.push({kind:'boom', x:f.x, y:f.y - 8, r:56, t:0, dur:0.35, color:'#b98cff', fxn:'smoke', fw:60}); ring(f.x, f.y - 6, 64, '#7df9ff', 0.45);
+        burst(f.x, f.y - 10, 34, ['#7df9ff', '#b98cff', '#e8fdff', '#5d275d'], 120, 40, 0.7);
+        hitProps(f.x, f.y, 56); for(const m of G.M.monsters.slice()) if(Math.hypot(m.x - f.x, m.y - f.y) < 56 + m.r) hitMonster(m, f.dmg, {kb:60, fx:f.x, fy:f.y, silent:true, color:'#b98cff'});
+        for(const m of G.M.monsters) if(m.decoy === f){ m.decoy = null; m.windup = 0; }
+        return false; }
+    }
     if(f.kind === 'burn'){
       f.tick -= dt; if(f.tick <= 0){ f.tick = 0.5; for(const m of G.M.monsters.slice()) if(Math.hypot(m.x - f.x, m.y - f.y) < f.r + m.r) hitMonster(m, f.dps*0.5, {silent:true, color:'#ef7d57', crit:false, noLoh:true}); }
       if(R() < 0.5) G.parts.push({x:f.x + (R() - 0.5)*f.r*1.6, y:f.y + (R() - 0.5)*f.r, vx:0, vy:-30, life:0.6, max:0.6, c:rpick(['#ef7d57', '#ffcd75', '#e43b44']), g:-10, s:1});
@@ -5785,7 +5980,7 @@ function drawCastShadows(M, cx, cy){
 const FRONT = {c:null, x:null, used:false, on:false}, B_DRAW = CanvasRenderingContext2D.prototype.drawImage;
 function frontBegin(M){ FRONT.used = false; FRONT.on = false; if(!M.isTown || typeof shadeLevel !== 'function') return; try{ FRONT.on = shadeLevel() === 2; }catch(e){} }
 function frontNear(M, e){ let x0, y0, x1, y1;
-  if(e.p){ x0 = e.p.x - 22; x1 = e.p.x + 22; y0 = e.p.y - 38; y1 = e.p.y + 3; }
+  if(e.p || e.dc){ const q = e.p || e.dc; x0 = q.x - 22; x1 = q.x + 22; y0 = q.y - 38; y1 = q.y + 3; }
   else if(e.o){ x0 = e.o.x - 26; x1 = e.o.x + 26; y0 = e.o.y - 48; y1 = e.o.y + 3; }
   else if(e.m){ x0 = e.m.x - 40; x1 = e.m.x + 40; y0 = e.m.y - 72; y1 = e.m.y + 4; }
   else if(e.c){ x0 = e.c.x - 30; x1 = e.c.x + 30; y0 = e.c.y - 24; y1 = e.c.y + 4; }
@@ -5822,19 +6017,23 @@ function drawWeapon(P, x, y){
 const WSPR = {};
 function WEAPON_SPR(wt, rar){ const k = wt + rar; if(!WSPR[k]) WSPR[k] = buildSprite(ICONS[wt], MATS[rar]); return WSPR[k]; }
 
-const GROUND_FX = new Set(['burn', 'acid', 'slowzone', 'frost', 'singularity', 'tele', 'meteor', 'pillar', 'wave', 'acidtele', 'line']);
+const GROUND_FX = new Set(['burn', 'acid', 'slowzone', 'frost', 'singularity', 'tele', 'meteor', 'pillar', 'wave', 'acidtele', 'line', 'icefield', 'holy']);
 const isGroundFx = f => f.kind === 'spr' ? !!f.ground : GROUND_FX.has(f.kind);
 function fxNearWall(M, f){   // is anything but floor within the effect's reach? (worked out again only when it moves or grows)
+  if(f.kind === 'holy'){ if(!f.pts.length) return false; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for(const q of f.pts){ x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); } f = {x:(x0 + x1)/2, y:(y0 + y1)/2, r:Math.max(x1 - x0, y1 - y0)/2 + f.r, _wk:f._wk, _wn:f._wn, _h:f}; }   // the Trail of Light: the box round its strip
   const x = f.follow ? f.follow.x : f.x, y = f.follow ? f.follow.y : f.y, R = f.kind === 'line' ? f.len + 10 : f.kind === 'wave' ? f.maxR + 6 : f.kind === 'spr' ? f.w*0.75 : (f.r || 20)*1.25 + 6;
   const key = Math.round(x) + ',' + Math.round(y) + ',' + Math.round(R); if(f._wk === key) return f._wn;
   const x0 = Math.floor((x - R)/TS), x1 = Math.floor((x + R)/TS), y0 = Math.floor((y - R)/TS), y1 = Math.floor((y + R)/TS); let n = false;
   for(let ty = y0; ty <= y1 && !n; ty++) for(let tx = x0; tx <= x1; tx++) if(!walkable(M, tx, ty)){ n = true; break; }
-  f._wk = key; return f._wn = n; }
+  if(f._h){ f._h._wk = key; f._h._wn = n; } f._wk = key; return f._wn = n; }
 // one ground effect (telegraphs, burns, pools, rings), drawn by render() inside the floor's outline (floorClip)
 function groundFx(f){
     if(f.kind === 'spr'){ if(f.ground){ const fx = f.follow ? f.follow.x : f.x, fy = f.follow ? f.follow.y : f.y, fa = f.alpha != null ? f.alpha : 1;
       if(f.glow){ b.save(); b.globalCompositeOperation = 'lighter'; }   // glowing and see-through: light added to the floor, not paint over it
       drawFx(f.n, f.t/f.dur*FX_MAN[f.n][3], fx, fy, f.w, f.ang || 0, fa, f.tint); if(f.glow) b.restore(); } return; }
+    if(f.kind === 'icefield'){ const a = Math.min(1, f.t/0.25, (f.dur - f.t)/0.6); if(drawFx('gacid', 0, f.x, f.y, f.r*2.15, 0, 0.8*a, 'hue:#a8dcff')){ drawFx('nova', 6, f.x, f.y + 2, f.r*2.5, 0, 0.6*a); return; }
+      b.globalAlpha = 0.22*a; b.fillStyle = '#86d4ff'; b.beginPath(); b.ellipse(f.x, f.y, f.r, f.r*0.72, 0, 0, 7); b.fill(); b.globalAlpha = 0.7*a; pring(b, f.x, f.y, f.r, '#cbe9ff'); b.globalAlpha = 1; return; }
+    if(f.kind === 'holy'){ const a = Math.min(1, (f.dur - f.t)/0.5); f.pts.forEach((q, i) => { const age = G.time - q[2]; if(!drawFx('gfire', (G.time*8 + i*1.7) % 4, q[0], q[1], f.r*2.3, 0, a*Math.min(1, age/0.12), 'hue:#ffe9a8')){ b.globalAlpha = 0.3*a; b.fillStyle = '#ffe9a8'; b.beginPath(); b.ellipse(q[0], q[1], f.r, f.r*0.7, 0, 0, 7); b.fill(); b.globalAlpha = 1; } }); return; }
     if(f.kind === 'burn' && drawFx('gfire', G.time*8 % 4, f.x, f.y, f.r*2.1, 0, (f.dur - f.t)/0.5)) return;
     if(f.kind === 'acid' && drawFx('gacid', G.time*6 % 4, f.x, f.y, f.r*2.1, 0, (f.dur - f.t)/0.6)) return;
     if(f.kind === 'slowzone' && drawFx('gtime', G.time*6 % 4, f.x, f.y, f.r*2.1, 0, Math.min(f.t/0.3, (f.dur - f.t)/0.5))) return;
@@ -5995,7 +6194,7 @@ function render(){
     if(cl) b.restore(); }
   drawPrints();
   // ground fx (telegraphs, burns): inside the floor's outline, never over a wall. The Arcane Slide's after-images stand like the hero (not cut).
-  const cutOf = f => M.isTown || !fxNearWall(M, f) ? 0 : f.kind === 'burn' || f.kind === 'frost' ? 2 : 1;   // 0 clear of walls (not cut), 1 flat by a wall, 2 standing by a wall
+  const cutOf = f => M.isTown || !fxNearWall(M, f) ? 0 : f.kind === 'burn' || f.kind === 'frost' || f.kind === 'holy' ? 2 : 1;   // 0 clear of walls (not cut), 1 flat by a wall, 2 standing by a wall
   for(const pass of [0, 1, 2]){ let open = false;   // at most two clips a frame, whatever the number of effects
     for(const f of G.fx){ if(!isGroundFx(f) || cutOf(f) !== pass) continue; if(pass && !open){ const C = floorClip(M, cx, cy); b.save(); b.clip(pass === 2 ? C.tall : C.flat); open = true; } groundFx(f); }
     if(open) b.restore(); }
@@ -6020,7 +6219,8 @@ function render(){
   else if(M.isTown && townOK()){ const x0 = cx - 70, x1 = cx + BW + 70, y1 = cy + BH + 110; for(const p of TOWN_MAN.place) if(p[1] > x0 && p[1] < x1 && p[2] > cy - 4 && p[2] < y1) drawList.push({y:p[2], t:p}); }
   for(const l of G.loot){ if(l.map !== M) continue; drawLoot(l); }
   for(const m of M.monsters){ if(m.dummy) continue; if(M.vis[Math.floor(m.y/TS)*M.w + Math.floor(m.x/TS)] || m.boss && G.bossSeen) drawList.push({y:m.y, m}); }   // a training dummy is drawn as its town piece
-  for(const h of party()) if(G.state !== 'dead' || (RES > 1 && HDP_MAN[h.cls + '_dth1'])) drawList.push({y:h.y, p:h});   // HD heroes play their death
+  for(const h of party()) if(G.state !== 'dead' || (RES > 1 && HDP_MAN[h.cls + '_dth1'])) drawList.push({y:h.y, p:h});
+  for(const f of G.fx) if(f.kind === 'decoy') drawList.push({y:f.y, dc:f});   // twist: Mirror Image   // HD heroes play their death
   if(G.corpses){ G.corpses = G.corpses.filter(c => c.map === M && G.time - c.t0 < (c.boss ? 10 : 3.9)); for(const c of G.corpses) drawList.push({y:c.y - 0.5, c}); }
   if(!M.isTown){ const x0 = Math.max(0, Math.floor(cx/TS)), x1 = Math.min(M.w - 1, Math.floor((cx + BW)/TS)), y0 = Math.max(1, Math.floor(cy/TS)), y1 = Math.min(M.h - 2, Math.floor((cy + BH)/TS));
     for(let y = y0; y <= y1; y++){ let s0 = -1; for(let x = x0; x <= x1 + 1; x++){ const on = x <= x1 && lipTile(M, x, y) && (s0 < 0 || Math.floor(x*TS/MCH) === Math.floor(s0*TS/MCH));
@@ -6029,11 +6229,12 @@ function render(){
   drawList.sort((a, c) => a.y - c.y); frontBegin(M);
   for(const e of drawList){ const fo = FRONT.on && !e.lip && frontNear(M, e); if(fo) frontOn(); try{ if(e.lip){ drawLip(e.lip[0], e.lip[1], e.lip[2]); continue; } if(e.t) drawTownPlaced(e.t, e.sx); else if(e.dk){ const pr = e.dk[4], S = DEPTH_MAN[M.theme].s;   // a broken urn leaves its shards (once ChatGPT's picture is in), an opened coffin shows its open picture
     if(pr && pr.broken){ if(S[e.dk[0] + '_broken']) depthKey(DA.img, S[e.dk[0] + '_broken'], e.dk[1], e.dk[2], e.dk[3]); }
-    else { const ok = pr && pr.opened && S[e.dk[0] + '_open'] ? e.dk[0] + '_open' : e.dk[0]; depthKey(DA.img, S[ok], e.dk[1], e.dk[2], e.dk[3]); if(pr && ok === e.dk[0]) drawPropState(pr); } } else if(e.o) drawObject(e.o); else if(e.m) drawMonster(e.m); else if(e.c) drawCorpse(e.c); else drawPlayer(e.p); } finally{ if(fo) frontOff(); } }
+    else { const ok = pr && pr.opened && S[e.dk[0] + '_open'] ? e.dk[0] + '_open' : e.dk[0]; depthKey(DA.img, S[ok], e.dk[1], e.dk[2], e.dk[3]); if(pr && ok === e.dk[0]) drawPropState(pr); } } else if(e.o) drawObject(e.o); else if(e.m) drawMonster(e.m); else if(e.c) drawCorpse(e.c); else if(e.dc) drawDecoy(e.dc); else drawPlayer(e.p); } finally{ if(fo) frontOff(); } }
   // projectiles
   for(const p of G.projs){
     const pa = Math.atan2(p.vy, p.vx), pf = G.time*12 % 4;
     if(p.kind === 'knife' && drawFx('knife', 0, p.x, p.y, 9, p.ang ?? pa)) continue;
+    if(p.kind === 'shard' && drawFx('knife', 0, p.x, p.y, 8, p.ang ?? pa, 1, 'hue:#bfefff')) continue;
     if(p.kind === 'arrow' && drawFx('arrow', 0, p.x, p.y, 12, pa)) continue;
     if(p.kind === 'bolt' && drawFx('arcane', pf, p.x, p.y, 15, pa)) continue;
     if(p.kind === 'fire' && drawFx('fireball', pf, p.x, p.y, 20, pa)) continue;
@@ -6079,7 +6280,7 @@ function render(){
   drawWeather(cx, cy);
   // the falling meteor burns, so it is drawn over the darkness (it often falls past unlit walls): on the top layer
   if(fxImg('meteor') && G.fx.some(f => f.kind === 'meteor')){ ctx.save(); ctx.setTransform(zoom, 0, 0, zoom, -cx*zoom, -cy*zoom); ctx.imageSmoothingEnabled = true;
-    for(const f of G.fx) if(f.kind === 'meteor'){ const k = Math.min(1, f.t/f.dur); drawFx('meteor', 0, f.x - (1 - k)*90, f.y - 6 - (1 - k)*220, 36, 1.18, 1, null, false, ctx); } ctx.restore(); }
+    for(const f of G.fx) if(f.kind === 'meteor'){ const k = Math.min(1, f.t/f.dur); drawFx('meteor', 0, f.x - (1 - k)*90, f.y - 6 - (1 - k)*220, f.big ? 60 : f.r < 50 ? 26 : 36, 1.18, 1, null, false, ctx); } ctx.restore(); }
   drawHiRes(cx, cy);
 }
 function drawFlameHD(X, Y, seed){
@@ -6398,6 +6599,13 @@ function slideEnd(P, D){
   if(RES <= 1 || !hdirImg(P.cls)) return;
   G.fx.push({kind:'slide', pts:slidePts(D, P), x0:D.x0, y0:D.y0, age0:D.t, t:0, dur:0.3, gh:heroGhost(P, true)});
 }
+// twist: Mirror Image (Blink), her image where she stood: the after-image the Arcane Slide uses, shimmering, fading in its last half second
+function drawDecoy(f){
+  const a = Math.min(1, f.t/0.15, (f.dur - f.t)/0.5), sh = 0.82 + 0.18*Math.sin(G.time*11);
+  drawShadow(f.x, f.y, 11, 0.6*a);
+  if(f.gh){ b.save(); b.globalAlpha = 0.78*a*sh; b.drawImage(f.gh.cv, f.x + f.gh.ox, f.y + f.gh.oy, f.gh.w, f.gh.h); b.globalCompositeOperation = 'lighter'; b.globalAlpha = 0.22*a*sh; b.drawImage(f.gh.cv, f.x + f.gh.ox, f.y + f.gh.oy, f.gh.w, f.gh.h); b.restore(); }
+  if(R() < 0.5) G.parts.push({x:f.x + (R() - 0.5)*14, y:f.y - R()*28, vx:(R() - 0.5)*8, vy:-14 - R()*10, life:0.5, max:0.5, c:rpick(['#7df9ff', '#b98cff', '#e8fdff']), g:0, s:1});
+}
 function drawSlideFx(f){
   const fade = Math.max(0, 1 - f.t/f.dur), e = fade*fade;
   slideRune(f.x0, f.y0, f.age0 + f.t, 1);
@@ -6418,6 +6626,7 @@ function drawPlayer(P){
   if(P.invuln > 0 && P.dash){ b.globalAlpha = 0.5; }
   if(P.ult && P.ult.kind === 'cuts'){ b.globalAlpha = 0.55; }
   if(P.ult && P.ult.kind === 'wrath' && R() < 0.5){ b.globalAlpha = 0.85; }
+  if(P.buffs && P.buffs.some(q => q.id === 'vanish')) b.globalAlpha = 0.38 + 0.08*Math.sin(G.time*9);   // twist: Vanish
   const img = P.flash > 0 ? getSprite(P.cls, over, 'white') : getWalk(P.cls, over, frame);
   const behind = Math.sin(P.aim) < -0.3 && (P.swing || P.spin);
   if(RES > 1 && P.dodge && drawDodge(P)){}
@@ -6706,6 +6915,8 @@ function drawLighting(cx, cy){
   for(const h of party()) if(h.ult && h.ult.kind === 'wrath') lights.push({x:h.x/TS, y:(h.y - 8)/TS, r:6, c:[1, 0.85, 0.5], i:1});
   for(const h of party()) if(h.dodge && h.dodge.kind === 'mage') lights.push({x:h.x/TS, y:(h.y - 8)/TS, r:3.2, c:[0.5, 0.95, 1], i:0.75});   // the Arcane Slide lights the floor as she goes
   for(const h of party()) for(const bf of h.buffs || []){ const c = bf.id === 'power' ? [1, 0.42, 0.22] : bf.id === 'speed' ? [0.45, 0.95, 1] : bf.id === 'renew' ? [0.6, 1, 0.45] : null; if(c) lights.push({x:h.x/TS, y:(h.y - 6)/TS, r:2.6, c, i:0.55*boonK(bf)}); }
+  for(const f of G.fx){ if(f.kind === 'icefield') lights.push({x:f.x/TS, y:f.y/TS, r:3.4, c:[0.55, 0.85, 1], i:0.55*Math.min(1, (f.dur - f.t)/0.6)}); if(f.kind === 'holy' && f.pts.length){ const n = f.pts.length; for(let i = 0; i < n; i += 3){ const q = f.pts[i]; lights.push({x:q[0]/TS, y:q[1]/TS, r:2.6, c:[1, 0.88, 0.55], i:0.6*Math.min(1, (f.dur - f.t)/0.5), h:1}); } }
+    if(f.kind === 'decoy') lights.push({x:f.x/TS, y:(f.y - 8)/TS, r:2.4, c:[0.5, 0.85, 1], i:0.55}); }
   for(const f of G.fx){ if(f.kind === 'slowzone') lights.push({x:f.x/TS, y:f.y/TS, r:2.6, c:[0.5, 0.95, 1], i:0.7}); if(f.kind === 'acid') lights.push({x:f.x/TS, y:f.y/TS, r:2.4, c:[0.6, 1, 0.4], i:0.6}); }
   if(M.sealTiles && !M.sealOpen){ const so = M.objects.find(o => o.type === 'seal'); if(so) lights.push({x:so.x/TS, y:so.y/TS, r:3, c: M.theme === 'flesh' ? [1, 0.4, 0.5] : [0.75, 0.5, 1], i:0.8}); }
   for(const o of M.objects){ if(o.type === 'stash') lights.push({x:o.x/TS, y:o.y/TS, r:2.5, c:[0.5, 0.95, 1], i:0.7}); if(o.type === 'rift') lights.push({x:o.x/TS, y:o.y/TS, r:6, c:[0.75, 0.35, 1], i:1.1}); if(o.type === 'tp' || o.type === 'homeportal') lights.push({x:o.x/TS, y:(o.y - 11)/TS, r:4.4, c: o.type === 'homeportal' ? [1, 0.78, 0.42] : [0.42, 0.68, 1], i:1.25 + 0.1*Math.sin(G.time*3.1)}); if(o.type === 'shrine' && !o.used) lights.push({x:o.x/TS, y:o.y/TS, r:3, c:[1, 0.8, 0.5], i:0.8}); if(o.type === 'papyrus' && !o.read) lights.push({x:o.x/TS, y:o.y/TS, r:2, c:[1, 0.85, 0.5], i:0.6}); }
@@ -6873,6 +7084,8 @@ const BUFF_INFO = {
   rush:{name:'Bloodrush', col:'#ff4545', glyph:'speed', desc:() => '+20% attack and movement speed'},
   speed:{name:'Shrine of Haste', col:'#5ae8ff', glyph:'speed', desc:() => '+30% movement speed and +20% attack speed'},
   renew:{name:'Shrine of Life', col:'#a7f070', glyph:'renew', desc:() => 'You were fully restored'},
+  wall:{name:'Shield Wall', col:'#c3cad8', skill:'bash', desc:() => 'You take 30% less damage'},
+  vanish:{name:'Vanish', col:'#8e4ba8', skill:'step', desc:() => 'Enemies have lost you (bosses have not). Your next hit is a critical'},
 };
 const BUFF_ICONS = {};
 // the shapes of the code-drawn effect badges, on a 48 x 48 square. 'fill' shapes are filled, the rest are drawn as lines
@@ -6890,6 +7103,9 @@ function glyphPath(x, glyph){
   if(glyph === 'stun'){ for(let i = 0; i < 10; i++){ const a = -Math.PI/2 + i*Math.PI/5, r = i % 2 ? 7 : 17; x[i ? 'lineTo' : 'moveTo'](24 + Math.cos(a)*r, 25 + Math.sin(a)*r); } x.closePath(); return 'fill'; }   // a star: dazed
   if(glyph === 'root'){ x.moveTo(24, 7); x.lineTo(24, 25); x.moveTo(24, 25); x.lineTo(11, 40); x.moveTo(24, 25); x.lineTo(24, 41); x.moveTo(24, 25); x.lineTo(37, 40); return 'line'; }   // roots: held in place
   if(glyph === 'fear'){ x.moveTo(37, 20); x.arc(24, 20, 13, 0, Math.PI*2); x.rect(17, 27, 14, 12); return 'fill'; }                                     // a skull (its eyes cut out after)
+  if(glyph === 'shield'){ x.moveTo(24, 6); x.lineTo(38, 11); x.lineTo(37, 25); x.quadraticCurveTo(34, 36, 24, 42); x.quadraticCurveTo(14, 36, 11, 25); x.lineTo(10, 11); x.closePath(); return 'fill'; }   // armor
+  if(glyph === 'crown'){ x.moveTo(9, 37); x.lineTo(8, 14); x.lineTo(17, 24); x.lineTo(24, 9); x.lineTo(31, 24); x.lineTo(40, 14); x.lineTo(39, 37); x.closePath(); return 'fill'; }   // the ultimate
+  if(glyph === 'mark'){ x.moveTo(37, 24); x.arc(24, 24, 13, 0, Math.PI*2); x.moveTo(24, 5); x.lineTo(24, 15); x.moveTo(24, 33); x.lineTo(24, 43); x.moveTo(5, 24); x.lineTo(15, 24); x.moveTo(33, 24); x.lineTo(43, 24); return 'line'; }   // marked for death
   if(glyph === 'weak'){ x.moveTo(24, 8); x.lineTo(24, 38); x.moveTo(13, 27); x.lineTo(24, 38); x.lineTo(35, 27); return 'line'; }                         // an arrow down: hits softer
   return 'fill';
 }
@@ -6925,6 +7141,8 @@ function monEffects(m){
   if(m.poison) add(m.poison.fire ? 'burn' : 'poison', m.poison.fire ? 'Burning' : 'Poisoned', m.poison.fire ? 'flame' : 'drop', m.poison.fire ? '#ef7d57' : '#a7f070', m.poison.t);
   if(m.bleed) add('bleed', `Bleeding${m.bleed.n > 1 ? ' ×' + m.bleed.n : ''}`, 'drop', '#e43b44', m.bleed.t);
   add('weak', 'Weakened', 'weak', '#c8f0a0', m.weak);
+  add('dread', 'In dread: hits 30% softer', 'weak', '#d8c8ff', m.dread);   // twists: Dread (War Cry), Death Mark (Shadow Step)
+  add('mark', 'Marked: takes 30% more damage', 'mark', '#e43b44', m.mark);
   let mx = MONFX_MAX.get(m); if(!mx){ mx = {}; MONFX_MAX.set(m, mx); }
   for(const e of out){ const r = mx[e.id]; if(!r || e.t > r.last + 0.05) mx[e.id] = {max:e.t, last:e.t}; else { r.last = e.t; r.max = Math.max(r.max, e.t); } e.dur = mx[e.id].max; }
   return out;
@@ -7499,11 +7717,14 @@ function refreshPanel(){
     const html = D.sides.map((sd, i) => { duoLoad(i); const f = PANEL_FN[sd.panel]; return `<div class="side" data-hero="${i}" data-page="${sd.panel}">${f ? f() : ''}</div>`; });
     duoLoad(a); m.innerHTML = `<div class="duo">${html.join('')}</div>`;
     m.querySelectorAll('.side').forEach((e, i) => { const pb = e.querySelector('.pb'); if(pb && keep[i] && keep[i][0] === e.dataset.page) pb.scrollTop = keep[i][1]; });
+    treeMountAll(m);   // the Tree of Aranya on either side (tree.js)
     return;
   }
+  if(p === 'skills' && treeRefresh(m)) return;   // the tree already open: redrawn in place, the view stays where it was
   const fn = PANEL_FN[p];
   const keepScroll = m.querySelector('.pb') ? m.querySelector('.pb').scrollTop : 0;
   UI.pop = null; m.innerHTML = fn(); const pb = m.querySelector('.pb'); if(pb) pb.scrollTop = keepScroll;
+  treeMountAll(m);
   popPlace();
   if(p === 'map') drawFullMap();
 }
@@ -7889,52 +8110,34 @@ function renderChar(){
   return panelShell('Character', h);
 }
 function addStat(s){ const P = G.P; if(P.statPts <= 0) return; P.statPts--; P.stats[s]++; const ohp = P.d.maxhp, omp = P.d.maxmp; derive(P); P.hp += P.d.maxhp - ohp; P.mp += P.d.maxmp - omp; sfx('click'); UI.dirty = true; refreshPanel(); }
-function skillNumbers(sk, r){
+// a skill's numbers at rank r (gear's +skills added), with its twist (side 'a' or 'b'; by default the one the hero picked)
+function skillNumbers(sk, r, side){
   const P = G.P, rr = r + P.d.powers.allskills, s = 1 + 0.22*(rr - 1), avg = P.d.avg, cd = skillCdFor(sk, rr).toFixed(1);
-  const m = {bash:[1.9, 'damage, stuns ' + (1.2 + 0.1*rr).toFixed(1) + 's'], charge:[2.0, 'damage'], whirl:[0.72, 'damage per spin (8 spins)'], cry:[0, `+${Math.round((0.3 + 0.06*rr)*100)}% damage, +${25 + 8*rr} armor`],
-    fireball:[2.2, 'damage + burning'], nova:[1.3, `damage, freezes ${(2 + 0.15*rr).toFixed(1)}s`], blink:[1.0, 'blast damage'], meteor:[5, 'damage + burning ground'],
-    fan:[0.95, 'damage per knife (14 knives)'], step:[2.2, 'guaranteed critical'], venom:[0.5, 'poison per second per hit'], blossom:[0.45, 'damage per hit (18 hits)']}[sk.id];
+  const tw = side !== undefined ? side : r >= 6 && P.twists ? P.twists[sk.id] || null : null, A = tw === 'a', B = tw === 'b';
+  const m = {bash:[1.9, 'damage, stuns ' + (1.2 + 0.1*rr).toFixed(1) + 's' + (A ? `, a shockwave ahead hits for ~${Math.round(avg*1.2*s)}` : B ? ', then 30% less damage taken for 4s' : '')],
+    charge:[2.0, 'damage' + (A ? `, holy ground burns ~${Math.round(avg*0.6*s)} a second for 3s` : B ? ', heals 3% life per enemy struck (up to 5)' : '')],
+    whirl:[0.72, A ? 'damage per spin (12 spins), at full speed' : 'damage per spin (8 spins)' + (B ? ', drags enemies in' : '')],
+    cry:[0, `+${Math.round((0.3 + 0.06*rr)*100)}% damage, +${25 + 8*rr} armor for ${A ? 14 : 8}s` + (B ? ', enemies near hit 30% softer for 8s' : '')],
+    fireball:[2.2, 'damage + burning' + (A ? ' (a bigger blast, burns 6s)' : B ? ', seeks enemies' : '')],
+    nova:[1.3, `damage, freezes ${(2 + 0.15*rr).toFixed(1)}s` + (A ? ', the frozen who die shatter' : B ? ', icy ground slows 4s' : '')],
+    blink:[1.0, 'blast damage' + (A ? ', a second blink within 4s' : B ? `, an image draws enemies 3s then bursts for ~${Math.round(avg*1.6*s)}` : '')],
+    meteor:A ? [2.4, 'damage each (3 meteors) + burning ground'] : B ? [6, 'damage, stuns 1.5s + burning ground'] : [5, 'damage + burning ground'],
+    fan:[0.95, 'damage per knife (14 knives)' + (A ? ', they poison' : B ? `, then 14 more for ~${Math.round(avg*0.6*s)}` : '')],
+    step:[2.2, 'guaranteed critical' + (A ? ', then vanish 2s and crit again' : B ? ', the target takes 30% more damage 5s' : '')],
+    venom:[0.5, 'poison per second per hit' + (A ? ', it spreads when they die' : B ? ', heals you 15% of it' : '')],
+    blossom:[0.45, 'damage per hit (18 hits)' + (A ? ', every hit bleeds' : B ? `, then 16 knives of ~${Math.round(avg*0.95*s)}` : '')]}[sk.id];
   return `${m[0] ? `~${Math.round(avg*m[0]*s)} ` : ''}${m[1]} · ${cd}s cooldown · ${manaCost(sk, P, r)} mana`;
-}
-function renderSkills(){
-  const P = G.P, C = CLASSES[P.cls], keys = slotKeys(); P.slots = cleanSlots(P);
-  let h = `<div style="color:var(--gold);margin-bottom:8px">${P.skillPts > 0 ? `${P.skillPts} skill point${P.skillPts > 1 ? 's' : ''} to spend` : 'No unspent skill points'}<span class="sub"> · Basic attack: ${C.basic.name}</span>${P.d.powers.allskills ? `<span style="color:#ff4545"> · +${P.d.powers.allskills} from Heroic gear</span>` : ''}</div>`;
-  // the five slots of the skill bar
-  h += `<div class="sub" style="font-size:16px;line-height:1.05;margin-bottom:5px">Your skill bar. ${isTouch ? 'Hold a skill and drag it onto a slot, or tap the numbers beside it.' : 'Drag a skill onto a slot, or click the numbers beside it.'} ${isTouch ? 'Tap' : 'Click'} a filled slot to empty it.</div><div class="loadout"><div class="lrow">`;
-  for(let n = 0; n < SLOT_COUNT; n++){ const id = P.slots[n], sk = slotSkill(P, id), arm = UI.armSlot === n;
-    h += `<button class="lslot${sk ? '' : ' empty'}${id === 'ult' ? ' ult' : ''}${arm ? ' arm' : ''}" data-drop="sl:${n}"${sk ? ` data-drag="sl:${n}"` : ''} onclick="slotTapTree(${n})">${sk ? `<img src="${skillIconURL(sk)}" draggable="false"><span class="lx">✕</span>` : '<span class="plus">+</span>'}<span class="key">${keys[n]}</span></button>`; }
-  h += `</div>${UI.armSlot != null ? `<div style="font-size:16px;color:var(--gold);margin-top:4px">Now tap a skill below to put it in slot ${keys[UI.armSlot]}.</div>` : UI.slotMsg ? `<div style="font-size:16px;color:#cfc4e0;margin-top:4px">${esc(UI.slotMsg)}</div>` : ''}</div><div data-drop="sklist">`; UI.slotMsg = null;
-  const picker = id => slotOpen(P, id) ? `<div class="slotpick"><span class="sub">Slot</span>${keys.map((k, n) => `<button class="sp${P.slots[n] === id ? ' on' : ''}" onclick="pickSlot('${id}', ${n})">${k}</button>`).join('')}</div>` : '';
-  const icon = (sk, id) => slotOpen(P, id) ? `<img src="${skillIconURL(sk)}" draggable="false" data-drag="sk:${id}" class="dragsk" onclick="skillIconTap('${id}')">` : `<img src="${skillIconURL(sk)}" draggable="false">`;
-  C.skills.forEach((sk, i) => {
-    const r = P.skills[sk.id], locked = P.lvl < SKILL_REQ[i], nextReq = rankReq(i, r + 1), canLearn = P.skillPts > 0 && !locked && r < SKILL_MAX && P.lvl >= nextReq;
-    if(i > 0) h += '<div class="conn"></div>';
-    h += `<div class="skn${locked ? ' lock' : ''}">${icon(sk, sk.id)}<div style="flex:1"><div><b style="font-size:22px">${sk.name}</b> <span class="r">${r && P.d.powers.allskills ? `<span style="color:#a7f070">${r + P.d.powers.allskills}</span>` : r}/${SKILL_MAX}${r && P.d.powers.allskills ? ` <span style="color:#a7f070;font-size:15px">(+${P.d.powers.allskills} from gear)</span>` : ''}</span><span class="pips">${Array.from({length:SKILL_MAX}, (_, k) => `<i class="${k < r ? 'on' : ''}"></i>`).join('')}</span></div><div class="sub" style="font-size:16px;line-height:1.05">${sk.desc}</div>
-      <div style="font-size:16px;margin-top:3px;color:#cfc4e0">${r ? 'Now: ' + skillNumbers(sk, r) : locked ? `Unlocks at level ${SKILL_REQ[i]}` : 'Not learned'}</div>${r < SKILL_MAX && !locked ? `<div style="font-size:16px;color:${P.lvl >= nextReq ? '#a7f070' : '#ff7a7a'}">Rank ${r + 1 + P.d.powers.allskills}${P.lvl < nextReq ? ` needs level ${nextReq}` : ''}: ${skillNumbers(sk, r + 1)}</div>` : ''}${picker(sk.id)}</div>
-      ${canLearn ? `<button class="btn pl gold" style="width:40px;height:40px;padding:0" onclick="learnSkill('${sk.id}')">+</button>` : ''}</div>`;
-  });
-  { const U = ULTIMATES[P.cls], open = P.lvl >= U.req, sc = 1 + 0.04*Math.max(0, P.lvl - 30), avg = P.d.avg;
-    const num = P.cls === 'knight' ? `~${Math.round(avg*4.5*sc)} damage per pillar (7 pillars) + ~${Math.round(avg*3*sc)} burst, heals 25%` : P.cls === 'mage' ? `~${Math.round(avg*0.6*sc)} damage 4 times a second, then ~${Math.round(avg*8*sc)} collapse` : `12 strikes of ~${Math.round(avg*2.2*sc*P.d.critMult)} critical damage`;
-    h += `<div class="conn"></div><div class="skn${open ? '' : ' lock'}" style="border-color:#c08a3e;box-shadow:0 0 14px rgba(255,205,117,.25)">${icon(U, 'ult')}<div style="flex:1"><div><b style="font-size:22px;color:var(--gold)">${U.name}</b> <span class="sub">Ultimate</span></div><div class="sub" style="font-size:16px;line-height:1.05">${U.desc}</div><div style="font-size:16px;margin-top:3px;color:${open ? '#cfc4e0' : '#ff7a7a'}">${open ? `${num} · ${Math.round(ultCd())}s cooldown · ${manaCost(U)} mana. Grows stronger every level after 30.` : `Unlocks at level ${U.req}. No skill points needed.`}</div>${picker('ult')}</div></div>`; }
-  h += `</div>`;
-  h += `<div class="sub" style="margin-top:10px;font-size:16px">${isTouch ? 'Tap a slot on your bar to use its skill. Skills aim at the nearest enemy.' : `Press ${[1, 2, 3, 4, 5].map(n => bindKey('s' + n)).join(' ')} (or right click for slot 1) to use the skills on your bar. Skills aim at your mouse cursor.`} Each rank adds damage and shortens the cooldown. Higher ranks need higher levels.</div>`;
-  return panelShell('Skill Tree', h);
 }
 function slotKeys(){ return (coop() && G.heroes.indexOf(G.P) === 1) || p1PadMode() ? PAD_GLYPH : [1, 2, 3, 4, 5].map(n => bindKey('s' + n)); }
 function pickSlot(id, n){ UI.armSlot = null; if(setSlot(id, n)) sfx('pickup'); refreshPanel(); }
-function slotTapTree(n){ const P = G.P, id = cleanSlots(P)[n]; if(id){ setSlot(id, null); UI.armSlot = null; sfx('click'); } else UI.armSlot = UI.armSlot === n ? null : n; refreshPanel(); }
-function skillIconTap(id){
+function slotTapTree(n){ const P = G.P, id = cleanSlots(P)[n]; if(id){ setSlot(id, null); UI.armSlot = null; sfx('click'); } else { UI.armSlot = UI.armSlot === n ? null : n; if(UI.armSlot != null) UI.sel = null; } refreshPanel(); }   // (arming a slot closes the card: the blossoms are what to tap next)
+function skillIconTap(id){   // (the old list's quick tap: a skill into the first empty slot)
   const P = G.P; P.slots = cleanSlots(P);
   if(UI.armSlot != null){ const n = UI.armSlot; UI.armSlot = null; if(setSlot(id, n)) sfx('pickup'); refreshPanel(); return; }
   const keys = slotKeys(), was = P.slots.indexOf(id), n = P.slots.indexOf(null);   // a quick tap drops it in the first empty slot
   if(was >= 0){ UI.slotMsg = `${slotSkill(P, id).name} is already in slot ${keys[was]}.`; refreshPanel(); return; }
   if(n < 0){ UI.slotMsg = 'All five slots are full. Drag the skill onto a slot to swap it in, or use its numbers.'; refreshPanel(); return; }
   if(setSlot(id, n)) sfx('pickup'); refreshPanel();
-}
-function learnSkill(id){
-  const P = G.P, C = CLASSES[P.cls], i = C.skills.findIndex(s => s.id === id), r = P.skills[id];
-  if(P.skillPts <= 0 || r >= SKILL_MAX || P.lvl < SKILL_REQ[i] || P.lvl < rankReq(i, r + 1)) return;
-  P.skillPts--; P.skills[id]++; sfx('levelup'); UI.dirty = true; refreshPanel();
 }
 function questStatus(q){
   const P = G.P, Q = QUESTS[q], st = P.quests[q];
@@ -8357,14 +8560,14 @@ function renderHealer(){
   return panelShell('Vaidya\'s Remedies', `<div style="color:var(--gold);margin-bottom:8px">${P.gold} gold <span style="color:#c3cad8">· ${P.carbon} Carbon</span></div><div class="list">
     <button class="li" onclick="buyPot('hp',${hp})"><img src="${hdIconURL('hpot', () => iconURL('hpot'))}"><div style="flex:1">Health Potion <span class="sub">(${P.pots.hp}/10)</span><div class="sub" style="font-size:15px">Restores 45% of your life</div></div><div style="color:var(--gold)">${hp}g</div></button>
     <button class="li" onclick="buyPot('mp',${mp})"><img src="${hdIconURL('mpot', () => iconURL('mpot'))}"><div style="flex:1">Mana Potion <span class="sub">(${P.pots.mp}/10)</span><div class="sub" style="font-size:15px">Restores 45% of your mana</div></div><div style="color:var(--gold)">${mp}g</div></button>
-    <button class="li" onclick="respec(${respec})"><img src="${uiIcon('ritual')}"><div style="flex:1">Cleansing Ritual<div class="sub" style="font-size:15px">Refund all stat and skill points</div></div><div style="color:var(--gold)">${respec}g</div></button></div>${oilShopHTML(P)}`);
+    <button class="li" onclick="respec(${respec})"><img src="${uiIcon('ritual')}"><div style="flex:1">Cleansing Ritual<div class="sub" style="font-size:15px">Refund all stat and skill points, twists and roots</div></div><div style="color:var(--gold)">${respec}g</div></button></div>${oilShopHTML(P)}`);
 }
 function buyPot(k, c){ const P = G.P; if(P.pots[k] >= 10){ toast('You cannot carry more.', '#94b0c2'); return; } if(P.gold < c){ toast('Not enough gold.', '#e43b44'); sfx('error'); return; } P.gold -= c; P.pots[k]++; sfx('coin'); refreshPanel(); }
 function respec(c){
   const P = G.P; if(P.gold < c){ toast('Not enough gold.', '#e43b44'); sfx('error'); return; }
   P.gold -= c; const C = CLASSES[P.cls];
   P.stats = {...C.base}; P.statPts = 4*(Math.min(P.lvl, 40) - 1) + 6*Math.max(0, P.lvl - 40) + (P.shrineGift ? 5 : 0);   // the Outskirts' shrine gift is for good
-  C.skills.forEach(s => P.skills[s.id] = 0); P.skills[C.skills[0].id] = 1; P.skillPts = Math.max(0, Math.min(P.lvl, 40) - 1); P.slots = cleanSlots(P).map(id => id && slotOpen(P, id) ? id : null);
+  C.skills.forEach(s => P.skills[s.id] = 0); P.skills[C.skills[0].id] = 1; P.skillPts = Math.max(0, Math.min(P.lvl, TREE_PTS_TO) - 1); P.twists = {}; P.roots = ROOTS.map(() => 0); P.slots = cleanSlots(P).map(id => id && slotOpen(P, id) ? id : null);
   derive(P); sfx('levelup'); toast('Your points have been refunded.', '#a7f070'); UI.dirty = true; refreshPanel();
 }
 function showRiftMenu(){ const P = G.P; if(!UI.riftDiff || !P.unlocked[UI.riftDiff]) UI.riftDiff = 'breeze'; UI.panel = 'rift'; refreshPanel(); $('modal').classList.remove('hide'); }
@@ -8701,6 +8904,7 @@ const HELP_FAQ = [
   ['How many rings can I wear?', 'Two. Every hero has a ring slot by each hand. A new ring goes into an empty slot, or replaces the weaker of the two; drag it onto a slot to choose.'],
   ['Why does the Rogue hold two daggers?', 'The Rogue fights with a dagger in each hand, and both blades add their damage. Each dagger hits a little softer than a single weapon would, so look for a good pair.'],
   ['Why is one of my heroic pieces grayed out?', 'The same heroic power never stacks. If two pieces you wear have the same power, only one counts and the other is grayed out. Wear a piece with a different power, or, once Nightmare is open, ask Karmara to imbue it with a new one.'],
+  ['How does the skill tree work?', 'The Tree of Aranya grows out from your hero, at the foot of its trunk. Every level gives a skill point, up to level 50. Each of your four skills is a great limb: its blossom is rank 1, the buds above it ranks 2 to 5. At rank 5 the limb forks into two twists; rank 6 on one side picks that twist and the other closes, and ranks 6 to 10 grow up the one you chose. The roots below hold bonuses any hero can take, and your ultimate opens by itself at the top at level 30. Drag to look round the tree, pinch or use the mouse wheel to zoom, and put skills on your bar along the bottom. The Cleansing Ritual at Vaidya\'s refunds it all.'],
   ['How do I save?', 'Open the pause menu and choose Save Game. The game also saves by itself as you play, and Save & Quit saves before going back to the main menu.'],
   ['How do I get back to Palli?', 'Open a town portal (T on a keyboard by default, the touchpad on a controller). The portal you open in the depths waits beside the standing stone in Palli, so you can step back down to where you left off.'],
   ['How do Nightmare and Malformed open up?', 'Every hero begins in Breeze. Conquer the depths and the harder difficulties open, with stronger monsters and better rewards. Change difficulty at the Rift.'],
@@ -8714,7 +8918,7 @@ function helpKeys(){
   return row(`${k('up')} ${k('left')} ${k('down')} ${k('right')}`, 'Move') + row('Mouse', 'Aim; left click attacks') + row('Right click', 'Skill 1')
     + row(`${k('s1')} – ${k('s5')}`, 'Skills in your five slots') + row(k2('dodge'), 'Dodge') + row(k2('interact'), 'Talk, open, read, pick up')
     + row(`${k('hp')} / ${k('mp')}`, 'Health / mana potion') + row(k('oils'), 'Weapon oils') + row(k('portal'), 'Town portal')
-    + row(k2('inv'), 'Bag') + row(k('char'), 'Character') + row(k('skills'), 'Skills') + row(k('journal'), 'Journal') + row(k('map'), 'Full map') + row(k('overlay'), 'Map over the screen') + row(`Mouse wheel or ${k('zoom')}`, 'Zoom the camera in and out')
+    + row(k2('inv'), 'Bag') + row(k('char'), 'Character') + row(k('skills'), 'Skill tree') + row(k('journal'), 'Journal') + row(k('map'), 'Full map') + row(k('overlay'), 'Map over the screen') + row(`Mouse wheel or ${k('zoom')}`, 'Zoom the camera in and out')
     + row('Esc', 'Pause menu, or close a window') + `<div class="sub" style="margin-top:6px">Change any key in Settings → Controls.</div>`;
 }
 function helpPad(){ return PAD_HELP.replace(/^Controller:\s*/, '').split(' · ').map(s => { const m = /^(.*?)\s+(move|aim|attack|dodge|talk.*|your five skill slots|health potion|mana potion|oils|map|town portal|bag.*|pause|in menus.*)$/.exec(s); return m ? `<div class="hrow"><span class="hk">${m[1]}</span><span>${m[2][0].toUpperCase() + m[2].slice(1)}</span></div>` : `<div class="hrow"><span></span><span>${s}</span></div>`; }).join(''); }
@@ -8746,6 +8950,550 @@ addEventListener('wheel', e => {
   WHEEL.acc += e.deltaMode === 1 ? e.deltaY*33 : e.deltaY;                                     // a mouse wheel click is ~100; trackpads send many small steps
   if(Math.abs(WHEEL.acc) >= 90){ setCamZoom(GFX.cz + (WHEEL.acc < 0 ? 0.25 : -0.25), true); WHEEL.acc = 0; }
 }, {passive:false});
+
+// ============ THE TREE OF ARANYA: the skill page (2026-11-28, Mathis) ============
+// The pale gold tree on the Aranyan Guard's crimson banner (trailer, Bane War shot). It opens over the whole window and is much bigger
+// than it: drag (or WASD / the arrows, or a controller's right stick) to move round it in every direction, pinch or the mouse wheel
+// (L2 / R2) to zoom, tap the small map to jump there. One shape for every hero (aranyaLayout); each hero has a tree of their own:
+//  - the heart: the hero's portrait at the foot of the trunk, where the roots meet it
+//  - the crown: four great limbs, one per skill, left to right in the order the hero gets them. Each carries ranks 1-5 (the skill's
+//    blossom, then buds); at rank 5 it forks into two twists (data.js TWISTS). Rank 6 on one side picks that twist for good (the other
+//    twig goes dark; the Cleansing Ritual opens it again) and ranks 6-10 grow up it
+//  - the leader, straight up the middle, carries the ultimate to the top (it opens by itself at level 30, free)
+//  - seven roots below, three nodes each, the third a bigger bonus (data.js ROOTS), the same for every hero
+// A node can be learned once the one below it is learned; a skill point every level up to 50, no level limits.
+// The branches are drawn here (SVG ribbons through every node, sharp at any zoom) and painted with ChatGPT's gold wood; everything else is
+// ChatGPT's art (batch 37 part 1, assets/tree, made ready by tools_tree_art.py: the banner's cloth, the wood, the node frames, the bloom
+// when a node is learned, the blossoms and leaves on learned wood). The five-slot bar sits along the bottom: drag a blossom or the
+// ultimate onto a slot, or tap a node and pick its slot in its card.
+
+// ---------- the shape. Units: CSS px at zoom 1, y grows down; the heart at (0, 0), the trunk's crotch at (0, -440) ----------
+// nodes: {id, kind:'heart'|'skill'|'bud'|'twist'|'ult'|'root'|'rootn', x, y, r, parent, kids, limb, rank, side, root, seg}
+//   seg: the centreline of the wood between the node below and this one ([x, y, w] points), for the light that fills a learned branch
+// wood: [{pts:[[x, y, w], ...], deco, tag}] tapered ribbons drawn under the nodes (tag 'li'+side: a twist's twig and its twigs)
+function aranyaLayout(){
+  const D = Math.PI/180, N = [], wood = [], byId = {};
+  const add = n => { n.kids = []; N.push(n); byId[n.id] = n; if(n.parent && byId[n.parent]) byId[n.parent].kids.push(n.id); return n; };
+  // a curve from (x, y) heading a (radians; 0 right, -90 deg up) that turns by bend over len; sampled every ~8 px
+  function curve(x, y, a, len, bend, w0, w1, wob = 0, seed = 1){
+    const n = Math.max(4, Math.ceil(len/8)), pts = [[x, y, w0]]; let px = x, py = y;
+    for(let i = 1; i <= n; i++){ const t = i/n, aa = a + bend*t + wob*Math.sin(t*Math.PI*2 + seed)*0.5;
+      px += Math.cos(aa)*len/n; py += Math.sin(aa)*len/n; pts.push([px, py, w0 + (w1 - w0)*t]); }
+    return pts;
+  }
+  const at = (pts, d) => {   // the point, heading and width at distance d along a sampled curve
+    let acc = 0;
+    for(let i = 1; i < pts.length; i++){ const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], s = Math.hypot(x1 - x0, y1 - y0);
+      if(acc + s >= d || i === pts.length - 1){ const t = Math.max(0, Math.min(1, (d - acc)/s)); return {x:x0 + (x1 - x0)*t, y:y0 + (y1 - y0)*t, a:Math.atan2(y1 - y0, x1 - x0), w:pts[i - 1][2] + (pts[i][2] - pts[i - 1][2])*t}; }
+      acc += s; }
+    return {x:pts[0][0], y:pts[0][1], a:0, w:pts[0][2]};
+  };
+  const cut = (pts, d0, d1) => { const out = []; for(let d = d0; d < d1; d += 8){ const p = at(pts, d); out.push([p.x, p.y, p.w]); } const p = at(pts, d1); out.push([p.x, p.y, p.w]); return out; };
+  // small dead-end twigs for the emblem's fine branching (no nodes on them)
+  function twiglet(x, y, a, l, w, depth, seed, tag, off = 0){   // off: start that far out along a (from the middle of its branch to just inside its edge)
+    if(off > 0){ x += Math.cos(a)*off; y += Math.sin(a)*off; }
+    const p = curve(x, y, a, l, (seed % 2 ? 1 : -1)*14*D, w, Math.max(1.2, w*0.25)); wood.push({pts:p, deco:1, tag});
+    if(depth > 0){ const e = p[p.length - 1], m = at(p, l*0.55);
+      twiglet(m.x, m.y, m.a - 34*D, l*0.55, m.w*0.8, depth - 1, seed + 1, tag);
+      twiglet(e[0], e[1], m.a + 22*D, l*0.5, Math.max(1.4, e[2]*1.1), depth - 1, seed + 2, tag); }
+  }
+  add({id:'heart', kind:'heart', x:0, y:0, r:64});
+  const C = {x:0, y:-440};
+  // the trunk: two strands, like the banner's (the light climbs a straight line between them)
+  wood.push({pts:curve(-12, 40, -90*D - 2*D, 484, 3*D, 104, 70, 0.02, 1)});
+  wood.push({pts:curve(14, 40, -90*D + 3*D, 484, -4*D, 70, 50, 0.03, 2), strand:1});
+  const trunk = curve(0, -30, -90*D, 410, 0, 64, 50);
+  // the leader: straight up to the ultimate
+  const lead = curve(C.x, C.y + 10, -90*D, 700, 0, 46, 24, 0.035, 3); wood.push({pts:lead});
+  const ue = lead[lead.length - 1]; add({id:'ult', kind:'ult', x:ue[0], y:ue[1] - 6, r:58, parent:'heart', seg:lead.slice(0, -4)});
+  twiglet(ue[0], ue[1] - 40, -90*D - 22*D, 120, 10, 2, 5); twiglet(ue[0], ue[1] - 40, -90*D + 22*D, 120, 10, 2, 6);
+  // four skill limbs: ranks 1-5 on the limb, then a fork into two twigs (twist a, b) with ranks 6-10
+  const LIMBS = [{a:-164, bend:16, tw:[-18, 21]}, {a:-124, bend:7, tw:[-21, 19]}, {a:-56, bend:-7, tw:[-19, 21]}, {a:-16, bend:-16, tw:[-21, 18]}];
+  const R1 = [246, 336, 418, 500, 582], R2 = [126, 208, 288, 368, 448];
+  const twigs = [];
+  LIMBS.forEach((Lb, li) => {
+    const pts = curve(C.x, C.y, Lb.a*D, 612, Lb.bend*D, 60, 26, 0.03, li + 7); wood.push({pts});
+    let par = 'heart', d0 = 0;
+    R1.forEach((d, k) => { const p = at(pts, d), id = `s${li}_${k + 1}`;
+      add({id, kind:k === 0 ? 'skill' : 'bud', x:p.x, y:p.y, r:k === 0 ? 42 : 20, parent:par, limb:li, rank:k + 1, seg:cut(pts, d0, d)}); par = id; d0 = d; });
+    const f = at(pts, R1[4]); twigs[li] = {};
+    ['a', 'b'].forEach((sd, si) => {
+      const tag = li + sd, ta = f.a + Lb.tw[si]*D, bend = (si ? 1 : -1)*6*D + (Lb.a < -90 ? 6 : -6)*D;
+      const tp = curve(f.x, f.y, ta, R2[4] + 40, bend, 26, 9, 0.04, li*3 + si); wood.push({pts:tp, tag}); twigs[li][sd] = tp;
+      let pp = `s${li}_5`, e0 = 0;
+      R2.forEach((d, k) => { const p = at(tp, d), id = `s${li}${sd}_${k + 6}`;
+        add({id, kind:k === 0 ? 'twist' : 'bud', x:p.x, y:p.y, r:k === 0 ? 34 : (k === 4 ? 24 : 20), parent:pp, limb:li, rank:k + 6, side:sd, seg:cut(tp, e0, d)}); pp = id; e0 = d; });
+      const e = tp[tp.length - 1], m = at(tp, R2[4] + 10);
+      twiglet(e[0], e[1], m.a - 26*D, 95, 7, 2, li + si*5, tag, 1.5); twiglet(e[0], e[1], m.a + 24*D, 80, 6, 1, li + si*5 + 3, tag, 1.5);
+      [150, 315].forEach((d, j) => { const p = at(tp, d); twiglet(p.x, p.y, p.a + (j % 2 ? 1 : -1)*(si ? -1 : 1)*58*D, 70, 6, 1, li + j, tag, (p.w/2 - 3.5)/Math.sin(58*D)); });   // side twigs between the nodes, alternating
+    });
+    [150, 455].forEach((d, j) => { const p = at(pts, d); twiglet(p.x, p.y, p.a + (j % 2 ? 1 : -1)*(Lb.a < -90 ? 1 : -1)*62*D, 92, 9, 1, li*7 + j, undefined, (p.w/2 - 3.5)/Math.sin(62*D)); });
+  });
+  // seven roots, three nodes each (the third bigger: a notable bonus); left to right as data.js ROOTS lists them
+  const ROOTA = [{a:172, b:-26}, {a:148, b:-20}, {a:122, b:-12}, {a:90, b:0}, {a:58, b:12}, {a:32, b:20}, {a:8, b:26}], RR = [130, 222, 318], tips = [];
+  ROOTA.forEach((Rt, ri) => {
+    const sx = (Rt.a - 90)*-0.55, pts = curve(sx, 22, Rt.a*D, 400, Rt.b*D, 52, 12, 0.09, ri + 11); wood.push({pts});
+    let par = 'heart', d0 = 0;
+    RR.forEach((d, k) => { const p = at(pts, d), id = `r${ri}_${k + 1}`;
+      add({id, kind:k === 2 ? 'rootn' : 'root', x:p.x, y:p.y, r:k === 2 ? 30 : 20, parent:par, root:ri, rank:k + 1, seg:k ? cut(pts, d0, d) : [[0, 0, 40]].concat(cut(pts, 0, d))}); par = id; d0 = d; });
+    const e = pts[pts.length - 1], m = at(pts, 380); tips[ri] = {x:e[0], y:e[1]};
+    twiglet(e[0], e[1], m.a - 24*D, 70, 7, 1, ri, undefined, 2.5); twiglet(e[0], e[1], m.a + 26*D, 60, 6, 1, ri + 2, undefined, 2.5);
+  });
+  [-150, -30].forEach((a, j) => twiglet(j ? 30 : -30, 30, a*D, 60, 8, 1, j + 20));   // short rootlets off the trunk's foot
+  // where each twist's name goes: on the side away from its sister twist
+  for(const n of N) if(n.kind === 'twist'){ const s = byId[n.id.replace(/([ab])_6$/, (_, c) => (c === 'a' ? 'b' : 'a') + '_6')], vx = n.x - s.x, vy = n.y - s.y, vl = Math.hypot(vx, vy) || 1;
+    n.lab = {x:n.x + vx/vl*(n.r + 10), y:n.y + vy/vl*(n.r + 10), ux:vx/vl, uy:vy/vl}; }
+  const bad = [];   // nodes too close together (a check while the shape is tuned)
+  for(let i = 0; i < N.length; i++) for(let j = i + 1; j < N.length; j++){ const a = N[i], b = N[j], d = Math.hypot(a.x - b.x, a.y - b.y); if(d < a.r + b.r + 12) bad.push([a.id, b.id, Math.round(d)]); }
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for(const w of wood) for(const [x, y, ww] of w.pts){ x0 = Math.min(x0, x - ww); y0 = Math.min(y0, y - ww); x1 = Math.max(x1, x + ww); y1 = Math.max(y1, y + ww); }
+  for(const n of N){ x0 = Math.min(x0, n.x - n.r); y0 = Math.min(y0, n.y - n.r); x1 = Math.max(x1, n.x + n.r); y1 = Math.max(y1, n.y + n.r); }
+  const M = 70, ox = Math.floor(x0 - M), oy = Math.floor(y0 - M);
+  return {nodes:N, byId, wood, trunk, twigs, tips, bounds:{x0, y0, x1, y1}, ox, oy, w:Math.ceil(x1 + M) - ox, h:Math.ceil(y1 + M) - oy, bad};
+}
+// a tapered ribbon as an SVG path (both edges, a round tip)
+function ribbonPath(pts){
+  const L = [], Rr = [], f = p => p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+  for(let i = 0; i < pts.length; i++){
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy/l, ny = dx/l, w = pts[i][2]/2;
+    L.push([pts[i][0] + nx*w, pts[i][1] + ny*w]); Rr.push([pts[i][0] - nx*w, pts[i][1] - ny*w]);
+  }
+  const e = pts[pts.length - 1], r = (e[2]/2).toFixed(1);
+  return 'M' + L.map(f).join('L') + `A${r} ${r} 0 0 1 ` + f(Rr[Rr.length - 1]) + 'L' + Rr.reverse().map(f).join('L') + 'Z';
+}
+const linePath = pts => 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L');
+
+// ---------- the art (batch 37 part 1) ----------
+const TREE_ART = 'assets/tree/';
+// the node frames (tree_nodes.webp: two rows of four 384 x 512 cells): [column, row, radius of the empty round middle]; every middle sits
+// at (192, 256) in its cell. The chain is worn by the ultimate until level 30 (its ring is the ultimate frame's middle).
+const TREE_FR = {bud:[0, 0, 62], skill:[1, 0, 81], twist:[2, 0, 87], ult:[3, 0, 115], root:[0, 1, 68], rootn:[1, 1, 84], heart:[2, 1, 94], chain:[3, 1, 115]};
+function treeFrame(cell, r, cls = 'tf'){   // a frame round a node of radius r: its middle a pixel inside the node's picture
+  const F = TREE_FR[cell], s = (r - 1)/F[2], f = v => v.toFixed(1);
+  return `<i class="${cls}" style="left:${f(r - 192*s)}px;top:${f(r - 256*s)}px;width:${f(384*s)}px;height:${f(512*s)}px;background-size:${f(1536*s)}px ${f(1024*s)}px;background-position:${f(-F[0]*384*s)}px ${f(-F[1]*512*s)}px;transform-origin:${f(192*s)}px ${f(256*s)}px"></i>`;
+}
+function treeHash(str){ let h = 2166136261; for(let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); h ^= h >>> 15; return (h >>> 0)/4294967296; }
+
+// ---------- the rules (data.js TWISTS, ROOTS; points: core.js gainXP) ----------
+const TREE = {L:null, views:new WeakMap(), live:new Set(), raf:0, t:0};
+function treeL(){ return TREE.L || (TREE.L = aranyaLayout()); }
+function treeSkill(P, n){ return n && n.limb != null ? CLASSES[P.cls].skills[n.limb] : null; }
+// what a node is for this hero: 'on' learned, 'av' can be learned now, 'next' its turn but no point to spend, 'lock' the one below
+// isn't learned yet, 'dead' the twist not taken, 'pick' a twist waiting to be chosen (a hero from before the tree with ranks past 5)
+function treeState(P, n){
+  if(n.kind === 'heart') return 'on';
+  if(n.kind === 'ult') return P.lvl >= ULTIMATES[P.cls].req ? 'on' : 'lock';
+  const pts = P.skillPts > 0 ? 'av' : 'next';
+  if(n.root != null){ const c = (P.roots || [])[n.root] || 0; return n.rank <= c ? 'on' : n.rank === c + 1 ? pts : 'lock'; }
+  const sk = treeSkill(P, n), r = P.skills[sk.id] || 0, tw = (P.twists || {})[sk.id];
+  if(!n.side) return n.rank <= r ? 'on' : n.rank === r + 1 ? pts : 'lock';
+  if(tw && tw !== n.side) return 'dead';
+  if(!tw) return r >= 6 ? (n.rank === 6 ? 'pick' : 'lock') : n.rank === 6 && r === 5 ? pts : 'lock';
+  return n.rank <= r ? 'on' : n.rank === r + 1 ? pts : 'lock';
+}
+// learn the selected node (or pick its twist); the next node up the branch, if it can be learned now, is shown next, so a controller
+// climbs a limb with one press after another
+function treeLearn(id){
+  const P = G.P, L = treeL(); id = id || (UI.sel && UI.sel.tn); const n = L.byId[id]; if(!n) return;
+  const st = treeState(P, n); if(st !== 'av' && st !== 'pick') return;
+  if(n.root != null){ P.roots[n.root] = (P.roots[n.root] || 0) + 1; P.skillPts--; }
+  else { const sk = treeSkill(P, n); P.twists = P.twists || {};
+    if(st === 'pick') P.twists[sk.id] = n.side;
+    else { if(n.side) P.twists[sk.id] = n.side; P.skills[sk.id] = n.rank; P.skillPts--; } }
+  derive(P); sfx(n.kind === 'twist' || n.kind === 'rootn' ? 'unlock' : 'levelup');
+  if(st === 'pick') toast(`${TWISTS[treeSkill(P, n).id][n.side === 'a' ? 0 : 1].name}: twist chosen.`, '#ffcd75');
+  const nx = n.kids.length === 1 && L.byId[n.kids[0]];
+  UI.sel = nx && treeState(P, nx) === 'av' ? {tn:nx.id} : {tn:n.id}; UI.dirty = true;
+  refreshPanel(); treeBloom(n);
+  if(nx && UI.sel.tn === nx.id){ const T = treeMine(); if(T) treeShow(T, nx, padMode()); }
+}
+function treeTap(id){
+  const P = G.P, n = id ? treeL().byId[id] : null;
+  if(UI.armSlot != null && n && (n.kind === 'skill' || n.kind === 'ult')){   // a slot was tapped first: this skill goes in it
+    const sid = n.kind === 'ult' ? 'ult' : treeSkill(P, n).id;
+    if(slotOpen(P, sid)){ const k = UI.armSlot; UI.armSlot = null; if(setSlot(sid, k)) sfx('pickup'); UI.sel = {tn:id}; refreshPanel(); return; }
+  }
+  UI.sel = !n || (UI.sel && UI.sel.tn === id) ? null : {tn:id}; sfx('click'); refreshPanel();
+  if(UI.sel){ const T = treeMine(); if(T) treeShow(T, n, padMode()); }   // (a controller's pointer stays on the card: no glide)
+}
+
+// ---------- drawing ----------
+const TREE_LZ = [0.3, 0.46];   // below these zooms the names are hidden (skills and the ultimate; twists and roots)
+const TREE_GRAIN = 12, TREE_BARK = [270, 300];   // grain directions (every 15 degrees); the wood's tile in world px (tree_bark.webp is 848 x 943)
+function treeWoodSVG(){
+  // layers: the dark outline round everything; the wood; a darker rim inside each thick branch (drawn as the whole branch darkened,
+  // then the wood again a little narrower, so where branches meet the rims vanish and only the outside edge keeps one); the fine
+  // twigs (no rim); a pale gold wash; a soft light down the middle of each thick branch
+  if(TREE.wood) return TREE.wood; const L = treeL(), B = L.bounds, st = 180/TREE_GRAIN, mk = () => Array.from({length:TREE_GRAIN}, () => []);
+  const full = mk(), inner = mk(), fine = mk(); let thick = '', thin = '', hi = '', seam = '';
+  for(const w of L.wood){ const a = w.pts[0], e = w.pts[w.pts.length - 1], t = Math.atan2(e[1] - a[1], e[0] - a[0])*180/Math.PI - 90;   // the grain runs down the picture: turned to run along the branch
+    const k = Math.round((((t % 180) + 180) % 180)/st) % TREE_GRAIN, d = ribbonPath(w.pts), ww = w.pts.reduce((s, p) => s + p[2], 0)/w.pts.length;
+    if(ww < 9){ fine[k].push(d); thin += `<path d="${d}"/>`; continue; }
+    full[k].push(d); thick += `<path d="${d}"/>`;
+    inner[k].push(ribbonPath(w.pts.map(p => [p[0], p[1], Math.max(0.8, p[2] - 2*Math.min(2.5, p[2]*0.18))])));
+    hi += `<path d="${linePath(w.pts.slice(1, -2))}" stroke-width="${(ww*0.16).toFixed(1)}"/>`;
+    if(w.strand){ const q = []; for(let i = 0; i < w.pts.length*0.82; i++){ const p0 = w.pts[Math.max(0, i - 1)], p1 = w.pts[Math.min(w.pts.length - 1, i + 1)], dx = p1[0] - p0[0], dy = p1[1] - p0[1], l = Math.hypot(dx, dy) || 1;
+      q.push([w.pts[i][0] - (-dy/l)*w.pts[i][2]/2, w.pts[i][1] - (dx/l)*w.pts[i][2]/2]); }   // the line between the trunk's two strands
+      seam += `<path d="${linePath(q)}"/>`; }
+  }
+  const fills = by => by.map((ds, k) => ds.length ? `<g fill="url(#tbk${k})">${ds.map(d => `<path d="${d}"/>`).join('')}</g>` : '').join('');
+  const pat = full.map((_, k) => `<pattern id="tbk${k}" patternUnits="userSpaceOnUse" width="${TREE_BARK[0]}" height="${TREE_BARK[1]}" patternTransform="rotate(${k*st})"><image href="${TREE_ART}tree_bark.webp" width="${TREE_BARK[0]}" height="${TREE_BARK[1]}" preserveAspectRatio="none"/></pattern>`).join('');
+  return TREE.wood = `<defs>${pat}<linearGradient id="tgold" x1="0" y1="${B.y0}" x2="0" y2="${B.y1}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f4e6b8"/><stop offset=".5" stop-color="#e2cb92"/><stop offset="1" stop-color="#c9ab6a"/></linearGradient></defs>`
+    + `<g fill="#26080b" stroke="#26080b" stroke-linejoin="round"><g stroke-width="7">${thick}</g><g stroke-width="3.5">${thin}</g></g>`
+    + fills(full) + `<g fill="#4a2a08" opacity=".5">${thick}</g>` + fills(inner) + fills(fine)
+    + `<g fill="url(#tgold)" opacity=".34">${thick}${thin}</g>`
+    + (seam ? `<g fill="none" stroke="#4a2a08" stroke-opacity=".55" stroke-width="3" stroke-linecap="round">${seam}</g>` : '')
+    + `<g fill="none" stroke="#fff4d0" opacity=".3" stroke-linecap="round" stroke-linejoin="round">${hi}</g>`;
+}
+// the light in the learned wood, and the dark of a twist not taken
+function treeSapSVG(P){
+  const L = treeL(); let glow = '', dark = '';
+  const any = CLASSES[P.cls].skills.some(s => P.skills[s.id] > 0) || P.lvl >= ULTIMATES[P.cls].req;
+  if(any) glow += linePath(L.trunk);
+  for(const n of L.nodes){ if(!n.seg) continue; const st = treeState(P, n);
+    if(st === 'on') glow += linePath(n.seg);
+    if(st === 'dead' && n.kind === 'twist'){ const tag = n.limb + n.side; for(const w of L.wood) if(w.tag === tag) dark += `<path d="${ribbonPath(w.pts)}"/>`; } }
+  return (dark ? `<g fill="#14040a" opacity=".62">${dark}</g>` : '')
+    + (glow ? `<path d="${glow}" fill="none" stroke="#ffcf5a" stroke-opacity=".38" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="${glow}" fill="none" stroke="#fff1c4" stroke-opacity=".9" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>` : '');
+}
+// a node's picture: the hero's face in the heart, the skill pictures on the limbs and the ultimate, and the twists' and roots' own pictures
+// (batch 37 part 2) from tree_pics.webp: eight 256 px cells a row, a row of twists for each hero in skill order (side a, then b), then the
+// seven roots (tools_tree_art.py)
+const TREE_PIC_ROW = {knight:0, mage:1, rogue:2};
+function treeIcon(P, n){
+  if(n.kind === 'heart') return heroFace(P.cls, 3, typeof playerOver === 'function' ? playerOver(P) : null);
+  if(n.kind === 'ult') return skillIconURL(ULTIMATES[P.cls]);
+  if(n.kind === 'skill' || n.kind === 'twist') return skillIconURL(CLASSES[P.cls].skills[n.limb]);
+  return '';
+}
+function treePic(P, n){   // its HTML: a cell of tree_pics.webp or an <img>; '' for a bud
+  const c = n.kind === 'twist' && TREE_PIC_ROW[P.cls] != null ? [n.limb*2 + (n.side === 'b' ? 1 : 0), TREE_PIC_ROW[P.cls]] : n.root != null ? [n.root, 3] : null;
+  if(c) return `<i class="tp tsp" style="background-position:${+(c[0]*100/7).toFixed(3)}% ${+(c[1]*100/3).toFixed(3)}%"></i>`;
+  const u = treeIcon(P, n); return u ? `<img class="tp" src="${u}" draggable="false">` : '';
+}
+function treeNodesHTML(P){
+  const L = treeL(), sel = UI.sel && UI.sel.tn, C = CLASSES[P.cls], gear = P.d && P.d.powers ? P.d.powers.allskills : 0; let h = '', lab = '';
+  const first = L.nodes.find(n => treeState(P, n) === 'av'), main = sel || (first ? first.id : 'heart');
+  for(const n of L.nodes){
+    const st = treeState(P, n), d = n.r*2, x = n.x - L.ox - n.r, y = n.y - L.oy - n.r, sk = treeSkill(P, n);
+    let drag = '';
+    if(n.kind === 'skill' && slotOpen(P, sk.id)) drag = ` data-drag="sk:${sk.id}"`;
+    if(n.kind === 'ult' && slotOpen(P, 'ult')) drag = ' data-drag="sk:ult"';
+    let fr = treeFrame(n.kind, n.r);
+    if(n.kind === 'ult' && (st === 'lock' || !P.ultChain)){ fr += treeFrame('chain', n.r, 'tf tchain' + (st === 'lock' ? '' : ' brk')); if(st !== 'lock') P.ultChain = 1; }   // the chain breaks away the first time the tree is seen with the ultimate open
+    h += `<button class="tn k-${n.kind} s-${st}${n.side ? ' tw-' + n.side : ''}${sel === n.id ? ' sel' : ''}" data-n="${n.id}"${drag}${main === n.id ? ' data-pmain="1"' : ''} style="left:${x}px;top:${y}px;width:${d}px;height:${d}px" onclick="treeTap('${n.id}')">${treePic(P, n)}${fr}</button>`;
+    const ax = n.x - L.ox, ay = n.y - L.oy;
+    if(n.kind === 'skill'){ const r = P.skills[sk.id] || 0, tw = P.twists && P.twists[sk.id];
+      lab += `<div class="tl l1" style="left:${ax}px;top:${ay + n.r}px"><b>${sk.name}</b><small>${r ? `${r}${gear ? `<span class="g">+${gear}</span>` : ''}/${SKILL_MAX}` : 'not learned'}${tw ? ' · ' + TWISTS[sk.id][tw === 'a' ? 0 : 1].name : ''}</small></div>`; }
+    if(n.kind === 'twist'){ const T = TWISTS[sk.id][n.side === 'a' ? 0 : 1], u = n.lab, tx = u.ux > 0.35 ? '0' : u.ux < -0.35 ? '-100%' : '-50%', ty = u.uy > 0.5 ? '0' : u.uy < -0.5 ? '-100%' : '-50%';
+      lab += `<div class="tl l2 tw s-${st}" style="left:${u.x - L.ox}px;top:${u.y - L.oy}px;--tx:${tx};--ty:${ty}">${T.name}</div>`; }
+    if(n.kind === 'ult'){ const U = ULTIMATES[P.cls];
+      lab += `<div class="tl l1" style="left:${ax}px;top:${ay + n.r}px"><b>${U.name}</b><small>${st === 'on' ? 'Ultimate' : `Opens at level ${U.req}`}</small></div>`; }   // (below it, on the leader: clear of the twists' names)
+    if(n.kind === 'rootn'){ const R = ROOTS[n.root];
+      lab += `<div class="tl l2 rt" style="left:${ax}px;top:${ay + n.r}px"><small>${R.name}</small>${R.big}</div>`; }
+  }
+  return h + lab;
+}
+// small gold blossoms and leaves on learned wood (tree_blossoms.webp: four blossoms on top, four leaves below, 384 x 512 cells, each
+// about 300 px across), placed by a hash of the node so they stay put; leaves grow out from the branch's edge, blossoms sit on it
+function treeDecoHTML(P){
+  const L = treeL(), f = v => v.toFixed(1); let h = '';
+  for(const n of L.nodes){
+    if(!n.seg || n.root != null || treeState(P, n) !== 'on') continue;
+    const q = n.seg, acc = [0]; for(let i = 1; i < q.length; i++) acc.push(acc[i - 1] + Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]));
+    const len = acc[acc.length - 1], cnt = Math.floor(len/62);
+    for(let k = 0; k < cnt; k++){
+      const h1 = treeHash(n.id + '/' + k), h2 = treeHash(k + '|' + n.id), d = (k + 0.3 + 0.4*h1)/cnt*len;
+      let i = 1; while(i < q.length - 1 && acc[i] < d) i++;
+      const t = Math.max(0, Math.min(1, (d - acc[i - 1])/((acc[i] - acc[i - 1]) || 1))), x = q[i - 1][0] + (q[i][0] - q[i - 1][0])*t, y = q[i - 1][1] + (q[i][1] - q[i - 1][1])*t, w = q[i - 1][2] + (q[i][2] - q[i - 1][2])*t;
+      const a = Math.atan2(q[i][1] - q[i - 1][1], q[i][0] - q[i - 1][0]), sd = (k + (h2 < 0.5 ? 0 : 1)) % 2 ? 1 : -1, nx = -Math.sin(a)*sd, ny = Math.cos(a)*sd;
+      const leaf = h2 % 0.5 < 0.29, size = leaf ? 30 + 6*h1 : 24 + 6*h1, s = size/300, cell = Math.floor((h1*7.3 % 1)*4);
+      const off = leaf ? w/2 + size*0.26 : w/2 - size*0.1, cx = x + nx*off - L.ox, cy = y + ny*off - L.oy;
+      const rot = leaf ? Math.atan2(ny, nx)*180/Math.PI + 45 + (h2 - 0.5)*30 : h2*360;
+      h += `<i style="left:${f(cx - 192*s)}px;top:${f(cy - 256*s)}px;width:${f(384*s)}px;height:${f(512*s)}px;background-size:${f(1536*s)}px ${f(1024*s)}px;background-position:${f(-cell*384*s)}px ${f(-(leaf ? 512 : 0)*s)}px;transform:rotate(${f(rot)}deg)"></i>`;
+    }
+  }
+  return h;
+}
+function treeHeadHTML(P){
+  const pts = P.skillPts, hint = isTouch && !(typeof PAD !== 'undefined' && PAD.seen) ? 'Drag to look round · pinch to zoom · tap a node' : p1PadMode() || (coop() && G.heroes.indexOf(P) === 1) ? 'Right stick moves · L2 / R2 zoom · ✕ picks a node' : 'Drag, WASD or the arrows to move · the wheel zooms · click a node';
+  return `<h2>${coopTag()}Tree of Aranya</h2><span class="tpts${pts > 0 ? '' : ' none'}">${pts > 0 ? `${pts} skill point${pts > 1 ? 's' : ''}` : 'No skill points'}</span>`
+    + `<span class="thint">${UI.duo ? 'L1 / R1: Bag · Character · Skills' : hint}</span>`
+    + `<button class="tbtn z" onclick="treeZoomBtn(this,-1)" title="Zoom out">−</button><button class="tbtn z" onclick="treeZoomBtn(this,1)" title="Zoom in">+</button><button class="tbtn z" onclick="treeFitBtn(this)" title="The whole tree">⤢</button><button class="tbtn x" onclick="closePanel()" title="Close">✕</button>`;
+}
+function treeBarHTML(P){
+  const keys = slotKeys(); P.slots = cleanSlots(P); let h = '<div class="lrow">';
+  for(let n = 0; n < SLOT_COUNT; n++){ const id = P.slots[n], sk = slotSkill(P, id);
+    h += `<button class="lslot${sk ? '' : ' empty'}${id === 'ult' ? ' ult' : ''}${UI.armSlot === n ? ' arm' : ''}" data-drop="sl:${n}"${sk ? ` data-drag="sl:${n}"` : ''} onclick="slotTapTree(${n})">${sk ? `<img src="${skillIconURL(sk)}" draggable="false"><span class="lx">✕</span>` : '<span class="plus">+</span>'}<span class="key">${keys[n]}</span></button>`; }
+  h += '</div>';
+  const msg = UI.armSlot != null ? `Now tap a skill's blossom or the ultimate to put it in slot ${keys[UI.armSlot]}.` : UI.slotMsg ? esc(UI.slotMsg) : '';
+  UI.slotMsg = null;
+  return h + (msg ? `<div class="tmsg">${msg}</div>` : '');
+}
+function ultNumbers(P){
+  const sc = 1 + 0.04*Math.max(0, P.lvl - 30), avg = P.d.avg;
+  return P.cls === 'knight' ? `~${Math.round(avg*4.5*sc)} damage per pillar (7 pillars) + ~${Math.round(avg*3*sc)} burst, heals 25%` : P.cls === 'mage' ? `~${Math.round(avg*0.6*sc)} damage 4 times a second, then ~${Math.round(avg*8*sc)} collapse` : `12 strikes of ~${Math.round(avg*2.2*sc*P.d.critMult)} critical damage`;
+}
+// the card beside a node: what it is, what it does now and at this rank, Learn, and the skill's slots
+function treeCardHTML(P, id){
+  const L = treeL(), n = L.byId[id]; if(!n) return '';
+  const st = treeState(P, n), keys = slotKeys(), gear = P.d.powers.allskills;
+  const picker = sid => slotOpen(P, sid) ? `<div class="slotpick"><span class="sub">Slot</span>${keys.map((k, i) => `<button class="sp${P.slots[i] === sid ? ' on' : ''}" onclick="pickSlot('${sid}', ${i})">${k}</button>`).join('')}</div>` : '';
+  const learn = (label, cost = true) => `<div class="row tcl"><button class="btn gold" onclick="treeLearn()">${label}</button>${cost ? '<span class="sub">1 skill point</span>' : ''}</div>`;
+  const needs = (what) => `<div class="tcs lock">${what}</div>`;
+  let t = '', sub = '', body = '';
+  const status = (lname) => st === 'on' ? '<div class="tcs on">Learned</div>' : st === 'av' ? learn(lname) : st === 'next' ? needs('No skill points left. Every level gives one.') : st === 'dead' ? '' : needs('Learn the node below it first.');
+  if(n.kind === 'heart'){
+    const C = CLASSES[P.cls];
+    t = esc(P.name); sub = `Level ${P.lvl} ${C.name} · basic attack: ${C.basic.name}`;
+    body = `<div class="tcs ${P.skillPts > 0 ? 'on' : 'lock'}">${P.skillPts > 0 ? `${P.skillPts} skill point${P.skillPts > 1 ? 's' : ''} to spend` : 'No skill points to spend'}</div>`
+      + `<div class="tcd">Every level gives a skill point, up to level 50. The tree grows out from you: a node can be learned once the one below it is. At rank 5 each skill forks: rank 6 on one side picks that twist, and the other closes (the Cleansing Ritual at Vaidya's opens it again). The roots hold bonuses for any hero. Your ultimate opens by itself at level ${ULTIMATES[P.cls].req}.</div>`
+      + (gear ? `<div class="tcd" style="color:#a7f070">+${gear} to all skills from Heroic gear.</div>` : '');
+  } else if(n.kind === 'ult'){
+    const U = ULTIMATES[P.cls], open = st === 'on';
+    t = U.name; sub = 'Ultimate · at the top of the crown';
+    body = `<div class="tcd">${U.desc}</div><div class="tcn">${open ? `${ultNumbers(P)} · ${Math.round(ultCd())}s cooldown · ${manaCost(U)} mana. Grows stronger every level after 30.` : `Opens by itself at level ${U.req}. No skill points needed.`}</div>` + (open ? '<div class="tcs on">Open</div>' : needs(`Level ${P.lvl} of ${U.req}`)) + picker('ult');
+  } else if(n.root != null){
+    const R = ROOTS[n.root], big = n.kind === 'rootn';
+    t = big ? R.big : R.name; sub = `${R.name} root · ${n.rank} of 3`;
+    body = `<div class="tcd">${big ? R.bigDesc : R.n[n.rank - 1] + '.'}</div>${status('Learn')}`;
+  } else {
+    const sk = treeSkill(P, n), r = P.skills[sk.id] || 0, tw = (P.twists || {})[sk.id], TW = TWISTS[sk.id], mine = n.side ? TW[n.side === 'a' ? 0 : 1] : null, other = n.side ? TW[n.side === 'a' ? 1 : 0] : null;
+    t = n.kind === 'twist' ? mine.name : sk.name; sub = n.kind === 'twist' ? `${sk.name} twist · rank 6` : n.side ? `${mine.name} · rank ${n.rank} of ${SKILL_MAX}` : `Rank ${n.rank} of ${SKILL_MAX}`;
+    if(n.kind === 'skill') body += `<div class="tcd">${sk.desc}</div>`;
+    if(n.kind === 'twist') body += `<div class="tcd tw">${mine.desc}</div>`;
+    if(r) body += `<div class="tcn">Now (rank ${r}${gear ? ` <span class="g">+${gear}</span>` : ''}${tw ? ', ' + TW[tw === 'a' ? 0 : 1].name : ''}): ${skillNumbers(sk, r)}</div>`;
+    if(n.rank > r && st !== 'dead') body += `<div class="tcn nx">Rank ${n.rank}${gear ? ` <span class="g">+${gear}</span>` : ''}: ${skillNumbers(sk, n.rank, n.side || null)}</div>`;
+    if(n.rank === 5 && st !== 'on') body += `<div class="tcd tw">At rank 5 the branch forks: ${TW[0].name} or ${TW[1].name}.</div>`;
+    if(st === 'dead') body += `<div class="tcs lock">Closed: you chose ${TW[tw === 'a' ? 0 : 1].name}. The Cleansing Ritual at Vaidya's opens it again.</div>`;
+    else if(st === 'pick') body += `<div class="tcd tw">You already have rank ${r}: pick one of the two twists, free. The other closes.</div>${learn('Pick ' + mine.name, false)}`;
+    else if(n.kind === 'twist' && st === 'av') body += `<div class="tcd tw">Picks ${mine.name} for good: ${other.name} closes (the Cleansing Ritual opens it again).</div>${learn('Learn ' + mine.name)}`;
+    else body += status(r ? 'Learn rank ' + n.rank : 'Learn ' + sk.name);
+    if(n.kind === 'skill' || r) body += picker(sk.id);
+  }
+  return `<button class="tbtn x tcx" onclick="treeTap(null)" title="Close">✕</button><div class="tch">${treePic(P, n) || '<i class="tbud"></i>'}<div><div class="tct">${t}</div><div class="sub">${sub}</div></div></div>${body}`;
+}
+function treeHTML(){
+  const P = G.P, L = treeL(), hero = G.heroes ? Math.max(0, G.heroes.indexOf(P)) : 0, sel = UI.sel && UI.sel.tn && L.byId[UI.sel.tn] ? UI.sel.tn : '';
+  if(UI.sel && !sel) UI.sel = null;
+  const css = `--tfimg:url(${TREE_ART}tree_nodes.webp);--tbimg:url(${TREE_ART}tree_bloom.webp);--tsimg:url(${TREE_ART}tree_blossoms.webp);--tpimg:url(${TREE_ART}tree_pics.webp)`;
+  return `<div class="treep" data-hero="${hero}" style="${css}"><div class="tview" data-drop="sklist"><div class="tworld" style="width:${L.w}px;height:${L.h}px">`
+    + `<svg class="twood" width="${L.w}" height="${L.h}" viewBox="${L.ox} ${L.oy} ${L.w} ${L.h}">${treeWoodSVG()}<g class="tsap">${treeSapSVG(P)}</g></svg>`
+    + `<div class="tdeco">${treeDecoHTML(P)}</div><div class="tnodes">${treeNodesHTML(P)}</div><div class="tfx"></div></div></div>`
+    + `<div class="thead">${treeHeadHTML(P)}</div><canvas class="tmap"></canvas>`
+    + `<div class="tcard${sel ? '' : ' hide'}" data-n="${sel}">${sel ? treeCardHTML(P, sel) : ''}</div><div class="tbar">${treeBarHTML(P)}</div></div>`;
+}
+function renderSkills(){ return treeHTML(); }
+
+// ---------- mounting: the view of each hero's tree is kept while the game runs (where it was looked at, how close) ----------
+function treeMountAll(m){
+  m.classList.toggle('treeon', !!m.querySelector('.treep'));
+  for(const el of m.querySelectorAll('.treep')){ if(el._T) continue;
+    const hero = G.heroes ? G.heroes[+el.dataset.hero] || G.P : G.P;
+    let S = TREE.views.get(hero); if(!S){ S = {cx:0, cy:-560, z:0.6, fresh:true, vx:0, vy:0, anim:null}; TREE.views.set(hero, S); }
+    S.vx = S.vy = 0; S.anim = null;
+    const T = el._T = {P:hero, el, S, view:el.querySelector('.tview'), world:el.querySelector('.tworld'), nodes:el.querySelector('.tnodes'), sap:el.querySelector('.tsap'), fx:el.querySelector('.tfx'), deco:el.querySelector('.tdeco'),
+      head:el.querySelector('.thead'), map:el.querySelector('.tmap'), card:el.querySelector('.tcard'), bar:el.querySelector('.tbar'), ptrs:new Map(), panning:false};
+    treeBind(T); TREE.live.add(T);
+    const c = T.card.dataset.n && treeL().byId[T.card.dataset.n]; T.pend = c && S.showSel !== c.id ? c : true; if(c) S.showSel = c.id;
+    treeSettle(T);
+  }
+  treeKick();
+}
+// the first view once the page has its size (a panel is drawn while still hidden; it is shown just after)
+function treeSettle(T){ if(!T.pend || !T.view.clientWidth || !T.view.clientHeight) return false; const c = T.pend; T.pend = null; treeApply(T); if(c !== true) treeShow(T, c, true); return true; }
+// the same hero's tree already on the screen: redraw only what changed (nodes, light, card, points, bar), the view stays put
+function treeRefresh(m){
+  if(UI.duo) return false; const el = m.querySelector(':scope > .treep'); if(!el || !el._T || el._T.P !== G.P) return false;
+  const T = el._T, P = G.P, L = treeL(); let sel = UI.sel && UI.sel.tn && L.byId[UI.sel.tn] ? UI.sel.tn : ''; if(UI.sel && !sel) UI.sel = null;
+  T.nodes.innerHTML = treeNodesHTML(P); T.sap.innerHTML = treeSapSVG(P); T.deco.innerHTML = treeDecoHTML(P); T.head.innerHTML = treeHeadHTML(P); T.bar.innerHTML = treeBarHTML(P);
+  T.card.classList.toggle('hide', !sel); T.card.dataset.n = sel; T.card.innerHTML = sel ? treeCardHTML(P, sel) : '';
+  T.miniKey = null; treeApply(T); return true;
+}
+function treeMine(){ const sd = UI.duo ? document.querySelector(`#modal .side[data-hero="${UI.duo.active}"] .treep`) : document.querySelector('#modal > .treep'); return sd && sd._T; }
+function treeOf(el){ const p = el && el.closest ? el.closest('.treep') : null; return p && p._T; }
+
+// ---------- the view: S.cx, S.cy = the world point at the middle of the view, S.z = zoom ----------
+function treeUZ(T){ const r = T.view.getBoundingClientRect(), w = T.view.offsetWidth; return w && r.width ? r.width/w : 1; }   // the page's own zoom (#modal: --ui on a big screen)
+function treeFree(T){ const W = T.view.clientWidth, H = T.view.clientHeight, top = T.head.offsetHeight, bot = H - (T.bar.offsetHeight ? T.bar.offsetHeight + 12 : 0); return {W, H, top, bot}; }
+function treeZRange(T){
+  const B = treeL().bounds, F = treeFree(T), fit = Math.min(F.W/(B.x1 - B.x0 + 60), Math.max(80, F.bot - F.top)/(B.y1 - B.y0 + 60));
+  return [Math.min(fit, 0.6), isTouch ? 2 : 1.6, fit];
+}
+function treeApply(T){
+  const S = T.S, L = treeL(), B = L.bounds, F = treeFree(T); if(!F.W || !F.H) return;
+  const [z0, z1, fit] = treeZRange(T);
+  if(S.fresh){ S.fresh = false;   // first look: what can be learned now on the limbs (else in the roots, else the four blossoms), close enough to tap
+    const av = L.nodes.filter(n => n.kind !== 'heart' && treeState(T.P, n) === 'av'), limb = av.filter(n => n.root == null);
+    const pick = limb.length ? limb : av.length ? av : ['s0_1', 's1_1', 's2_1', 's3_1'].map(id => L.byId[id]);
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for(const n of pick){ x0 = Math.min(x0, n.x - n.r); x1 = Math.max(x1, n.x + n.r); y0 = Math.min(y0, n.y - n.r); y1 = Math.max(y1, n.y + n.r); }
+    S.z = Math.max(fit, 0.42, Math.min(isTouch ? 0.74 : 0.62, (F.W - 40)/(x1 - x0 + 140), Math.max(80, F.bot - F.top - 20)/(y1 - y0 + 140)));
+    S.cx = (x0 + x1)/2; S.cy = (y0 + y1)/2 + (18 - ((F.top + F.bot)/2 - F.H/2))/S.z; }   // (in the middle of what the header and the bar leave free; the names hang below)
+  S.z = Math.max(z0, Math.min(z1, S.z));
+  S.cx = Math.max(B.x0, Math.min(B.x1, S.cx)); S.cy = Math.max(B.y0, Math.min(B.y1, S.cy));
+  const tx = F.W/2 - (S.cx - L.ox)*S.z, ty = F.H/2 - (S.cy - L.oy)*S.z;
+  T.world.style.transform = `translate(${tx.toFixed(2)}px,${ty.toFixed(2)}px) scale(${S.z.toFixed(4)})`;
+  const lz = 1/S.z; T.el.style.setProperty('--lz', lz.toFixed(4));
+  T.el.classList.toggle('zl1', S.z >= TREE_LZ[0]); T.el.classList.toggle('zl2', S.z >= TREE_LZ[1]);
+  const cw = 460*S.z; T.view.style.backgroundSize = `${cw.toFixed(2)}px ${cw.toFixed(2)}px`; T.view.style.backgroundPosition = `${(tx % cw).toFixed(2)}px ${(ty % cw).toFixed(2)}px`;
+  if(!T.clothOn){ T.clothOn = true; T.view.style.backgroundImage = `url(${TREE_ART}tree_cloth.webp)`; }
+  treeCardPlace(T); treeMini(T);
+}
+function treeAnim(T, cx, cy, z, dur = 0.32){ const S = T.S; S.vx = S.vy = 0; S.anim = {cx0:S.cx, cy0:S.cy, z0:S.z, cx, cy, z, t:0, dur}; treeMoving(T); treeKick(); }
+function treeZoomAt(T, sx, sy, z){
+  const S = T.S, F = treeFree(T), [z0, z1] = treeZRange(T), wx = S.cx + (sx - F.W/2)/S.z, wy = S.cy + (sy - F.H/2)/S.z;
+  S.anim = null; S.z = Math.max(z0, Math.min(z1, z)); S.cx = wx - (sx - F.W/2)/S.z; S.cy = wy - (sy - F.H/2)/S.z; treeMoving(T); treeApply(T);
+}
+// a node out of sight (or under the bar, the header or its card) is brought into view
+function treeShow(T, n, now){
+  if(T.pend) return; const S = T.S, F = treeFree(T), m = Math.min(n.r*S.z + 28, (F.bot - F.top)/2), sx = F.W/2 + (n.x - S.cx)*S.z, sy = F.H/2 + (n.y - S.cy)*S.z;
+  let dx = 0, dy = 0;
+  if(sx < m) dx = sx - m; else if(sx > F.W - m) dx = sx - (F.W - m);
+  if(sy < F.top + m) dy = sy - (F.top + m); else if(sy > F.bot - m) dy = sy - (F.bot - m);
+  if(!dx && !dy) return;
+  if(now){ S.anim = null; S.cx += dx/S.z; S.cy += dy/S.z; treeApply(T); } else treeAnim(T, S.cx + dx/S.z, S.cy + dy/S.z, S.z);
+}
+function treeReveal(el){ const T = treeOf(el); if(!T || !el.closest('.tworld')) return false; const n = treeL().byId[el.dataset.n]; if(n) treeShow(T, n, true); return true; }
+function treeZoomBtn(b, d){ const T = treeOf(b); if(!T) return; const F = treeFree(T), S = T.S, [z0, z1] = treeZRange(T); treeAnim(T, S.cx, S.cy, Math.max(z0, Math.min(z1, S.z*(d > 0 ? 1.4 : 1/1.4))), 0.22); sfx('click'); }
+function treeFitBtn(b){ const T = treeOf(b); if(!T) return; const B = treeL().bounds, F = treeFree(T), [z0, , fit] = treeZRange(T), z = Math.max(z0, fit);
+  treeAnim(T, (B.x0 + B.x1)/2, (B.y0 + B.y1)/2 - (F.top - (F.H - F.bot))/2/z, z, 0.4); sfx('click'); }
+function treeMoving(T){ T.el.classList.add('moving'); clearTimeout(T.mvT); T.mvT = setTimeout(() => T.el.classList.remove('moving'), 260); }   // (sharp again once still)
+function treeKick(){ if(!TREE.raf) TREE.raf = requestAnimationFrame(treeTick); }
+function treeTick(now){
+  TREE.raf = 0; const dt = Math.min(0.05, Math.max(0, (now - (TREE.t || now))/1000)); TREE.t = now; let on = false;
+  for(const T of [...TREE.live]){
+    if(!T.el.isConnected){ TREE.live.delete(T); continue; } on = true;
+    if(T.pend && !treeSettle(T)) continue;
+    const S = T.S; let ch = false;
+    if(S.anim){ const A = S.anim; A.t = Math.min(1, A.t + dt/A.dur); const e = 1 - Math.pow(1 - A.t, 3);
+      S.cx = A.cx0 + (A.cx - A.cx0)*e; S.cy = A.cy0 + (A.cy - A.cy0)*e; S.z = A.z0 + (A.z - A.z0)*e; if(A.t >= 1) S.anim = null; ch = true; treeMoving(T); }
+    else if(!T.ptrs.size && (Math.abs(S.vx) > 6 || Math.abs(S.vy) > 6)){ S.cx -= S.vx*dt/S.z; S.cy -= S.vy*dt/S.z; const f = Math.exp(-dt*4.2); S.vx *= f; S.vy *= f; ch = true; treeMoving(T); }
+    else if(S.vx || S.vy){ S.vx = S.vy = 0; }
+    // the keyboard moves Player 1's tree (WASD, the arrows: whatever moves the hero)
+    if(T.P === hudHero() && !UI.dialog && !UI.rebind && typeof keyMove === 'function'){ const [kx, ky] = keyMove(); if(kx || ky){ S.anim = null; S.cx += kx*760*dt/S.z; S.cy += ky*760*dt/S.z; ch = true; treeMoving(T); } }
+    if(ch) treeApply(T);
+  }
+  if(on) treeKick();
+}
+addEventListener('resize', () => { for(const T of TREE.live) if(T.el.isConnected) treeApply(T); });
+
+// ---------- touch, mouse and wheel ----------
+function treeBind(T){
+  const v = T.view;
+  v.addEventListener('pointerdown', e => treeDown(T, e));
+  v.addEventListener('pointermove', e => treeMove(T, e));
+  v.addEventListener('pointerup', e => treeUp(T, e)); v.addEventListener('pointercancel', e => treeUp(T, e, true));
+  v.addEventListener('lostpointercapture', e => { if(e.target === v && T.ptrs.has(e.pointerId)) treeUp(T, e, true); });   // (not a node's or the world's own touch capture handing over to the view)
+  v.addEventListener('wheel', e => { e.preventDefault(); const r = v.getBoundingClientRect(), uz = treeUZ(T), dy = e.deltaMode === 1 ? e.deltaY*33 : e.deltaMode === 2 ? e.deltaY*400 : e.deltaY;
+    treeZoomAt(T, (e.clientX - r.left)/uz, (e.clientY - r.top)/uz, T.S.z*Math.exp(-dy*(e.ctrlKey ? 0.01 : 0.0016))); }, {passive:false});
+  v.addEventListener('click', e => { if(e.target.closest && e.target.closest('.tn')) return; if(UI.sel || UI.armSlot != null){ UI.sel = null; UI.armSlot = null; refreshPanel(); } });   // a tap on the cloth closes the card
+  for(const el of [T.el, v]) el.addEventListener('scroll', () => { el.scrollTop = 0; el.scrollLeft = 0; });   // (a focused node must never scroll the view itself)
+  const mp = e => { e.stopPropagation(); e.preventDefault(); const M = T.mm; if(!M) return; const r = T.map.getBoundingClientRect(), uz = treeUZ(T);
+    const wx = ((e.clientX - r.left)/uz - M.ox)/M.s, wy = ((e.clientY - r.top)/uz - M.oy)/M.s; return [wx, wy]; };
+  T.map.addEventListener('pointerdown', e => { const p = mp(e); if(!p) return; T.mapDrag = e.pointerId; try{ T.map.setPointerCapture(e.pointerId); }catch(er){} treeAnim(T, p[0], p[1], T.S.z, 0.25); });
+  T.map.addEventListener('pointermove', e => { if(T.mapDrag !== e.pointerId) return; const p = mp(e); if(!p) return; T.S.anim = null; T.S.cx = p[0]; T.S.cy = p[1]; treeMoving(T); treeApply(T); });
+  for(const t of ['pointerup', 'pointercancel']) T.map.addEventListener(t, e => { if(T.mapDrag === e.pointerId) T.mapDrag = null; });
+}
+function treeLocal(T, e){ const r = T.view.getBoundingClientRect(), uz = treeUZ(T); return [(e.clientX - r.left)/uz, (e.clientY - r.top)/uz]; }
+function treeDown(T, e){
+  if(e.pointerType === 'mouse' && e.button !== 0) return;
+  const S = T.S, [x, y] = treeLocal(T, e); S.anim = null; S.vx = S.vy = 0;
+  T.ptrs.set(e.pointerId, {x, y, x0:x, y0:y, mouse:e.pointerType === 'mouse'}); T.lt = performance.now();
+  if(T.ptrs.size === 2) treePinch(T);
+}
+function treePinch(T){
+  const [a, b] = [...T.ptrs.values()], S = T.S, F = treeFree(T), mx = (a.x + b.x)/2, my = (a.y + b.y)/2;
+  T.pin = {d:Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), z:S.z, wx:S.cx + (mx - F.W/2)/S.z, wy:S.cy + (my - F.H/2)/S.z};
+  if(!T.panning) treePanStart(T, null);
+  if(DND.p && !DND.p.on){ clearTimeout(DND.p.timer); if(DND.p.el) DND.p.el.classList.remove('dndarm'); DND.p = null; }   // two fingers: never a drag
+}
+function treePanStart(T, e){
+  T.panning = true; T.view.classList.add('pan'); treeMoving(T);
+  if(e){ if(DND.p && DND.p.id === e.pointerId && !DND.p.on){ clearTimeout(DND.p.timer); DND.p = null; }   // moved before the hold armed it: a pan, not a drag
+    try{ T.view.setPointerCapture(e.pointerId); }catch(er){} }
+}
+function treeMove(T, e){
+  const p = T.ptrs.get(e.pointerId); if(!p) return;
+  if(DND.p && (DND.p.on || DND.p.armed)){ T.ptrs.delete(e.pointerId); return; }   // a skill is being dragged to the bar: the tree holds still
+  const [x, y] = treeLocal(T, e), dx = x - p.x, dy = y - p.y; p.x = x; p.y = y;
+  const S = T.S;
+  if(T.ptrs.size >= 2 && T.pin){ const [a, b] = [...T.ptrs.values()], F = treeFree(T), [z0, z1] = treeZRange(T), mx = (a.x + b.x)/2, my = (a.y + b.y)/2;
+    S.z = Math.max(z0, Math.min(z1, T.pin.z*Math.hypot(a.x - b.x, a.y - b.y)/T.pin.d)); S.cx = T.pin.wx - (mx - F.W/2)/S.z; S.cy = T.pin.wy - (my - F.H/2)/S.z; treeMoving(T); treeApply(T); return; }
+  if(!T.panning){
+    if(Math.hypot(x - p.x0, y - p.y0) < (p.mouse ? 4 : 8)) return;
+    if(p.mouse && DND.p && DND.p.id === e.pointerId) return;   // a mouse pressed on a skill drags the skill
+    treePanStart(T, e);
+  }
+  const now = performance.now(), dtm = Math.max(4, now - T.lt)/1000; T.lt = now;
+  S.cx -= dx/S.z; S.cy -= dy/S.z;
+  S.vx = S.vx*0.6 + Math.max(-3200, Math.min(3200, dx/dtm))*0.4; S.vy = S.vy*0.6 + Math.max(-3200, Math.min(3200, dy/dtm))*0.4;
+  treeMoving(T); treeApply(T);
+}
+function treeUp(T, e, cancel){
+  const p = T.ptrs.get(e.pointerId); if(!p) return; T.ptrs.delete(e.pointerId);
+  if(T.ptrs.size === 1){ const q = [...T.ptrs.values()][0]; q.x0 = q.x; q.y0 = q.y; T.pin = null; T.S.vx = T.S.vy = 0; return; }   // one finger of a pinch lifted: the other pans on
+  if(T.ptrs.size) return;
+  T.pin = null;
+  if(T.panning){ T.panning = false; T.view.classList.remove('pan');
+    UI.clickBlock = performance.now() + (p.mouse ? 80 : 350);   // the click that ends a drag is not a tap on a node
+    if(cancel || performance.now() - T.lt > 90){ T.S.vx = T.S.vy = 0; } else treeKick(); }
+}
+
+// ---------- the card beside the selected node, and the small map ----------
+function treeCardPlace(T){
+  const c = T.card; if(!c || c.classList.contains('hide')) return; const n = treeL().byId[c.dataset.n]; if(!n){ c.classList.add('hide'); return; }
+  const S = T.S, F = treeFree(T), mh = Math.max(140, F.bot - F.top - 8) + 'px'; if(c.style.maxHeight !== mh) c.style.maxHeight = mh;   // (between the header and the bar)
+  const sx = F.W/2 + (n.x - S.cx)*S.z, sy = F.H/2 + (n.y - S.cy)*S.z, sr = n.r*S.z, cw = c.offsetWidth, ch = c.offsetHeight, top = F.top + 4, bot = F.bot - 4, g = 14;
+  c.style.visibility = sx > -sr && sx < F.W + sr && sy > top - sr && sy < F.bot + sr ? '' : 'hidden';   // its node out of sight: the card waits
+  let x, y = null;
+  if(sx + sr + g + cw <= F.W - 8) x = sx + sr + g; else if(sx - sr - g - cw >= 8) x = sx - sr - g - cw;
+  else { x = Math.max(8, Math.min(F.W - cw - 8, sx - cw/2)); y = sy + sr + g + ch <= bot ? sy + sr + g : sy - sr - g - ch; }
+  if(y == null) y = sy - ch/2;
+  y = Math.max(top, Math.min(bot - ch, y)); if(y < top) y = top;
+  const mp = T.map; if(mp.offsetWidth){ const mx = mp.offsetLeft - 8, my = mp.offsetTop + mp.offsetHeight + 8;   // clear of the small map
+    if(x + cw > mx && y < my){ if(my + ch <= bot) y = my; else if(sx - sr - g - cw >= 8) x = sx - sr - g - cw; else x = Math.max(8, mx - cw); } }
+  c.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
+}
+function treeMini(T){
+  const c = T.map; if(!c || !c.offsetWidth) return; const L = treeL(), B = L.bounds, S = T.S, F = treeFree(T);
+  const cw = c.clientWidth, ch = c.clientHeight, dpr = Math.min(3, (devicePixelRatio || 1)*treeUZ(T));
+  if(c.width !== Math.round(cw*dpr) || c.height !== Math.round(ch*dpr)){ c.width = Math.round(cw*dpr); c.height = Math.round(ch*dpr); T.miniKey = null; }
+  const s = Math.min((cw - 10)/(B.x1 - B.x0), (ch - 10)/(B.y1 - B.y0)), ox = (cw - (B.x1 - B.x0)*s)/2 - B.x0*s, oy = (ch - (B.y1 - B.y0)*s)/2 - B.y0*s; T.mm = {s, ox, oy};
+  const key = c.width + ':' + T.P.skillPts + ':' + L.nodes.map(n => treeState(T.P, n)[0]).join('');
+  if(T.miniKey !== key){ T.miniKey = key; const m = T.mini || (T.mini = mkCanvas(2, 2)); m.width = c.width; m.height = c.height; const x = m.getContext('2d');
+    x.setTransform(dpr, 0, 0, dpr, 0, 0); x.lineCap = x.lineJoin = 'round';
+    for(const w of L.wood){ x.beginPath(); w.pts.forEach(([px, py], i) => i ? x.lineTo(ox + px*s, oy + py*s) : x.moveTo(ox + px*s, oy + py*s)); x.lineWidth = Math.max(0.7, w.pts[0][2]*s*0.8); x.strokeStyle = '#cdb27a'; x.stroke(); }
+    for(const n of L.nodes){ const st = treeState(T.P, n); x.beginPath(); x.arc(ox + n.x*s, oy + n.y*s, Math.max(1.4, n.r*s*0.9), 0, 7);
+      x.fillStyle = st === 'on' ? '#fff2b0' : st === 'av' || st === 'pick' ? '#ffb040' : st === 'dead' ? '#3a1a1a' : '#5e4626'; x.fill(); } }
+  const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); x.drawImage(T.mini, 0, 0);
+  x.setTransform(dpr, 0, 0, dpr, 0, 0); const vw = F.W/S.z, vh = F.H/S.z;
+  x.strokeStyle = '#ffffff'; x.lineWidth = 1.3; x.strokeRect(ox + (S.cx - vw/2)*s, oy + (S.cy - vh/2)*s, vw*s, vh*s);
+}
+// the burst when a node is learned: tree_bloom.webp's eight frames (384 x 512 cells, the open blossom about 330 px across), 0.8 s
+function treeBloom(n){
+  const T = treeMine(); if(!T) return; const L = treeL(), s = Math.max(26, n.r)*2.7/330, b = document.createElement('div');
+  b.className = 'tbloom'; b.style.cssText = `left:${(n.x - L.ox - 192*s).toFixed(1)}px;top:${(n.y - L.oy - 256*s).toFixed(1)}px;width:${(384*s).toFixed(1)}px;height:${(512*s).toFixed(1)}px`; T.fx.appendChild(b); setTimeout(() => b.remove(), 900);
+}
+
+// ---------- keys and the controller (main.js, coop.js) ----------
+function treeKey(k, e){
+  if(UI.panel !== 'skills') return false; const T = UI.duo ? document.querySelector('#modal .side[data-hero="0"] .treep') : document.querySelector('#modal > .treep'); const t = T && T._T; if(!t) return false;
+  const F = treeFree(t);
+  if(k === '+' || k === '=' || k === 'pageup'){ e.preventDefault(); treeZoomAt(t, F.W/2, F.H/2, t.S.z*1.25); return true; }
+  if(k === '-' || k === '_' || k === 'pagedown'){ e.preventDefault(); treeZoomAt(t, F.W/2, F.H/2, t.S.z/1.25); return true; }
+  if(k === '0' || k === 'home'){ e.preventDefault(); treeFitBtn(t.head); return true; }
+  if(k === 'enter'){ e.preventDefault(); if(UI.sel && UI.sel.tn) treeLearn(); return true; }
+  return false;
+}
+// the right stick moves the tree in this box (a co-op side or the whole page), L2 / R2 zoom
+function treePad(box, rx, ry, zoom, dt){
+  const el = box && (box.matches && box.matches('.treep') ? box : box.querySelector('.treep')), T = el && el._T; if(!T) return false;
+  const S = T.S, m = Math.hypot(rx, ry);
+  if(m > 0.15){ S.anim = null; S.cx += rx*Math.min(1, m)*900*dt/S.z; S.cy += ry*Math.min(1, m)*900*dt/S.z; treeMoving(T); }
+  if(zoom){ const F = treeFree(T); treeZoomAt(T, F.W/2, F.H/2, S.z*Math.exp(zoom*1.5*dt)); }
+  else if(m > 0.15) treeApply(T);
+  return true;
+}
 
 // ============ CO-OP: two heroes on one screen + controllers (PC build) ============
 // G.heroes = [host, P2] while two heroes play (null with one). G.P is "the acting hero": the host, except while
@@ -8785,7 +9533,8 @@ function unfocusIfFree(){
 }
 function monTarget(m){
   if(!coop()) return G.P;
-  const ups = heroesUp(); if(!ups.length) return G.P;
+  let ups = heroesUp(); if(!ups.length) return G.P;
+  if(!m.boss){ const seen = ups.filter(h => !(h.buffs && h.buffs.some(b => b.id === 'vanish'))); if(seen.length) ups = seen; }   // twist: Vanish, they go for whoever they can still see
   let t = m.tgt && ups.includes(m.tgt) ? m.tgt : null, best = null, bd = 1e9;
   for(const h of ups){ const d = Math.hypot(h.x - m.x, h.y - m.y); if(d < bd){ bd = d; best = h; } }
   if(!t || (best !== t && bd < Math.hypot(t.x - m.x, t.y - m.y)*0.7)) t = best;
@@ -8999,10 +9748,12 @@ function padMenuIn(pads, dt, C, box, who, single){
   // a new screen, panel or dialog: start on its main button
   const sig = single ? (UI.dialog ? 'd' + $('dlgwrap').innerHTML.length : '') + '|' + (UI.panel || '') + '|' + (box === $('screens') ? (box.firstElementChild ? box.firstElementChild.className + box.innerHTML.length : '') : '') : 'duo|' + (UI.duo.sides[who].panel || '');
   if(sig !== C.sig){ const sameBox = single && C.sig && C.sig.split('|')[1] === sig.split('|')[1] && UI.panel; C.sig = sig;
-    if(!sameBox || C.x < 0){ const els = clickables(box); const main = els.find(e => e.matches('.btn.gold')) || (UI.panel ? els.find(e => e.closest('.pb')) : null) || els[0]; if(main) cursorTo(main, C); } }
+    if(!sameBox || C.x < 0){ const els = clickables(box); const main = els.find(e => e.matches('[data-pmain]')) || els.find(e => e.matches('.btn.gold')) || (UI.panel ? els.find(e => e.closest('.pb')) : null) || els[0]; if(main){ treeReveal(main); cursorTo(main, C); } } }
   let lx = 0, ly = 0, rx = 0, ry = 0;
   for(const p of pads){ if(Math.hypot(...p.ls) > Math.hypot(lx, ly)){ [lx, ly] = p.ls; } if(Math.hypot(...p.rs) > Math.hypot(rx, ry)){ [rx, ry] = p.rs; } }
-  if(ry){ const sc = (C.hot && C.hot.closest('.pb, .slots, .screen')) || box.querySelector('.pb') || box.querySelector('.screen') || box; sc.scrollTop += ry*900*dt; }
+  const tz = (pads.some(p => p.b[BTN.R2]) ? 1 : 0) - (pads.some(p => p.b[BTN.L2]) ? 1 : 0);
+  if(UI.panel && (rx || ry || tz) && treePad(box, rx, ry, tz, dt)){}
+  else if(ry){ const sc = (C.hot && C.hot.closest('.pb, .slots, .screen')) || box.querySelector('.pb') || box.querySelector('.screen') || box; sc.scrollTop += ry*900*dt; }
   const dn = k => pads.some(p => p.down(k)), sd = stickStep(C, lx, ly, dt);
   const L = dn(BTN.LEFT) || !!(sd && sd[0] < 0), Rt = dn(BTN.RIGHT) || !!(sd && sd[0] > 0), U = dn(BTN.UP) || !!(sd && sd[1] < 0), D = dn(BTN.DOWN) || !!(sd && sd[1] > 0);
   const hot = C.hot && C.hot.isConnected ? C.hot : null;
@@ -9018,7 +9769,7 @@ function padMenuIn(pads, dt, C, box, who, single){
   if(dn(BTN.X)){ if(el){ const sel0 = JSON.stringify(duo ? duoSel(who) : UI.sel); padClick(el, C);
       // picking an item opens its card in the panel's footer: bring the pointer to the card's main button (Equip, Buy...)
       const sel1 = duo ? duoSel(who) : UI.sel, root = duo ? (document.querySelector(`#modal .side[data-hero="${who}"]`) || box) : $('modal');
-      if(UI.panel && sel1 && JSON.stringify(sel1) !== sel0){ const b = root.querySelector('.pf .btn.gold') || root.querySelector('.pf .btn'); if(b){ b.scrollIntoView({block:'nearest'}); cursorTo(b, C); } } }
+      if(UI.panel && sel1 && JSON.stringify(sel1) !== sel0){ const b = root.querySelector('.pf .btn.gold, .tcard:not(.hide) .btn.gold') || root.querySelector('.pf .btn'); if(b){ if(!b.closest('.tcard')) b.scrollIntoView({block:'nearest'}); cursorTo(b, C); } } }
     else if(UI.dialog){ const b = $('dlgwrap').querySelectorAll('.btn'); if(b.length === 1) padClick(b[0], C); } }
   else if(dn(BTN.O)){ if(duo){ duoActive(who); if(UI.sel || UI.armSlot){ UI.sel = null; UI.armSlot = null; refreshPanel(); } else closePanel(); } else padBack(box); }
   else if((dn(BTN.L1) || dn(BTN.R1)) && UI.panel && (duo || PANEL_CYCLE.includes(UI.panel))){
@@ -9031,7 +9782,7 @@ function navTo(box, d, C = PAD.cur){
   for(const el of els){ const r = el.getBoundingClientRect(), x = r.left + r.width/2, y = r.top + r.height/2, dx = x - C.x, dy = y - C.y;
     const along = dx*d[0] + dy*d[1], across = Math.abs(dx*d[1] - dy*d[0]);
     if(along < 6) continue; const s = along + across*2.4; if(s < bs){ bs = s; best = el; } }
-  if(best){ best.scrollIntoView({block:'nearest', inline:'nearest'}); cursorTo(best, C); }
+  if(best){ if(!treeReveal(best)) best.scrollIntoView({block:'nearest', inline:'nearest'}); cursorTo(best, C); }   // a node of the Tree of Aranya: the tree moves to it
 }
 function padClick(el, C = PAD.cur){
   const o = {bubbles:true, cancelable:true, clientX:C.x, clientY:C.y, button:0, pointerId:77, pointerType:'mouse', isPrimary:true, view:window};
@@ -9418,6 +10169,7 @@ addEventListener('keydown', e => {
   if(PANEL_OF[a]){ UI.panel === PANEL_OF[a] ? closePanel() : openPanel(PANEL_OF[a]); return; }
   if(a === 'hud'){ e.preventDefault(); if(!e.repeat) setNoHud(!UI.noHud); return; }   // hide or show the HUD (clean screenshots and videos)
   if(a === 'overlay'){ e.preventDefault(); if(!e.repeat){ UI.mapOver = !UI.mapOver; saveSettings(); } return; }   // the map in the middle of the screen
+  if(UI.panel === 'skills' && treeKey(k, e)) return;   // the Tree of Aranya: + and - zoom, 0 shows it whole, Enter learns (tree.js)
   if(UI.panel) return;
   if(/^s[1-5]$/.test(a || '')){ useSlot(+a[1] - 1); return; }
   if(a === 'hp') drinkPotion('hp');
@@ -9503,7 +10255,7 @@ function loop(now){
       if((G.state === 'play' || G.state === 'dead') && !UI.panel && !UI.dialog) update(dt);
       if(UI.dialog) G.dlgT = (G.dlgT || 0) + dt;   // the world stands still in a conversation; the one talking keeps talking on this clock (render.js npcTalkT)
       else if(!UI.dialog) for(const h of party()) if(h.lying > 0) h.lying -= dt;
-      if(G.state !== 'menu'){ if(!UI.panel || now - (G.drawnAt || 0) > 100){ G.drawnAt = now; render(); } updateHUD(dt); p2HUD(); shadeWatch(ms0); }   // behind an open panel the game stands still: 10 pictures a second are plenty
+      if(G.state !== 'menu'){ if(!UI.panel || (now - (G.drawnAt || 0) > 100 && !(UI.panel === 'skills' && !UI.duo))){ G.drawnAt = now; render(); } updateHUD(dt); p2HUD(); shadeWatch(ms0); }   // behind an open panel the game stands still: 10 pictures a second are plenty (none behind the Tree of Aranya: it covers the window)
     } else padFrame(dt);
   }catch(err){ console.error(err); if(!window.__errShown){ window.__errShown = true; toast('Error: ' + err.message, '#e43b44', 8); } }
   requestAnimationFrame(loop);
