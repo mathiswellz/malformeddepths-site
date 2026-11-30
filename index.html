@@ -54,13 +54,16 @@ footer{border-top:1px solid var(--line);text-align:center;color:var(--dim);font-
 .nav{position:absolute;top:14px;right:18px;z-index:2}
 .nav a{color:var(--dim);text-decoration:none;font-size:19px;border-bottom:1px solid transparent}
 .nav a:hover{color:var(--gold);border-color:var(--gold)}
+.nav a+a{margin-left:18px}
+.donate{max-width:760px;margin:0 auto;text-align:center;border:1px solid var(--line);background:rgba(255,255,255,.02);padding:40px 24px}
+.donate .note{margin-top:16px}
 @media (max-width:700px){.grid,.feat{grid-template-columns:1fr}section{padding:56px 18px}}
 @media (prefers-reduced-motion:reduce){.hero::before{animation:none}}
 </style>
 </head>
 <body>
 <header class="hero">
-  <nav class="nav"><a href="#patch-notes">Patch notes</a></nav>
+  <nav class="nav"><a href="#donate">Donate</a><a href="#patch-notes">Patch notes</a></nav>
   <div>
     <img class="logo" src="assets/menu_logo.webp" alt="Malformed Depths">
     <p class="tag">You wake by the river with no memory. Beneath the town of Palli, the Rift is waiting.</p>
@@ -96,6 +99,15 @@ footer{border-top:1px solid var(--line);text-align:center;color:var(--dim);font-
   <p class="lead">Wake by the river, meet the people of Palli, learn what happened, and survive the first depth of the Rift.</p>
   <p style="margin-top:28px"><a class="play" href="game.html">Play Now</a></p>
   <p class="note">Nine more depths wait below. The full game is coming.</p>
+</section>
+
+<section id="donate">
+  <div class="donate">
+    <h2>Support the Game</h2>
+    <p class="lead">Malformed Depths is built by one developer. Your donation pays for art, animation, music and tools, keeps the demo online, and helps bring the Outskirts, Act 2 and a full Steam release to life. Thank you for supporting the journey into the depths!</p>
+    <p style="margin-top:28px"><a class="play" href="https://donate.stripe.com/5kQbJ20gVfwd1VW5Ph9Zm00" target="_blank" rel="noopener">Donate</a></p>
+    <p class="note">Secure payment through Stripe. Any amount helps.</p>
+  </div>
 </section>
 
 <section id="patch-notes">
@@ -488,6 +500,6 @@ footer{border-top:1px solid var(--line);text-align:center;color:var(--dim);font-
   </div>
 </section>
 
-<footer><a href="#patch-notes">Patch notes</a> · Malformed Depths © 2026 Wellz Digitalez · by Mathis Wellz</footer>
+<footer><a href="#donate">Donate</a> · <a href="#patch-notes">Patch notes</a> · Malformed Depths © 2026 Wellz Digitalez · by Mathis Wellz</footer>
 </body>
 </html>
