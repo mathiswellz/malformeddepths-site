@@ -65,14 +65,15 @@ footer{border-top:1px solid var(--line);text-align:center;color:var(--dim);font-
 @media (max-width:700px){.grid,.feat{grid-template-columns:1fr}section{padding:56px 18px}}
 @media (prefers-reduced-motion:reduce){.hero::before{animation:none}}
 </style>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="0efb3c4c-000b-46e7-a01e-fd124e40e118"></script>
 </head>
 <body>
 <header class="hero">
-  <nav class="nav"><a href="#donate">Donate</a><a href="#patch-notes">Patch notes</a></nav>
+  <nav class="nav"><a href="#donate" data-umami-event="donate_nav">Donate</a><a href="#patch-notes">Patch notes</a></nav>
   <div>
     <img class="logo" src="assets/menu_logo.webp" alt="Malformed Depths">
     <p class="tag">You wake by the river with no memory. Beneath the town of Palli, the Rift is waiting.</p>
-    <a class="play" href="game.html">Play the Free Demo</a>
+    <a class="play" href="game.html" data-umami-event="play" data-umami-event-spot="top">Play the Free Demo</a>
     <span class="small">Free in your browser · PC or phone · no download</span>
   </div>
   <span class="scroll">▼</span>
@@ -80,7 +81,7 @@ footer{border-top:1px solid var(--line);text-align:center;color:var(--dim);font-
 
 <section>
   <h2>The Trailer</h2>
-  <div class="video"><video src="assets/trailer2.mp4" controls playsinline preload="metadata" poster="shot_womb.jpg"></video></div>
+  <div class="video"><video id="trailer" src="assets/trailer2.mp4" controls playsinline preload="metadata" poster="shot_womb.jpg"></video></div>
 </section>
 
 <section>
@@ -102,7 +103,7 @@ footer{border-top:1px solid var(--line);text-align:center;color:var(--dim);font-
 <section class="cta">
   <h2>The Demo</h2>
   <p class="lead">Wake by the river, meet the people of Palli, learn what happened, and survive the first depth of the Rift.</p>
-  <p style="margin-top:28px"><a class="play" href="game.html">Play Now</a></p>
+  <p style="margin-top:28px"><a class="play" href="game.html" data-umami-event="play" data-umami-event-spot="middle">Play Now</a></p>
   <p class="note">Nine more depths wait below. The full game is coming.</p>
 </section>
 
@@ -110,7 +111,7 @@ footer{border-top:1px solid var(--line);text-align:center;color:var(--dim);font-
   <div class="donate">
     <h2>Support the Game</h2>
     <p class="lead">Malformed Depths is built by one developer. Your donation pays for art, animation, music and tools, keeps the demo online, and helps bring the Outskirts, Act 2 and a full Steam release to life. Thank you for supporting the journey into the depths!</p>
-    <p style="margin-top:28px"><a class="play" href="https://donate.stripe.com/5kQbJ20gVfwd1VW5Ph9Zm00" target="_blank" rel="noopener">Donate</a></p>
+    <p style="margin-top:28px"><a class="play" href="https://donate.stripe.com/5kQbJ20gVfwd1VW5Ph9Zm00" data-umami-event="donate" target="_blank" rel="noopener">Donate</a></p>
     <p class="note">Secure payment through Stripe. Any amount helps.</p>
   </div>
 </section>
@@ -506,5 +507,6 @@ footer{border-top:1px solid var(--line);text-align:center;color:var(--dim);font-
 </section>
 
 <footer><a href="#donate">Donate</a> · <a href="#patch-notes">Patch notes</a> · Malformed Depths © 2026 Wellz Digitalez · by Mathis Wellz</footer>
+<script>(()=>{const v=document.getElementById('trailer');if(v)v.addEventListener('play',()=>{if(!v.dataset.seen&&window.umami){v.dataset.seen=1;umami.track('trailer_play');}});})();</script>
 </body>
 </html>
