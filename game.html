@@ -343,11 +343,11 @@ body.touchui.upright #xp{width:calc(min(140px,32vw)*var(--uis,1))}
 .tsp{background-image:var(--tpimg);background-size:800% 400%;background-repeat:no-repeat}
 .tn .tf{position:absolute;pointer-events:none;background-image:var(--tfimg);background-repeat:no-repeat}
 .tn.k-bud{background:radial-gradient(circle at 42% 38%,#4b3f35 0,#1f1915 58%,#0b0807 100%)}
-.tn.k-bud.s-on{background:radial-gradient(circle at 50% 46%,#fff0c4 0,#f0c26a 24%,#93642a 60%,#241810 100%)}
+.tn.k-bud.s-on{background:repeating-radial-gradient(circle at 50% 50%,rgba(40,20,8,0) 0 9%,rgba(40,20,8,.32) 9% 12%),radial-gradient(circle at 42% 38%,#d39a5c 0,#a0632f 30%,#6a3d1d 62%,#2a180c 88%,#140c06 100%)}   /* learned: warm living heartwood with its rings (batch 44: no gold) */
 .tn.k-bud.s-av,.tn.k-bud.s-pick{background:radial-gradient(circle at 45% 40%,#a2722e 0,#40291a 80%)}
 .tn.s-av::after,.tn.s-pick::after,.tn.s-on.k-bud::after{content:'';position:absolute;inset:-45%;border-radius:50%;z-index:-1;pointer-events:none;background:radial-gradient(circle,rgba(255,214,120,.75) 0,rgba(255,200,100,.28) 45%,rgba(255,200,100,0) 70%)}
 .tn.s-av::after,.tn.s-pick::after{opacity:.85}
-.tn.s-on.k-bud::after{inset:-30%;opacity:.4}
+.tn.s-on.k-bud::after{inset:-30%;opacity:.35;background:radial-gradient(circle,rgba(255,160,70,.7) 0,rgba(255,150,60,.25) 45%,rgba(255,150,60,0) 70%)}
 .tn .tdim{position:absolute;inset:0;border-radius:50%;pointer-events:none;display:none}
 .tn.s-next .tdim{display:block;background:rgba(8,6,5,.22)}
 .tn.s-lock .tdim{display:block;background:rgba(8,6,5,.6)}
@@ -468,15 +468,12 @@ img[src^="assets/icons/"],img[src^="blob:"],img[src^="data:image/webp"]{image-re
 #recap .rsum{color:#e8e0d0}#recap .rsum b{color:#ff8a8a;font-weight:normal}
 #recap .rbar{display:flex;height:10px;margin:6px 0 4px;border:1px solid #000;background:#14121c}#recap .rbar i{display:block;height:100%}
 #recap .rleg{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:16px}#recap .rleg i{display:inline-block;width:9px;height:9px;margin-right:4px;border:1px solid #000}
-#recap .rt{font-family:"Pirata One",serif;font-size:21px;color:var(--gold);margin:8px 0 2px}
-#recap .rrow{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.05)}
-#recap .rn{min-width:0}#recap .ra{text-align:right;color:#ff8a8a;white-space:nowrap}
 #recap .sub{color:var(--dim);font-size:15px}
-#recap .rdef>div{margin:1px 0}
-#recap .rtips{margin:2px 0 0;padding-left:18px}#recap .rtips li{margin:2px 0;color:#e8e0d0}
+#recap .rline{margin-top:5px;color:#e8e0d0}
+#recap .rtip{margin-top:7px;padding:5px 8px;border-left:2px solid var(--gold);background:rgba(255,215,120,.06);color:#f1dcae}
 #recap .rf{display:flex;gap:8px;justify-content:flex-end;padding:7px 12px 9px;border-top:1px solid rgba(255,255,255,.08)}
 #recap .rf .btn{font-size:19px;padding:6px 14px}
-@media (max-height:520px){#recap .rc{width:min(680px,100%)}#recap .dby{font-size:26px}#recap .rb{font-size:16px}#recap .rt{font-size:19px;margin-top:6px}#recap .rf .btn{font-size:18px;padding:4px 12px}}
+@media (max-height:520px){#recap .rc{width:min(680px,100%)}#recap .dby{font-size:26px}#recap .rb{font-size:16px}#recap .rf .btn{font-size:18px;padding:4px 12px}}
 #menuBg,#menuFx,#menuVig{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #menuFx{mix-blend-mode:screen}
 #menuVig{background:radial-gradient(ellipse 80% 75% at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.6) 100%)}
@@ -711,7 +708,7 @@ setTimeout(stInit, 0);
 // ---- Report a bug / share an idea. Each report is posted to Mathis's Google Form (its answers fill a Google Sheet that Claude reads).
 // REPORT.form: the form's /formResponse address; REPORT.f: the entry ids of its questions. Empty = not wired yet: reports wait on the device.
 const REPORT = {form:'https://docs.google.com/forms/d/e/1FAIpQLScxkx9EH5JrIl3sv-kmJCeBhfmK7VFl6_9q2C7KEp91dp3fpg/formResponse', f:{kind:'entry.1266972860', text:'entry.559001655', contact:'entry.927686679', info:'entry.1743785591'}};
-const GAME_VER = '0.1.68';
+const GAME_VER = '0.1.69';
 const ERRLOG = [];
 window.addEventListener('error', e => { ERRLOG.push(String(e.message || e).slice(0, 160) + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '')); if(ERRLOG.length > 5) ERRLOG.shift(); });
 
@@ -3320,23 +3317,23 @@ function dlogDot(P, amt, el, src, how, resCut, hp0){
 }
 // "Death by:" what the recap window shows (hud.js recapHTML), worked out the moment a hero falls. The fight that killed them: the
 // blows since their life was last 90% full (P.fullAt, sim.js), the last 30 s at most. What hit hardest, who, how, what their
-// defenses stopped, and a few plain tips on what would have helped most.
+// defenses stopped, and one short hint on what would have helped most (Mathis 2026-12-04: don't over explain).
 const DODGE_HOWS = ['Shield slam', 'Grave hands', 'Plunge', 'Slam', 'Lightning strike', 'Death flames', 'Hour Bell', 'Charge', 'Bursting death', 'Acid pool', 'Blade Dance'];
 const BOSS_TIPS = {
-  khala:"Khala's Hour Bell sends a wave of cold out from him: stand in its gap. Step out of his clocks at once; they slow you.",
-  aldren:'Aldren charges along the red line he shows first: step aside. His ghosts strike with cold.',
-  asura:"Keep your distance while Asura's Blade Dance lasts, and step out of the orange circles before his plunges land (fire).",
-  broodmother:"Break the Brood Mother's flesh sacs before they hatch, and stay out of her acid pools.",
-  vessa:"Vessa's bolts are lightning: Lightning Resistance blunts them. Bring her Children down before they surround you.",
-  ilvaroth:"Ilvaroth's slams and orbs are Malformed: Malformed Resistance is your best armor against him."};
+  khala:"Stand in the gap of Khala's Hour Bell, and step out of his clocks.",
+  aldren:'Step aside when Aldren shows his red charge line.',
+  asura:"Step out of Asura's orange circles before his plunges land.",
+  broodmother:"Break the Brood Mother's sacs before they hatch.",
+  vessa:"Lightning Resistance blunts Vessa's bolts.",
+  ilvaroth:'Malformed Resistance is your best armor against Ilvaroth.'};
 const ELITE_TIPS = {
-  swift:"Swift elites are too fast to outrun: fight them where they can't get around you.",
-  hulking:'Hulking elites have half again as much life: save your strongest skills for them.',
-  vampiric:'Vampiric elites heal when they hit you: keep out of reach between your attacks.',
-  warded:'Warded elites take 30% less damage: clear their pack first, then bring them down with skills.',
-  burning:'Burning elites burst into flame when they die: step away from the body.',
-  frostbound:'Frostbound elites chill you with every hit, so you can\'t get away: keep them off you.',
-  stormcalled:'Stormcalled elites call lightning down where you stand: keep moving when the yellow circle shows.'};
+  swift:"Swift elites are too fast to outrun: stand and fight.",
+  hulking:'Save your strongest skills for Hulking elites.',
+  vampiric:'Vampiric elites heal when they hit you: hit, then step back.',
+  warded:"Clear a Warded elite's pack first.",
+  burning:'Step away when a Burning elite dies.',
+  frostbound:'Keep Frostbound elites off you: their hits slow you.',
+  stormcalled:"Keep moving when a Stormcalled elite's yellow circle shows."};
 function deathSummary(P){
   const now = G.time, L = (P.dlog || []).filter(e => e.t >= now - DLOG_KEEP), t0 = Math.max(now - DLOG_KEEP, P.fullAt ?? -1e9);
   let W = L.filter(e => e.t >= t0 - 0.001); if(!W.length) W = L.slice(-1);
@@ -3361,26 +3358,26 @@ function deathSummary(P){
     hpStart:Math.round(hpStart), healed:Math.max(0, Math.round(taken - hpStart)), els, who, dr, armor:P.d.armor, resist:{...P.d.res},
     pots:P.pots.hp, drank:(P.dpots || []).filter(t => W.length && t >= W[0].t - 3).length,
     broken:eqSlots(P).filter(sl => P.eq[sl] && P.eq[sl].maxDur && P.eq[sl].dur <= 0).map(sl => EQ_NAMES[sl]), tips:[]};
-  // the tips: each rule scores how much it explains this death; the best three are shown
-  const T = [], tip = (sc, text) => T.push({sc, text}), pc = v => Math.round(v*100) + '%';
+  // the hint: each rule scores how much it explains this death; only the best one is shown
+  const T = [], tip = (sc, text) => T.push({sc, text});
   const pad = typeof p1PadMode === 'function' && (P !== (typeof host === 'function' ? host() : P) || p1PadMode()), touch = typeof isTouch !== 'undefined' && isTouch && !pad;
   const key = a => pad ? {hp:'D-pad ↓', dodge:'○'}[a] : touch ? {hp:'the red flask', dodge:'the dodge button'}[a] : typeof bindKey === 'function' ? bindKey(a) : a;
   for(const el in ELEMENTS){ const sh = pctOf(els[el], taken), r = P.d.res[el] || 0, E = ELEMENTS[el];
-    if(sh >= 0.2 && r < 30) tip(30 + sh*100 - r, `${E.name} did ${pc(sh)} of the damage, and your ${E.name} Resistance is ${r}%. Look for ${E.name} Resistance or All Resistances on Grand gear and better (${RES_CAP}% at most).`); }
-  { const sh = pctOf(els[''], taken); if(sh >= 0.4 && dr < 0.4) tip(sh*70, `Most of it was physical, and your armor stopped only ${pc(dr)} of it. Better armor, more Strength and the Armor root all raise it.`); }
-  if(S.broken.length) tip(85, `Your ${S.broken.join(' and ')} ${S.broken.length > 1 ? 'were' : 'was'} broken and gave nothing. Karmara mends gear in Palli.`);
-  if(P.pots.hp > 0 && !S.drank && dur > 2.5) tip(66, `You fell with ${P.pots.hp} health potion${P.pots.hp > 1 ? 's' : ''} left. Drink one when your life drops below half (${key('hp')}).`);
-  else if(P.pots.hp <= 0) tip(58, 'You had no health potions left. Vaidya sells them in Palli: carry a few more down.');
-  if(k && !k.self && kLv - P.lvl >= 3) tip(50 + 4*(kLv - P.lvl), `The ${k.n} was ${kLv - P.lvl} levels above you. A level or two more, or a shallower depth, would help.`);
-  if(last && !last.dot && last.a >= P.d.maxhp*0.5) tip(55, `The last blow alone took ${pc(last.a/P.d.maxhp)} of your life. More life (Vitality, Maximum Life) gives you room to react.`);
+    if(sh >= 0.2 && r < 30) tip(30 + sh*100 - r, `More ${E.name} Resistance would help.`); }
+  { const sh = pctOf(els[''], taken); if(sh >= 0.4 && dr < 0.4) tip(sh*70, 'Better armor would help.'); }
+  if(S.broken.length) tip(85, 'Karmara mends broken gear in Palli.');
+  if(P.pots.hp > 0 && !S.drank && dur > 2.5) tip(66, `Drink a health potion sooner (${key('hp')}).`);
+  else if(P.pots.hp <= 0) tip(58, 'Carry more health potions. Vaidya sells them in Palli.');
+  if(k && !k.self && kLv - P.lvl >= 3) tip(50 + 4*(kLv - P.lvl), `The ${k.n} was ${kLv - P.lvl} levels above you.`);
+  if(last && !last.dot && last.a >= P.d.maxhp*0.5) tip(55, 'More life would give you room to react.');
   { let best = null, bv = 0; for(const r of who) for(const h of r.hows) if(DODGE_HOWS.includes(h)){ const v = W.filter(e => e.h === h).reduce((a, e) => a + lost(e), 0); if(v > bv){ bv = v; best = h; } }
-    if(best && bv >= taken*0.3) tip(40 + pctOf(bv, taken)*40, `${best} did ${pc(pctOf(bv, taken))} of the damage. It shows on the ground before it lands: dodge out of it (${key('dodge')}).`); }
-  { const n = new Set(W.filter(e => e.w && !e.w.self).map(e => e.w)).size; if(n >= 5) tip(35 + n*2, `${n} enemies hurt you in ${Math.round(dur)} seconds. Fight in a doorway or a corridor, so fewer can reach you at once.`); }
-  { const dot = W.filter(e => e.dot && e.el === 'poison').reduce((a, e) => a + lost(e), 0); if(dot >= taken*0.25) tip(45, 'Poison kept draining you after the hits. Poison Resistance slows the drain; a health potion outlasts it.'); }
+    if(best && bv >= taken*0.3) tip(40 + pctOf(bv, taken)*40, `Dodge the ${best} (${key('dodge')}): it shows on the ground first.`); }
+  { const n = new Set(W.filter(e => e.w && !e.w.self).map(e => e.w)).size; if(n >= 5) tip(35 + n*2, 'Fight in a doorway, so fewer can reach you.'); }
+  { const dot = W.filter(e => e.dot && e.el === 'poison').reduce((a, e) => a + lost(e), 0); if(dot >= taken*0.25) tip(45, 'Poison Resistance would slow the poison.'); }
   if(k && k.b && BOSS_TIPS[k.ty]) tip(48, BOSS_TIPS[k.ty]);
   if(k && k.el){ const em = ELITE_MODS.find(x => x.name === k.el); if(em && ELITE_TIPS[em.id]) tip(42, ELITE_TIPS[em.id]); }
-  if(!T.length) tip(1, 'Keep your gear up to date: Karmara can strengthen it, and Mr. Greystone\'s stones add power.');
-  S.tips = T.sort((a, b) => b.sc - a.sc).slice(0, 3).map(t => t.text);
+  if(!T.length) tip(1, 'Karmara can strengthen your gear.');
+  S.tips = T.sort((a, b) => b.sc - a.sc).slice(0, 1).map(t => t.text);
   return S;
 }
 // the Tree of Aranya's twists that act when an enemy dies
@@ -5698,8 +5695,11 @@ if(TOWN_V2){ const dx = TOWN2.rift[0] - 344, dy = TOWN2.rift[1] - 88, atlas = ne
   TOWN_MAN.lamps = TOWN2.lamps.map(([x, y]) => [x, y]); TOWN_MAN.puddles = TOWN2.puddles.map(p => p.slice());
   // winter (2026-11-26, the Town2Snow set, md_hd/tools_town2_snow.py): every batch 27 piece has its snowy twin at the same rect of
   // assets/town2/pieces_snow.webp; the lamps, crates, barrels, pillars and the anvil keep the old town's winter atlas; the west bank's
-  // pieces (a picture of their own) stand outside the dome and stay as they are
+  // pieces (a picture of their own, west.webp) have their snowy twins at the same rects of west_snow.webp (batch 43, tools_west_snow.py;
+  // loaded the first time it snows)
   TOWN_MAN_SNOW.v2 = {}; for(const k in TOWN2.spr) if(!(TOWN2.sprIm && TOWN2.sprIm[k])){ TOWN_MAN_SNOW.s[k] = TOWN2.spr[k].slice(0, 6); TOWN_MAN_SNOW.v2[k] = 1; }
+  if(TOWN2.sprIm){ const ws = new Image(); ws._src = 'assets/town2/west_snow.webp'; TOWN_MAN_SNOW.im = TOWN_MAN_SNOW.im || {};
+    for(const k in TOWN2.sprIm) if(TOWN2.sprIm[k] === 'town2/west.webp'){ TOWN_MAN_SNOW.s[k] = TOWN2.spr[k].slice(0, 6); TOWN_MAN_SNOW.im[k] = ws; } }
   for(const k in TOWN_SNOW_X) if(TOWN_SNOW_X[k].length === 6){ TOWN_MAN_SNOW.s[k] = TOWN_SNOW_X[k]; TOWN_MAN_SNOW.v2[k] = 1; }
   // the farm's crops (tools_farm_crops.py): each row cut from the ground itself, sorted with the hero at its ground line, so a hero
   // standing above a row goes behind it; their winter twins at the same rects of crops_snow.webp (loaded the first time it snows: phones' memory)
@@ -5910,7 +5910,11 @@ function panimFrames(k){
 // as the wind rises, and the calm one goes out under it; the gusts run across the town the way the wind blows. The new props have no wind
 // set: their calm sway is leaned over (sheared about the base, the top furthest) by bend x their height x the wind, in gusts.
 function townWind(){ const M = G.M; if(!M || !M.isTown || M.out) return 0; if(G.windForce !== undefined) return G.windForce;
-  if(TOWNWIND.t !== G.wt){ TOWNWIND.t = G.wt; TOWNWIND.v = wxWind(); } return TOWNWIND.v; }
+  if(TOWNWIND.t !== G.wt){ TOWNWIND.t = G.wt; TOWNWIND.v = wxWind()*snowGust(); } return TOWNWIND.v; }
+// Snow (2026-12-04, Mathis): the trees bend only a little as a snow spell blows in, then stand still while it snows. Full for the
+// spell's first 12 s (the wind still rising), gone by 30 s; rain keeps its wind.
+function snowGust(t = G.wt || 0){ const k = Math.floor(t/WX_SLOT); if(wxSlot(k) !== 'snow') return 1;
+  let a = k; while(a > 0 && wxSlot(a - 1) === 'snow' && k - a < 80) a--; const v = Math.max(0, Math.min(1, (t - a*WX_SLOT - 12)/18)); return 1 - v*v*(3 - 2*v); }
 const TOWNWIND = {t:null, v:0};
 function panimDraw(A, e, x, y, flip, sc, alpha, u, B = 0){
   const n = A[5]; u = (u % n + n) % n; const i = Math.floor(u) % n, t = u - Math.floor(u), c0 = e.f[i], c1 = e.f[(i + 1) % n];
@@ -5933,7 +5937,7 @@ function drawTownAnim(k, x, y, flip, sc, alpha){
   return true; }
 function drawTownKey(k, x, y, flip, sc = 1, alpha = 1, sx){
   if(sx) return drawTownOne(k, x, y, flip, sc, alpha, false, sx);
-  const cov = townCover(), win = cov > 0 && TOWN_MAN_SNOW.s[k] && townSnowImgs();
+  const cov = townCover(), win = cov > 0 && TOWN_MAN_SNOW.s[k] && !/^rift\d$/.test(k) && townSnowImgs();   // (the Rift's swirl has no snowy picture in the remade Palli: it glows on through the snow)
   if(!win || cov < 1) drawTownOne(k, x, y, flip, sc, alpha, false);
   if(win) drawTownOne(k, x, y, flip, sc, alpha*cov, true);
 }
@@ -9100,7 +9104,8 @@ function showDeath(){
   recapShow(RECAP.open);
 }
 // ---------------- "Death by:" the death recap (2026-12-01, Mathis): a small window that pops up over the Unmade screen. What killed the
-// hero, the damage by element, who and how, what their defenses stopped, and what would help most (core.js deathSummary works it out)
+// hero, the damage by element, who and what their defenses did, and one short hint (core.js deathSummary works it out). Kept simple
+// (Mathis, 2026-12-04: "make the death recap simpler, don't over explain how to get stronger"): one line each for who and defenses.
 const RECAP = {open:false, i:0};
 const elName = el => el ? ELEMENTS[el].name : PHYS.name, elCol = el => el ? ELEMENTS[el].color : PHYS.color;
 function recapShow(on){
@@ -9117,33 +9122,22 @@ function recapHTML(S){
   h += `<div class="dby">Death by: <span style="color:${K && K.ec ? K.ec : K && K.self ? '#b98cff' : '#ff8a8a'}">${esc(K ? K.n : 'the depths')}</span></div>`;
   if(K){
     const who = K.self ? '' : `Level ${K.lv || '?'}${K.b ? ' boss' : ''}${K.el ? ` · <span style="color:${K.ec}">${esc(K.el)} elite</span>` : ''} · `;
-    h += `<div class="rk">${who}${K.dot ? `its ${esc(K.how)} poisoned you, and the poison finished you` : `killing blow: <b>${esc(K.how)}</b>, <span style="color:${elCol(K.elem)}">${n(K.a)} ${elName(K.elem).toLowerCase()}</span>${K.hp ? ` (you had ${n(K.hp)} life left)` : ''}`}</div>`;
+    h += `<div class="rk">${who}${K.dot ? 'its poison finished you' : `<b>${esc(K.how)}</b>, <span style="color:${elCol(K.elem)}">${n(K.a)} ${elName(K.elem).toLowerCase()}</span>`}</div>`;
   }
   h += `</div><div class="rb">`;
-  // the fight: how long, how much, by element
+  // the damage, by element
   const tot = S.taken || 1, ord = Object.keys(S.els).filter(k => S.els[k] > 0.5).sort((a, b) => S.els[b] - S.els[a]);
-  h += `<div class="rsum">In the last ${S.dur < 10 ? S.dur.toFixed(1) : Math.round(S.dur)} s you took <b>${n(S.taken)}</b> damage (${n(S.taken/Math.max(1, S.dur))} a second)${S.healed > 0 ? ` and healed ${n(S.healed)}` : ''}${S.soaked ? `. Your shields soaked ${n(S.soaked)} more` : ''}.</div>`;
+  h += `<div class="rsum">You took <b>${n(S.taken)}</b> damage in ${S.dur < 10 ? S.dur.toFixed(1) : Math.round(S.dur)} seconds.</div>`;
   if(ord.length){
     h += `<div class="rbar">${ord.map(k => `<i style="width:${(S.els[k]/tot*100).toFixed(1)}%;background:${elCol(k)}"></i>`).join('')}</div>`;
-    h += `<div class="rleg">${ord.map(k => `<span><i style="background:${elCol(k)}"></i>${elName(k)} ${pc(S.els[k]/tot)} <span class="sub">(${n(S.els[k])})</span></span>`).join('')}</div>`;
+    h += `<div class="rleg">${ord.map(k => `<span><i style="background:${elCol(k)}"></i>${elName(k)} ${pc(S.els[k]/tot)}</span>`).join('')}</div>`;
   }
-  // who
-  if(S.who.length){
-    h += `<div class="rt">Who hurt you</div>`;
-    for(const r of S.who.slice(0, 5)){ if(r.a < 1) continue;
-      h += `<div class="rrow"><div class="rn"><span style="color:${r.ec || (r.b ? '#ff8a8a' : r.self ? '#b98cff' : '#e8e0d0')}">${esc(r.n)}</span>${r.many > 1 ? ` ×${r.many}` : ''}`
-        + ` <span class="sub">${r.lv ? `lv ${r.lv} · ` : ''}${esc(r.hows.slice(0, 3).join(', '))}${r.hits > 1 ? ` · ${r.hits} hits` : ''}</span>${r.els.length ? ' ' + r.els.map(e => `<span style="color:${elCol(e)}">${elName(e).toLowerCase()}</span>`).join(', ') : ''}</div>`
-        + `<div class="ra">${n(r.a)} <span class="sub">${pc(r.a/tot)}</span></div></div>`; }
-  }
-  // what the hero's defenses did
-  const hitEl = ord.filter(k => k);
-  h += `<div class="rt">Your defenses</div><div class="rdef">`;
-  h += `<div>Armor ${n(S.armor)}: stops ${pc(S.dr)} of each physical blow from a level ${K && K.lv ? K.lv : S.lvl} enemy${S.arm >= 1 ? ` (${n(S.arm)} stopped here)` : ''}.</div>`;
-  if(hitEl.length) h += `<div>Resistance: ${hitEl.map(k => `<span style="color:${elCol(k)}">${elName(k)} ${S.resist[k]}%</span>`).join(' · ')}${S.res >= 1 ? ` (${n(S.res)} stopped)` : ''} <span class="sub">${RES_CAP}% at most</span></div>`;
-  h += `<div>Life ${n(S.maxhp)} · health potions: ${S.drank ? `drank ${S.drank}, ` : 'none drunk, '}${S.pots} left</div>`;
-  if(S.broken.length) h += `<div style="color:#ff7a7a">Broken: ${esc(S.broken.join(', '))}</div>`;
-  h += `</div>`;
-  if(S.tips.length) h += `<div class="rt">How to get stronger</div><ul class="rtips">${S.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+  // who and what the defenses did, one line each
+  const who = S.who.filter(r => r.a >= 1).slice(0, 3), hitEl = ord.filter(k => k);
+  if(who.length) h += `<div class="rline"><span class="sub">Who:</span> ${who.map(r => `<span style="color:${r.ec || (r.b ? '#ff8a8a' : r.self ? '#b98cff' : '#e8e0d0')}">${esc(r.n)}</span>${r.many > 1 ? ` ×${r.many}` : ''} ${pc(r.a/tot)}`).join(' · ')}</div>`;
+  h += `<div class="rline"><span class="sub">Defenses:</span> armor stops ${pc(S.dr)} of physical${hitEl.map(k => ` · <span style="color:${elCol(k)}">${elName(k)} Resistance ${S.resist[k]}%</span>`).join('')}</div>`;
+  if(S.broken.length) h += `<div class="rline" style="color:#ff7a7a">Broken: ${esc(S.broken.join(', '))}</div>`;
+  if(S.tips.length) h += `<div class="rtip">${esc(S.tips[0])}</div>`;
   h += `</div><div class="rf"><button class="btn" data-pback onclick="recapShow(false)">Close</button><button class="btn gold" data-pmain onclick="respawn()">Rise again in Palli</button></div></div>`;
   return h;
 }
@@ -9291,7 +9285,7 @@ const HELP_FAQ = [
   ['How does the skill tree work?', 'The Tree of Aranya grows out from your hero, at the foot of its trunk. Every level gives a skill point, up to level 50. Each of your four skills is a great limb: its blossom is rank 1, the buds above it ranks 2 to 5. At rank 5 the limb forks into two twists; rank 6 on one side picks that twist and the other closes, and ranks 6 to 10 grow up the one you chose. The roots below hold bonuses any hero can take, and your ultimate opens by itself at the top at level 30. Drag to look round the tree, pinch or use the mouse wheel to zoom, and put skills on your bar along the bottom. The Cleansing Ritual at Vaidya\'s refunds it all.'],
   ['What do resistances do?', 'Monsters hurt you in six ways. Physical blows meet your armor. Fire, cold, lightning, poison and Malformed hits go straight through armor, and only that element\'s resistance cuts them, up to 60%. Resistances come on Grand gear and better, as one element or as All Resistances, and the Armor root\'s Ironbark adds 5% to each. Burning, Frostbound and Stormcalled elites hit with their element, and so do some bosses.'],
   ['What is holy damage?', 'The Knight\'s own: Holy Charge, its Trail of Light and Wrath of the Seven deal it. It hits the undead (skeletons, bone archers, ghouls, wraiths, Khala, Aldren) half again as hard, and Malformed creatures a quarter harder. No monster deals holy damage, so there is no holy resistance.'],
-  ['What is the "Death by" window?', 'When you fall, a small window over the Unmade screen shows what killed you: the killing blow, the damage by element, who hurt you and how, what your armor and resistances stopped, and tips on what would help most. Close shows the screen behind it; Death by… opens it again.'],
+  ['What is the "Death by" window?', 'When you fall, a small window over the Unmade screen shows what killed you: the killing blow, the damage by element, who hurt you, your defenses, and one hint on what would help. Close shows the screen behind it; Death by… opens it again.'],
   ['How do I save?', 'Open the pause menu and choose Save Game. The game also saves by itself as you play, and Save & Quit saves before going back to the main menu.'],
   ['How do I get back to Palli?', 'Open a town portal (T on a keyboard by default, the touchpad on a controller). The portal you open in the depths waits beside the standing stone in Palli, so you can step back down to where you left off.'],
   ['How do Nightmare and Malformed open up?', 'Every hero begins in Breeze. Conquer the depths and the harder difficulties open, with stronger monsters and better rewards. Change difficulty at the Rift.'],
@@ -9468,7 +9462,7 @@ function ribbonPath(pts){
   return 'M' + L.map(f).join('L') + `A${r} ${r} 0 0 1 ` + f(Rr[Rr.length - 1]) + 'L' + Rr.reverse().map(f).join('L') + 'Z';
 }
 
-// ---------- the art (batch 37 part 1) ----------
+// ---------- the art (batch 37; the frames, blossoms and leaves batch 44) ----------
 const TREE_ART = 'assets/tree/';
 // the node frames (tree_nodes.webp: two rows of four 384 x 512 cells): [column, row, radius of the empty round middle]; every middle sits
 // at (192, 256) in its cell. The chain is worn by the ultimate until level 30 (its ring is the ultimate frame's middle).
@@ -9663,23 +9657,24 @@ function treeNodesHTML(P){
   }
   return h + lab;
 }
-// small gold blossoms and leaves on learned wood (tree_blossoms.webp: four blossoms on top, four leaves below, 384 x 512 cells, each
-// about 300 px across), placed by a hash of the node so they stay put; leaves grow out from the branch's edge, blossoms sit on it
-const TREE_DECO = {every:110, leaves:false};   // one every 110 px of learned wood; no gilt leaves on the dark tree (2026-11-29, until batch 38's)
+// pale blossoms and fresh leaves on learned wood (batch 44, tools_tree44.py: tree_blossoms.webp, four blossoms on top, four leaf sprigs
+// below, 384 x 512 cells, each growing straight up from its stem's foot at the cell's middle, 240 px tall), placed by a hash of the node
+// so they stay put; each grows out of the branch's edge, turned away from the wood
+const TREE_DECO = {every:60, leaves:true, h:240};   // about one every 60 px of learned wood, at least one a node
 function treeDecoHTML(P){
   const L = treeL(), f = v => v.toFixed(1); let h = '';
   for(const n of L.nodes){
     if(!n.seg || n.root != null || treeState(P, n) !== 'on') continue;
     const q = n.seg, acc = [0]; for(let i = 1; i < q.length; i++) acc.push(acc[i - 1] + Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]));
-    const len = acc[acc.length - 1], cnt = Math.floor(len/TREE_DECO.every);
+    const len = acc[acc.length - 1], cnt = Math.max(1, Math.round(len/TREE_DECO.every));
     for(let k = 0; k < cnt; k++){
       const h1 = treeHash(n.id + '/' + k), h2 = treeHash(k + '|' + n.id), d = (k + 0.3 + 0.4*h1)/cnt*len;
       let i = 1; while(i < q.length - 1 && acc[i] < d) i++;
       const t = Math.max(0, Math.min(1, (d - acc[i - 1])/((acc[i] - acc[i - 1]) || 1))), x = q[i - 1][0] + (q[i][0] - q[i - 1][0])*t, y = q[i - 1][1] + (q[i][1] - q[i - 1][1])*t, w = q[i - 1][2] + (q[i][2] - q[i - 1][2])*t;
       const a = Math.atan2(q[i][1] - q[i - 1][1], q[i][0] - q[i - 1][0]), sd = (k + (h2 < 0.5 ? 0 : 1)) % 2 ? 1 : -1, nx = -Math.sin(a)*sd, ny = Math.cos(a)*sd;
-      const leaf = TREE_DECO.leaves && h2 % 0.5 < 0.29, size = leaf ? 30 + 6*h1 : 24 + 6*h1, s = size/300, cell = Math.floor((h1*7.3 % 1)*4);
-      const off = leaf ? w/2 + size*0.26 : w/2 - size*0.1, cx = x + nx*off - L.ox, cy = y + ny*off - L.oy;
-      const rot = leaf ? Math.atan2(ny, nx)*180/Math.PI + 45 + (h2 - 0.5)*30 : h2*360;
+      const leaf = TREE_DECO.leaves && h2 % 0.5 < 0.29, size = leaf ? 42 + 12*h1 : 34 + 10*h1, s = size/TREE_DECO.h, cell = Math.floor((h1*7.3 % 1)*4);
+      const off = w/2 - 2, cx = x + nx*off - L.ox, cy = y + ny*off - L.oy;   // the stem's foot just inside the bark
+      const rot = Math.atan2(nx, -ny)*180/Math.PI + (h2 % 0.25 - 0.125)*320;   // grows out from the wood, give or take 40 degrees
       h += `<i style="--x:${f(cx)};--y:${f(cy)};--r:${f(rot)}deg;width:${f(384*s)}px;height:${f(512*s)}px;background-size:${f(1536*s)}px ${f(1024*s)}px;background-position:${f(-cell*384*s)}px ${f(-(leaf ? 512 : 0)*s)}px"></i>`;
     }
   }
