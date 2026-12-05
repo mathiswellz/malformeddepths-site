@@ -779,7 +779,7 @@ setTimeout(stInit, 0);
 // ---- Report a bug / share an idea. Each report is posted to Mathis's Google Form (its answers fill a Google Sheet that Claude reads).
 // REPORT.form: the form's /formResponse address; REPORT.f: the entry ids of its questions. Empty = not wired yet: reports wait on the device.
 const REPORT = {form:'https://docs.google.com/forms/d/e/1FAIpQLScxkx9EH5JrIl3sv-kmJCeBhfmK7VFl6_9q2C7KEp91dp3fpg/formResponse', f:{kind:'entry.1266972860', text:'entry.559001655', contact:'entry.927686679', info:'entry.1743785591'}};
-const GAME_VER = '0.1.77';
+const GAME_VER = '0.1.78';
 const ERRLOG = [];
 window.addEventListener('error', e => { ERRLOG.push(String(e.message || e).slice(0, 160) + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '')); if(ERRLOG.length > 5) ERRLOG.shift(); });
 
@@ -2463,7 +2463,9 @@ const TOWN2 = {"w":96,"h":64,"tiles":["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 // fights back and never falls; it wobbles, shows each hit, and keeps a running damage-per-second over the last 5 seconds
 function makeDummy(x, y){ return {type:'dummy', dummy:true, name:'Training dummy', x, y, r:7, hp:1e9, maxhp:1e9, lvl:1, d:{stationary:true}, kbx:0, kby:0, vx:0, vy:0, stun:0, freeze:0, root:0, flash:0, face:1, wob:0, wobS:1, log:[], dot:null}; }
 // inside Palli's training ground (the hero given, or the one acting)
-function inTraining(P){ P = P || G.P; const M = G.M; if(M && M.out) return true; const T = M && M.isTown && M.train; return !!(T && P && P.x > T[0] && P.x < T[2] && P.y > T[1] && P.y < T[3]); }   // the Outskirts: every attack and skill works
+function noFightMsg(){ return G.M && G.M.out ? 'You cannot fight in the encampment.' : null; }   // (null: Palli's own words)
+function inTraining(P){ P = P || G.P; const M = G.M; if(M && M.out) return !(P && typeof OUT_CAMP !== 'undefined' && Math.hypot(P.x - OUT_CAMP[0], P.y - OUT_CAMP[1]) < OUT_CAMP_R);   // the Outskirts: every attack and skill works, except in General Hash's encampment (Mathis 2026-12-05)
+  const T = M && M.isTown && M.train; return !!(T && P && P.x > T[0] && P.x < T[2] && P.y > T[1] && P.y < T[3]); }
 // Mr. Greystone (batch 34, 2026-11-26): Palli's town drunk, on his stool left of house_h's door, facing it, the road and Ganesh's house
 const GREY_SPOT = [598, 597];
 // Palli's two toddlers (batch 36, 2026-11-28, Mathis): they run about town and stop now and then, keep near Karmara and Ganesh, sometimes
@@ -3891,7 +3893,7 @@ function useSlot(n){
 }
 function useSkill(i){
   const P = G.P; if(G.state !== 'play') return;
-  if(G.M && G.M.isTown && !inTraining()){ toast('Skills cannot be used in Palli, except at the training ground.', '#94b0c2'); return; }
+  if(G.M && G.M.isTown && !inTraining()){ toast(noFightMsg() || 'Skills cannot be used in Palli, except at the training ground.', '#94b0c2'); return; }
   const sk = CLASSES[P.cls].skills[i]; if(!sk) return;
   if(!P.skills[sk.id]){ toast(`${sk.name} is not learned yet. Open the skill tree.`, '#94b0c2'); sfx('error'); return; }
   const rank = skillRank(sk.id);
@@ -3991,7 +3993,7 @@ function ultScale(){ return 1 + 0.04*Math.max(0, G.P.lvl - 30); }
 function ultCd(){ return ULTIMATES[G.P.cls].cd*(1 - G.P.d.cdr)*(1 - (G.P.d.root ? G.P.d.root.ult : 0)); }
 function useUltimate(){
   const P = G.P; if(G.state !== 'play') return;
-  if(G.M && G.M.isTown && !inTraining()){ toast('Skills cannot be used in Palli, except at the training ground.', '#94b0c2'); return; }
+  if(G.M && G.M.isTown && !inTraining()){ toast(noFightMsg() || 'Skills cannot be used in Palli, except at the training ground.', '#94b0c2'); return; }
   const U = ULTIMATES[P.cls];
   if(P.lvl < U.req){ toast(`Your ultimate, ${U.name}, unlocks at level ${U.req}.`, '#94b0c2'); sfx('error'); return; }
   if((P.cds.ult || 0) > 0){ sfx('error'); return; }
@@ -11477,7 +11479,7 @@ addEventListener('pointermove', e => {
 const endPtr = e => { if(e.pointerId === joy.id){ joy.id = null; joy.x = joy.y = 0; $('joy').classList.add('hide'); } if(e.pointerType === 'mouse') INPUT.attack = false; };
 addEventListener('pointerup', endPtr); addEventListener('pointercancel', endPtr);
 const atkBtn = $('atk');
-atkBtn.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); auInit(); if(G.M && G.M.isTown){ toast('You cannot fight in Palli.', '#94b0c2', 1.4); return; } INPUT.attack = true; INPUT.mouseAim = false; try{ atkBtn.setPointerCapture && atkBtn.setPointerCapture(e.pointerId); }catch(err){} });
+atkBtn.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); auInit(); if(G.M && G.M.isTown && !inTraining()){ toast(noFightMsg() || 'You cannot fight in Palli.', '#94b0c2', 1.4); return; } INPUT.attack = true; INPUT.mouseAim = false; try{ atkBtn.setPointerCapture && atkBtn.setPointerCapture(e.pointerId); }catch(err){} });
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => atkBtn.addEventListener(ev, () => { INPUT.attack = false; }));
 // iOS: a long press on a HUD button would open the save-image menu and cancel the hold; stop it at touchstart (pointer events still fire)
 $('hud').addEventListener('touchstart', e => { const b = e.target.closest && e.target.closest('#atk,#dodgeb,.potb,#skills .sk'); if(b && e.cancelable) e.preventDefault(); }, {passive:false});
