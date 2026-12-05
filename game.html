@@ -779,7 +779,7 @@ setTimeout(stInit, 0);
 // ---- Report a bug / share an idea. Each report is posted to Mathis's Google Form (its answers fill a Google Sheet that Claude reads).
 // REPORT.form: the form's /formResponse address; REPORT.f: the entry ids of its questions. Empty = not wired yet: reports wait on the device.
 const REPORT = {form:'https://docs.google.com/forms/d/e/1FAIpQLScxkx9EH5JrIl3sv-kmJCeBhfmK7VFl6_9q2C7KEp91dp3fpg/formResponse', f:{kind:'entry.1266972860', text:'entry.559001655', contact:'entry.927686679', info:'entry.1743785591'}};
-const GAME_VER = '0.1.74';
+const GAME_VER = '0.1.75';
 const ERRLOG = [];
 window.addEventListener('error', e => { ERRLOG.push(String(e.message || e).slice(0, 160) + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '')); if(ERRLOG.length > 5) ERRLOG.shift(); });
 
@@ -3746,7 +3746,7 @@ function basicAttack(){
       const d = Math.hypot(m.x - P.x, m.y - (P.y - 4));
       if(d > B.range + m.r) continue;
       if(Math.abs(angDiff(Math.atan2(m.y - (P.y - 4), m.x - P.x), ang)) > B.arc/2 && d > m.r + 6) continue;
-      hitMonster(m, rollDamage(B.mult), {kb:24, poison: venom ? P.d.avg*0.5*skillMult('venom') : 0, imbue:true}); hits++;
+      hitMonster(m, rollDamage(B.mult), {poison: venom ? P.d.avg*0.5*skillMult('venom') : 0, imbue:true}); hits++;   // normal attacks never push (Mathis 2026-12-05); skills still do
     }
     hitProps(P.x, P.y - 4, B.range, ang, B.arc);
     if(hits){ G.hitstop = 0.035; if(!G.M.isTown) oilCost(); }
@@ -5156,7 +5156,7 @@ function projOne(p, dt){
         if(Math.hypot(m.x - p.x, m.y - 6 - p.y) < m.r + p.r + 2){
           p.hit.add(m);
           if(p.explode){ explodeProj(p); return false; }
-          hitMonster(m, p.dmg, {kb:14, fx:p.x - p.vx, fy:p.y - p.vy, color: p.kind === 'bolt' ? '#d8c0ff' : undefined, poison: p.psn || (p.kind === 'knife' && P.buffs.find(b => b.id === 'venom') ? P.d.avg*0.4 : 0), imbue:p.basic}); if(p.basic) oilCost();
+          hitMonster(m, p.dmg, {kb:p.basic ? 0 : 14, fx:p.x - p.vx, fy:p.y - p.vy, color: p.kind === 'bolt' ? '#d8c0ff' : undefined, poison: p.psn || (p.kind === 'knife' && P.buffs.find(b => b.id === 'venom') ? P.d.avg*0.4 : 0), imbue:p.basic}); if(p.basic) oilCost();
           if(p.pierce-- <= 0) return false;
         }
       }
