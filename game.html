@@ -159,6 +159,14 @@ body:has(#modal:not(.hide)) #touch{pointer-events:none}   /* a menu is open: the
 #buffs .bf img{width:100%;height:100%;display:block;image-rendering:auto}
 #buffs .bf i{position:absolute;inset:0;background:conic-gradient(rgba(0,0,0,.66) calc(var(--p,0)*360deg),transparent 0)}
 #buffs .bf b{position:absolute;right:2px;bottom:0;font-size:15px;font-weight:normal;line-height:1;color:#fff;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+/* a scroll's narration playing on in the background (audio.js voTab): a small stone tab under the area name, the stone X stops it */
+#votab{display:inline-flex;align-items:center;gap:6px;margin-top:6px;max-width:min(300px,52vw);padding:1px 2px 1px 4px;pointer-events:auto;font-size:15px;line-height:1.1;color:#e9dcc6;text-shadow:0 1px 0 #000,0 0 4px #000;
+  border:8px solid transparent;border-image:var(--mb-fr) 75 fill / 16px / 4px stretch;animation:tin .25s ease-out}
+#votab .vi{color:var(--gold);font-size:16px;animation:vopulse 1.2s ease-in-out infinite alternate}
+#votab .vn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#votab .vx{flex:none;width:26px;height:26px;padding:0;border:0;background:var(--mb-x) center/100% 100% no-repeat;cursor:pointer;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+@media (hover:hover){#votab .vx:hover{filter:drop-shadow(0 0 6px rgba(228,59,68,.8)) brightness(1.15)}}
+@keyframes vopulse{from{opacity:.45}to{opacity:1}}
 #bossfx{display:flex;justify-content:center;gap:4px;margin-top:4px;pointer-events:auto}
 #bossfx:empty{display:none}
 #bossfx .bf{position:relative;width:30px;height:30px;border:2px solid #888;border-radius:5px;overflow:hidden;background:#0f0c09;box-shadow:0 2px 0 #000;cursor:help}
@@ -543,6 +551,8 @@ img[src^="assets/icons/"],img[src^="blob:"],img[src^="data:image/webp"]{image-re
 :is(body,#hud,#modal,#dlgwrap,#screens) .btn:not(.plq .btn):is(.sm,.tiny),:is(body,#hud,#modal,#dlgwrap,#screens) :is(#ipop,.sortbar,.tabs,.rtabs,.tcl) .btn{border-width:8px 11px;border-image-width:8px 11px;padding:1px 4px}
 :is(body,#hud,#modal,#dlgwrap,#screens) .tabs .btn{border-width:7px 8px;border-image-width:7px 8px;padding:0 1px;min-width:0}
 :is(body,#hud,#modal,#dlgwrap,#screens) .tabs{flex-wrap:wrap;row-gap:4px}
+:is(body,#hud,#modal,#dlgwrap,#screens) .tabs .btn{flex:1 1 auto;min-width:max-content;padding:0 7px;white-space:nowrap}   /* the words sit inside the plaque's face, never on its spikes */
+:is(body,#hud,#modal,#dlgwrap,#screens) .stat .btn.pl{width:auto;min-width:50px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;font-size:22px}
 :is(body,#hud,#modal,#dlgwrap,#screens) .btn:not(.plq .btn):is(.gold,.on){border-image-source:var(--mb-wg);border-image-slice:62 88 fill;color:#ffd88f}
 :is(body,#hud,#modal,#dlgwrap,#screens) .btn:not(.plq .btn).red{color:#ffb0b0}
 @media (hover:hover){:is(body,#hud,#modal,#dlgwrap,#screens) .btn:not(.plq .btn):hover{border-image-source:var(--mb-wh);color:#fff1dc}:is(body,#hud,#modal,#dlgwrap,#screens) .btn:not(.plq .btn):is(.gold,.on):hover{border-image-source:var(--mb-wgh)}}
@@ -636,7 +646,7 @@ body.nohud.touchui #hudeye{display:block;position:fixed;top:calc(8px + var(--st)
 
 <div id="hud" class="hide">
   <div id="topbar">
-    <div id="areainfo"><div class="n" id="aname">Palli</div><div class="lv" id="alv"></div><div class="q" id="quest"></div><canvas id="wxclock" width="2" height="2" title="The time and the weather"></canvas><div id="buffs"></div></div>
+    <div id="areainfo"><div class="n" id="aname">Palli</div><div class="lv" id="alv"></div><div class="q" id="quest"></div><canvas id="wxclock" width="2" height="2" title="The time and the weather"></canvas><div id="buffs"></div><div id="votab" class="hide" title="Narration"><span class="vi">♪</span><span class="vn"></span><button class="vx" onclick="voStop()" title="Stop narration" aria-label="Stop narration"></button></div></div>
     <div id="btns">
       <button class="hb" id="bMenu" title="Menu (Esc)"></button>
       <button class="hb" id="bInv" title="Inventory (I)"><span class="dot"></span></button>
@@ -769,7 +779,7 @@ setTimeout(stInit, 0);
 // ---- Report a bug / share an idea. Each report is posted to Mathis's Google Form (its answers fill a Google Sheet that Claude reads).
 // REPORT.form: the form's /formResponse address; REPORT.f: the entry ids of its questions. Empty = not wired yet: reports wait on the device.
 const REPORT = {form:'https://docs.google.com/forms/d/e/1FAIpQLScxkx9EH5JrIl3sv-kmJCeBhfmK7VFl6_9q2C7KEp91dp3fpg/formResponse', f:{kind:'entry.1266972860', text:'entry.559001655', contact:'entry.927686679', info:'entry.1743785591'}};
-const GAME_VER = '0.1.73';
+const GAME_VER = '0.1.74';
 const ERRLOG = [];
 window.addEventListener('error', e => { ERRLOG.push(String(e.message || e).slice(0, 160) + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '')); if(ERRLOG.length > 5) ERRLOG.shift(); });
 
@@ -2365,9 +2375,18 @@ function voStop(keepDuck){
   voBtn();
 }
 function voDone(){ VO.num = 0; voDuck(false); voBtn(); }
-function voToggle(num){ const note = NOTES.flat().find(n => n && n.num === num); if(VO.num === num) voStop(); else voPlay(note); }
+function voToggle(num){ const note = voNote(num); if(VO.num === num) voStop(); else voPlay(note); }
 function voDuck(on){ if(!AU.musicBus || !AU.ctx) return; AU.musicBus.gain.setTargetAtTime(on ? AU.musicVol*0.3 : AU.musicVol, AU.ctx.currentTime, 0.3); }
-function voBtn(){ document.querySelectorAll('.vobtn').forEach(b => { const on = VO.num === +b.dataset.num; b.textContent = on ? '\u25A0 Stop' : '\u25B6 Listen'; b.classList.toggle('on', on); }); }
+function voBtn(){ document.querySelectorAll('.vobtn').forEach(b => { const on = VO.num === +b.dataset.num; b.textContent = on ? '\u25A0 Stop' : '\u25B6 Listen'; b.classList.toggle('on', on); }); voTab(); }
+// Mathis 2026-12-05: a scroll's narration keeps playing after the scroll is closed, so the hero can walk on while it reads. A small stone tab
+// under the area name (#votab) names the scroll and stops it; it goes when the voice ends. Controller: the pause menu has Stop narration.
+function voNote(num){ return num ? NOTES.flat().find(n => n && n.num === num) : null; }
+function voTab(){
+  const el = document.getElementById('votab'); if(!el) return;
+  const note = voNote(VO.num), on = !!note && G.state === 'play';
+  el.classList.toggle('hide', !on);
+  if(on){ const n = el.querySelector('.vn'); if(n.textContent !== note.t) n.textContent = note.t; }
+}
 function setVoiceVol(v){ VO.vol = v; if(VO.el) VO.el.volume = v; if(v <= 0){ voStop(); npcHush(); } }
 // ---- the townsfolk's voices: one line at a time, at the narration volume (Settings), straight into the mix rather than through the
 // sound-effects slider; a speech ducks the music while it plays. A new line or a closed dialog stops the one before.
@@ -2381,6 +2400,7 @@ function npcSay(name, o = {}){
   s.connect(g); let out = g;
   if(o.at && c.createStereoPanner){ const L = sndEar(); if(L){ const p = c.createStereoPanner(); p.pan.value = Math.max(-0.4, Math.min(0.4, (o.at.x - L.x)/200)); g.connect(p); out = p; } }
   out.connect(AU.master); s.start(c.currentTime, Math.max(0, st/1000 - 0.004), du/1000 + 0.02);
+  if(o.duck && VO.num) voStop(true);   // someone speaking to the hero stops a scroll still reading in the background (the greeting in passing does not)
   NPCV.src = s; NPCV.g = g; NPCV.duck = !!o.duck; if(o.duck) voDuck(true);
   s.onended = () => { if(NPCV.src !== s) return; NPCV.src = null; if(NPCV.duck){ NPCV.duck = false; voDuck(false); } };
   return true;
@@ -8402,7 +8422,7 @@ function openPanel(name){ if(G.state !== 'play') return; auInit(); if(talkOpen()
     for(const h of G.heroes) if(h.inp){ h.inp.attack = false; h.inp.padAtk = false; if(h !== host()) h.inp.mx = h.inp.my = 0; }
   } else { if(UI.duo){ duoSave(); UI.duo = null; } UI.panel = name; UI.sel = null; UI.armSlot = null; UI.sortBy = G.P.sortBy || null; UI.sortDir = G.P.sortDir || null; }
   G.lastUp = null; refreshPanel(); $('modal').classList.remove('hide'); INPUT.attack = false; INPUT.mx = INPUT.my = 0; }
-function closePanel(){ if(VO.num && !UI.dialog) voStop(); if(UI.duo){ duoSave(); UI.duo.sides.forEach((sd, i) => { const h = G.heroes && G.heroes[i]; if(h){ h.sortBy = sd.sortBy; h.sortDir = sd.sortDir; } }); UI.duo = null; } UI.panel = null; UI.sel = null; UI.armSlot = null; UI.shopOpen = false; UI.pop = null; popPlace(); $('modal').classList.add('hide'); $('modal').innerHTML = ''; sfx('click'); }
+function closePanel(){ if(UI.duo){ duoSave(); UI.duo.sides.forEach((sd, i) => { const h = G.heroes && G.heroes[i]; if(h){ h.sortBy = sd.sortBy; h.sortDir = sd.sortDir; } }); UI.duo = null; } UI.panel = null; UI.sel = null; UI.armSlot = null; UI.shopOpen = false; UI.pop = null; popPlace(); $('modal').classList.add('hide'); $('modal').innerHTML = ''; sfx('click'); }
 $('modal').addEventListener('pointerdown', e => { if(e.target.id === 'modal') closePanel(); });
 // one player on a wide screen: item details open in their own window to the left of the bag, so they never cover it
 function sideDetails(wide){ if(coop()) return false; const z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui')) || 1; return innerWidth/z >= (wide ? 760 : 960) && innerHeight/z >= (wide ? 300 : 420); }   // wide: the chest, which is side by side already, puts the details beside it on a phone held sideways too
@@ -8856,7 +8876,7 @@ function unlockReqHTML(d){
 }
 function renderJournal(){
   const P = G.P;
-  if(UI.journalSel){ const [L, n] = UI.journalSel; const note = NOTES[L - 1][n]; return panelShell('Journal', `<div class="row" style="justify-content:space-between"><button class="btn" onclick="voStop();UI.journalSel=null;refreshPanel()">◀ Back</button>${voHas(note) && VO.vol > 0 ? `<button class="btn vobtn${VO.num === note.num ? ' on' : ''}" data-num="${note.num}" onclick="voToggle(${note.num})">${VO.num === note.num ? '\u25A0 Stop' : '\u25B6 Listen'}</button>` : ''}</div><div class="note" style="width:auto;margin-top:10px;box-shadow:none"><h3>${esc(note.t)}</h3><div class="who">${esc(note.who)}</div><div class="tx">${esc(note.s)}</div></div>`); }
+  if(UI.journalSel){ const [L, n] = UI.journalSel; const note = NOTES[L - 1][n]; return panelShell('Journal', `<div class="row" style="justify-content:space-between"><button class="btn" onclick="UI.journalSel=null;refreshPanel()">◀ Back</button>${voHas(note) && VO.vol > 0 ? `<button class="btn vobtn${VO.num === note.num ? ' on' : ''}" data-num="${note.num}" onclick="voToggle(${note.num})">${VO.num === note.num ? '\u25A0 Stop' : '\u25B6 Listen'}</button>` : ''}</div><div class="note" style="width:auto;margin-top:10px;box-shadow:none"><h3>${esc(note.t)}</h3><div class="who">${esc(note.who)}</div><div class="tx">${esc(note.s)}</div></div>`); }
   let h = `<div class="card"><div style="color:var(--gold);font-size:22px">Quests</div><div><b>The Seal of Palli:</b> ${esc(questText())}</div>`;
   for(const q in QUESTS) h += `<div style="margin-top:4px"><b>${QUESTS[q].name}:</b> ${questStatus(q)}</div>`;
   h += `<div style="color:var(--gold);font-size:22px;margin-top:8px">Difficulties</div>`;
@@ -8875,7 +8895,7 @@ function renderJournal(){
   return panelShell('Journal', h);
 }
 function renderMenu(){
-  return panelShell('Paused', `<div class="mbtns" style="width:100%"><button class="btn" onclick="closePanel()">Resume</button><button class="btn" onclick="saveGame();toast('Game saved.','#a7f070');closePanel()">Save Game</button><button class="btn" onclick="UI.panel='saves';refreshPanel()">Load Game</button><button class="btn" onclick="UI.panel='settings';refreshPanel()">Settings</button>${CHEAT ? `<button class="btn" onclick="UI.panel='cheats';refreshPanel()">Cheats</button>` : ''}<button class="btn" onclick="UI.panel='help';UI.helpTab=null;refreshPanel()">Help &amp; FAQ</button><button class="btn" onclick="openReport()">Report a Bug / Share an Idea</button><button class="btn red" onclick="quitToMenu()">Save & Quit to Main Menu</button></div>`);
+  return panelShell('Paused', `<div class="mbtns" style="width:100%"><button class="btn" onclick="closePanel()">Resume</button>${VO.num ? `<button class="btn" onclick="voStop();refreshPanel()">Stop Narration</button>` : ''}<button class="btn" onclick="saveGame();toast('Game saved.','#a7f070');closePanel()">Save Game</button><button class="btn" onclick="UI.panel='saves';refreshPanel()">Load Game</button><button class="btn" onclick="UI.panel='settings';refreshPanel()">Settings</button>${CHEAT ? `<button class="btn" onclick="UI.panel='cheats';refreshPanel()">Cheats</button>` : ''}<button class="btn" onclick="UI.panel='help';UI.helpTab=null;refreshPanel()">Help &amp; FAQ</button><button class="btn" onclick="openReport()">Report a Bug / Share an Idea</button><button class="btn red" onclick="quitToMenu()">Save & Quit to Main Menu</button></div>`);
 }
 function slotSummary(d){ const P = d.P, un = P.unlocked || {}; const top = un.malformed ? 'malformed' : un.nightmare ? 'nightmare' : 'breeze'; return `Lv ${P.lvl} ${CLASSES[P.cls].name} · <span style="color:${DIFFS[top].color}">${DIFFS[top].name}</span> · Depth ${Math.min(10, (P.done || 0) + 1)}`; }
 function renderSaves(){
@@ -8917,7 +8937,7 @@ function loadSettings(){ try{ const s = JSON.parse(stGet('md_settings')); if(s){
     if(s.cz && +s.cz !== GFX.cz){ GFX.cz = clamp(+s.cz || 1, 1, 2); resize(); }
     if(s.sh != null && SH_URL == null) GFX.sh = clamp(+s.sh || 0, 0, 2);
     refreshKeyHints(); setUIVars(); TOUCH.placed = false; const gq = s.gq != null ? s.gq : s.low ? 0 : null; if(gq != null && gq !== GFX.q){ GFX.q = gq; resize(); } } }catch(e){} }
-function quitToMenu(){ saveGame(); setNoHud(false); closePanel(); G.state = 'menu'; showHUD(false); G.heroes = null; INPUT = INPUT1; UI.owner = UI.padOwner = null; G.P = null; G.M = null; showMainMenu(); }
+function quitToMenu(){ voStop(); saveGame(); setNoHud(false); closePanel(); G.state = 'menu'; showHUD(false); G.heroes = null; INPUT = INPUT1; UI.owner = UI.padOwner = null; G.P = null; G.M = null; showMainMenu(); }
 
 // ---------------- NPCs & quests ----------------
 function questOption(q){
@@ -9048,7 +9068,7 @@ function sellBulk(kind){
 // Karmara's tabs, on her shop and on the Imbue page alike (the Imbue page is its own panel, so a tab there goes back to the shop)
 function karmaraTabs(cur){
   const P = G.P;
-  return `<div class="tabs">${[['buy', 'Buy'], ['sell', 'Sell'], ['repair', 'Repair'], ['upgrade', 'Upgrade'], ['reforge', 'Reforge'], ['salvage', 'Salvage']].concat(P.imbueOpen ? [['imbue', 'Imbue']] : []).map(([t, l]) => `<button class="btn${cur === t ? ' on' : ''}" style="font-size:17px;padding:6px 2px" onclick="${t === 'imbue' ? 'openImbue()' : `genShopIfNeeded();UI.shopOpen=true;UI.panel='shop';UI.tab='${t}';UI.sel=null;UI.sellAsk=null;G.lastUp=null;refreshPanel()`}">${l}</button>`).join('')}</div>`;
+  return `<div class="tabs">${[['buy', 'Buy'], ['sell', 'Sell'], ['repair', 'Repair'], ['upgrade', 'Upgrade'], ['reforge', 'Reforge'], ['salvage', 'Salvage']].concat(P.imbueOpen ? [['imbue', 'Imbue']] : []).map(([t, l]) => `<button class="btn${cur === t ? ' on' : ''}" style="font-size:17px" onclick="${t === 'imbue' ? 'openImbue()' : `genShopIfNeeded();UI.shopOpen=true;UI.panel='shop';UI.tab='${t}';UI.sel=null;UI.sellAsk=null;G.lastUp=null;refreshPanel()`}">${l}</button>`).join('')}</div>`;
 }
 // ---- salvage: Typical 1 Carbon (2 with a bonus stat), Grand 5, Heroic 8, Godly 18; metal snaps, leather and cloth tear
 function salvageBase(it){ if(!it) return 0; if(it.rarity === 'godly') return 18; if(it.rarity === 'heroic') return 8; if(it.rarity === 'grand') return 5; return it.affixes.some(a => !a.implicit) ? 2 : 1; }
@@ -9275,7 +9295,7 @@ function respec(c){
 function showRiftMenu(){ const P = G.P; if(!UI.riftDiff || !P.unlocked[UI.riftDiff]) UI.riftDiff = 'breeze'; UI.panel = 'rift'; refreshPanel(); $('modal').classList.remove('hide'); }
 function renderRift(){
   const P = G.P, d = UI.riftDiff, D = DIFFS[d], max = Math.min(DEMO ? DEMO_LAST : 10, P.prog[d] + 1);
-  let h = `<div class="tabs">${DIFF_ORDER.map(k => `<button class="btn${d === k ? ' on' : ''}" style="color:${P.unlocked[k] ? DIFFS[k].color : '#6a6080'};font-size:18px;padding:6px 2px" onclick="UI.riftDiff='${k}';refreshPanel()">${P.unlocked[k] ? '' : '🔒 '}${DIFFS[k].name}</button>`).join('')}</div>`;
+  let h = `<div class="tabs">${DIFF_ORDER.map(k => `<button class="btn${d === k ? ' on' : ''}" style="color:${P.unlocked[k] ? DIFFS[k].color : '#7d7262'};font-size:18px" onclick="UI.riftDiff='${k}';refreshPanel()">${P.unlocked[k] ? '' : '🔒 '}${DIFFS[k].name}</button>`).join('')}</div>`;
   h += `<div class="sub" style="margin-bottom:8px">${D.desc}</div>`;
   if(d !== 'breeze') h += `<div class="godly" style="font-size:17px;margin:-4px 0 8px;color:${GODLY_COL}">Bosses here may drop Godly gear.${d === 'malformed' ? ' More often than in Nightmare.' : ''}</div>`;   // no odds shown (2026-11-19, Mathis)
   if(!P.unlocked[d]){   // a locked difficulty: tapping its tab shows what opens it, in place of the depths (2026-11-15, Mathis: not under every list)
@@ -9315,7 +9335,7 @@ function showDialog(who, text, options, kind){
 const CUT = {on:false, shots:null, i:0, done:null};
 function playCutscene(shots, done){   // shots: [{img, text}]; done() runs once when it ends or is skipped
   const imgs = shots.map(s => { if(!s.img) return null; const im = new Image(); im.src = s.img; return im; });
-  CUT.on = true; CUT.shots = shots; CUT.imgs = imgs; CUT.i = -1; CUT.done = done;
+  voStop(); CUT.on = true; CUT.shots = shots; CUT.imgs = imgs; CUT.i = -1; CUT.done = done;
   UI.dialog = true; INPUT.attack = false;
   const w = $('dlgwrap'); w.classList.remove('hide');
   w.innerHTML = '<div class="cut" id="cut"><div class="cbg" id="cutbg"></div><div class="cshot" id="cutshot"></div><div class="cvig"></div><div class="ctx"><div class="cline" id="cutline"></div><div class="row" id="dlgopts"></div></div></div>';
@@ -9393,7 +9413,7 @@ function galPlay(id){
   $('screens').innerHTML = ''; menuScene('off'); sfx('click');
   playCutscene(g.shots(), () => showGallery());
 }
-function closeDialog(){ voStop(); npcHush(); UI.dialog = false; G.talkId = null; $('dlgwrap').classList.add('hide'); $('dlgwrap').innerHTML = ''; }
+function closeDialog(){ npcHush(); UI.dialog = false; G.talkId = null; $('dlgwrap').classList.add('hide'); $('dlgwrap').innerHTML = ''; voTab(); }   // a scroll's narration plays on (voTab)
 function showNote(note, fresh){
   UI.dialog = true; const w = $('dlgwrap'); w.classList.remove('hide');
   w.innerHTML = `<div class="modal" style="background:rgba(3,2,6,.75)"><div class="note fadein${note.burnt ? ' burnt' : ''}"><h3>${esc(note.t)}</h3><div class="who">${esc(note.who)}</div><div class="tx">${esc(note.s)}</div><div class="row" style="margin-top:14px;justify-content:space-between"><span style="font-size:16px;color:#6a4a2a">${fresh ? 'Added to your journal.' : ''}</span><span class="row" style="gap:8px">${voHas(note) && VO.vol > 0 ? `<button class="btn vobtn" data-num="${note.num}" onclick="voToggle(${note.num})">\u25B6 Listen</button>` : ''}<button class="btn" onclick="closeDialog()">Close</button></span></div></div></div>`;
@@ -9409,7 +9429,7 @@ function hideAllScreens(){ $('screens').innerHTML = ''; menuScene('off'); }
 function screen(html, cls){ $('screens').innerHTML = `<div class="screen fadein${cls ? ' ' + cls : ''}">${html}</div>`; }
 function showMainMenu(){
   if(CUT.on){ CUT.done = null; cutEnd(false); }
-  G.state = 'menu'; showHUD(false); closeDialog(); $('modal').classList.add('hide'); UI.panel = null;
+  G.state = 'menu'; voStop(); showHUD(false); closeDialog(); $('modal').classList.add('hide'); UI.panel = null;
   if(!STORE.ready){ screen(`<div id="logoSlot"${MV.failed ? ' class="fail"' : ''}><h1 class="logo txtlogo">Malformed<span>Depths</span></h1></div><div id="stLoading" class="tag" style="margin-top:28px">Loading your heroes…</div>`, 'title'); menuScene('title'); return; }   // store.js calls back when the saves are in
   const anySave = Array.from({length:HERO_SLOTS}, (_, s) => loadSlot(s)).some(Boolean);
   const intro = MV.firstMenu; MV.firstMenu = false;
