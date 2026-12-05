@@ -501,6 +501,31 @@ img[src^="assets/icons/"],img[src^="blob:"],img[src^="data:image/webp"]{image-re
 .screen.title .mbtns .btn{font-size:22px;padding:8px 18px;min-width:148px}
 @media (max-height:520px){.screen.title{padding-bottom:calc(10px + var(--sb))}.screen.title .mbtns{gap:8px}.screen.title .mbtns .btn{font-size:19px;padding:6px 14px;min-width:0}}
 .mbtns .btn{font-size:24px;padding:10px}
+/* the main menu's carved stone plaques (SpriteCook UI kit, menu.js MB_ART): one width for every button, the art stretched to the button */
+.screen.title .mbtns.plq{--w:clamp(108px,min(12.2vw,24vh),176px);gap:0;align-items:center;max-width:100vw}
+.screen.title .mbtns.plq .btn{width:var(--w);min-width:0;height:calc(var(--w)*.44);padding:0 0 calc(var(--w)*.012);margin:0 -1px;background:var(--mb-n) center/100% 100% no-repeat;border:0;border-radius:0;box-shadow:none;
+  color:#e9dcc6;font-size:max(15px,calc(var(--w)*.14));line-height:1;white-space:nowrap;text-shadow:0 2px 0 #000,0 0 6px #000,0 0 2px #000;filter:drop-shadow(0 6px 8px rgba(0,0,0,.65));transition:color .15s}
+.screen.title .mbtns.plq .btn.gold{height:calc(var(--w)*.515);background-image:var(--mb-g);color:#ffd88f}
+@media (hover:hover){.screen.title .mbtns.plq .btn:hover{background-image:var(--mb-h);color:#fff1dc;border:0;box-shadow:none}.screen.title .mbtns.plq .btn.gold:hover{background-image:var(--mb-gh)}}
+.screen.title .mbtns.plq .btn:active{background-image:var(--mb-p);transform:translateY(1px)}
+.screen.title .mbtns.plq .btn.gold:active{background-image:var(--mb-gh)}
+.screen.title .mbtns.plq .btn[disabled]{background-image:var(--mb-d);opacity:1;color:#8d8790}
+.mcap{display:block;flex:none;width:calc(var(--w)*.36);height:calc(var(--w)*.29);background:var(--mb-cr) center/contain no-repeat;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.mcap.l{transform:scaleX(-1);margin-right:-4px}.mcap.r{margin-left:-4px}
+@media (max-height:520px){.screen.title .mbtns.plq{--w:clamp(100px,min(13.5vw,30vh),150px)}}
+@media (max-width:760px){.mcap{display:none}}
+.mver{position:absolute;right:calc(10px + var(--sr));top:calc(8px + var(--st));padding:6px 16px 8px;background:var(--mb-t) center/100% 100% no-repeat;color:#bfb2a0;font-size:15px;line-height:1;text-shadow:0 1px 0 #000;pointer-events:none;opacity:.85}
+@media (max-height:520px){.mver{display:none}}
+/* every other menu screen (Settings, Load Game, Gallery, Quit, Co-op...): the same plaques as a 9-slice, so any size of button works
+   (tools_menu_ui.py mb_w_* drop the centre spike; slices 54 top/bottom, 75 ends in the game files; gold 62 / 88) */
+#screens.mmenu .screen:not(.title) .btn{border-style:solid;border-width:11px 15px;border-image:var(--mb-wn) 54 75 fill / 11px 15px stretch;background:none;box-shadow:none;border-radius:0;
+  padding:3px 8px;color:#e9dcc6;text-shadow:0 1px 0 #000,0 0 4px #000;filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))}
+#screens.mmenu .screen:not(.title) .btn.gold,#screens.mmenu .screen:not(.title) .btn.on{border-image:var(--mb-wg) 62 88 fill / 11px 15px stretch;color:#ffd88f}
+#screens.mmenu .screen:not(.title) .btn.red{color:#ffb0b0}
+@media (hover:hover){#screens.mmenu .screen:not(.title) .btn:hover{border-image-source:var(--mb-wh);color:#fff1dc}#screens.mmenu .screen:not(.title) .btn.gold:hover,#screens.mmenu .screen:not(.title) .btn.on:hover{border-image-source:var(--mb-wgh)}}
+#screens.mmenu .screen:not(.title) .btn:active{border-image-source:var(--mb-wp)}
+#screens.mmenu .screen:not(.title) .btn.gold:active{border-image-source:var(--mb-wgh)}
+#screens.mmenu .screen:not(.title) .btn[disabled]{border-image-source:var(--mb-wd);opacity:1;color:#8d8790}
 .slots{display:flex;flex-direction:column;gap:8px;width:min(480px,94vw)}
 .slot{border:2px solid var(--edge);background:rgba(18,14,24,.92);padding:10px 12px;border-radius:4px;display:flex;align-items:center;gap:12px;text-align:left}
 .slot img{width:48px;height:48px;image-rendering:auto;border:1px solid var(--edge);border-radius:3px;background:#17121e}
@@ -523,10 +548,22 @@ input.nm{font-family:inherit;font-size:24px;background:#0b0810;border:2px solid 
 h2.st{font-family:"Pirata One",serif;font-weight:normal;font-size:34px;color:var(--gold);margin:10px 0 8px;text-align:center}
 .fadein{animation:fi 1.2s ease-out}@keyframes fi{from{opacity:0}}
 input[type=range]{width:100%}
+/* sliders in the menus' colours (2026-12-05, with the stone buttons): a dark groove with a gold rim, a gold knob with a red glow */
+input[type=range]{-webkit-appearance:none;appearance:none;height:10px;margin:8px 0;background:linear-gradient(#120a10,#2a1820);border:1px solid #8a6a3a;border-radius:5px;box-shadow:inset 0 1px 3px #000,0 0 0 1px #000}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe2a0,#b07a2c 55%,#4a2c12);border:1px solid #000;box-shadow:0 0 8px rgba(228,59,68,.55);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe2a0,#b07a2c 55%,#4a2c12);border:1px solid #000;box-shadow:0 0 8px rgba(228,59,68,.55);cursor:pointer}
+input[type=range]::-moz-range-progress{height:8px;border-radius:4px;background:linear-gradient(#7a1c24,#3a0a12)}
 
 /* big screens (a PC on a monitor or TV): the HUD, menus and dialogs grow with the window (--ui set in resize()) */
 #hud,#modal,#dlgwrap,#screens{zoom:var(--ui,1)}
 #hudeye{display:none}
+/* Controller guide (hud.js padGuide): each button's controller button in a small gold tag under it; touch skills show theirs on top */
+body.padguide [data-pg]::before{content:attr(data-pg);position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);z-index:3;font-size:13px;line-height:14px;padding:0 4px;color:#ffe3a0;background:rgba(11,8,16,.94);border:1px solid rgba(255,205,117,.75);border-radius:7px;white-space:nowrap;pointer-events:none;text-shadow:none}
+body.padguide #dodgeb{overflow:visible}
+body.padguide #act[data-pg]::before{bottom:auto;top:50%;left:auto;right:calc(100% + 4px);transform:translateY(-50%)}
+body.padguide #oilb .k,body.padguide #joyhint{display:none}
+body.touchui.padguide .flask[data-pg]::before{display:none}   /* a phone has the round potion buttons for that */
+body.touchui.padguide #skills .sk .key{display:block;left:50%;top:2px;transform:translateX(-50%);font-size:12px;line-height:13px;padding:0 3px;color:#ffe3a0;background:rgba(11,8,16,.94);border:1px solid rgba(255,205,117,.75);border-radius:7px;white-space:nowrap;text-shadow:none;z-index:3}
 body.nohud #topbar,body.nohud #minimap,body.nohud #bossbar,body.nohud #toasts,body.nohud #banner,body.nohud #p2hud,body.nohud #oilb,body.nohud #mapover,body.nohud #xp,body.nohud .flask{visibility:hidden}
 body.nohud:not(.touchui) #bottom{visibility:hidden}
 body.nohud.touchui #touch,body.nohud.touchui #skills{opacity:.22}
@@ -708,7 +745,7 @@ setTimeout(stInit, 0);
 // ---- Report a bug / share an idea. Each report is posted to Mathis's Google Form (its answers fill a Google Sheet that Claude reads).
 // REPORT.form: the form's /formResponse address; REPORT.f: the entry ids of its questions. Empty = not wired yet: reports wait on the device.
 const REPORT = {form:'https://docs.google.com/forms/d/e/1FAIpQLScxkx9EH5JrIl3sv-kmJCeBhfmK7VFl6_9q2C7KEp91dp3fpg/formResponse', f:{kind:'entry.1266972860', text:'entry.559001655', contact:'entry.927686679', info:'entry.1743785591'}};
-const GAME_VER = '0.1.70';
+const GAME_VER = '0.1.71';
 const ERRLOG = [];
 window.addEventListener('error', e => { ERRLOG.push(String(e.message || e).slice(0, 160) + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '')); if(ERRLOG.length > 5) ERRLOG.shift(); });
 
@@ -3482,13 +3519,13 @@ function deathSummary(P){
 }
 // the Tree of Aranya's twists that act when an enemy dies
 function novaShatter(m){
-  const s = skillMult('nova'); sfx('ice', m); burst(m.x, m.y - 6, 16, ['#cbe9ff', '#86d4ff', '#ffffff'], 90, 40, 0.5);
+  const s = skillMult('nova'); sfx('ice', m); fxSpr('shatter_sc', m.x, m.y - 6, 60, 0.45); burst(m.x, m.y - 6, 16, ['#cbe9ff', '#86d4ff', '#ffffff'], 90, 40, 0.5);
   for(let k = 0; k < 8; k++){ const a = k/8*Math.PI*2 + R()*0.3; G.projs.push({x:m.x, y:m.y - 6, vx:Math.cos(a)*230, vy:Math.sin(a)*230, r:3, dmg:rollDamage(0.6*s), team:'p', life:0.45, kind:'shard', color:'#bfefff', hit:new Set([m]), pierce:0, ang:a}); }
 }
 function plagueJump(m){
   let best = null, bd = 120; for(const o of G.M.monsters) if(o !== m && !o.dead){ const d = Math.hypot(o.x - m.x, o.y - m.y); if(d < bd){ bd = d; best = o; } }
   if(!best) return; best.poison = {dps:m.poison.dps, t:4, by:m.poison.by}; best.alert = true;
-  G.fx.push({kind:'zap', x:m.x, y:m.y - 8, x2:best.x, y2:best.y - 8, t:0, dur:0.25, color:'#a7f070'}); burst(best.x, best.y - 6, 8, ['#a7f070', '#38b764'], 40, -30, 0.5); sfx('venom', best);
+  G.fx.push({kind:'zap', x:m.x, y:m.y - 8, x2:best.x, y2:best.y - 8, t:0, dur:0.25, color:'#a7f070'}); fxSpr('plague_sc', m.x, m.y - 6, 58, 0.55); burst(best.x, best.y - 6, 8, ['#a7f070', '#38b764'], 40, -30, 0.5); sfx('venom', best);
 }
 function carbonMult(){ return DIFFS[curDiff()].carbon*(1 + G.P.d.powers.greed); }
 function killMonster(m){
@@ -3691,7 +3728,7 @@ function swapSlots(a, b){ const P = G.P; P.slots = cleanSlots(P); [P.slots[a], P
 function useSlot(n){
   const P = G.P; if(G.state !== 'play') return;
   const id = (P.slots || [])[n];
-  if(!id){ const pad = (coop() && G.heroes.indexOf(P) === 1) || p1PadMode(); toast(`Skill slot ${n + 1} is empty. Set a skill there from the skill tree${isTouch && !pad ? '' : pad ? ' (OPTIONS, then L1/R1 to Skills)' : ' (K)'}.`, '#94b0c2'); sfx('error'); return; }
+  if(!id){ const pad = (coop() && G.heroes.indexOf(P) === 1) || p1PadMode(); toast(`Skill slot ${n + 1} is empty. Set a skill there from the skill tree${isTouch && !pad ? '' : pad ? ` (${padG('OPT')}, then ${padG('L1')}/${padG('R1')} to Skills)` : ' (K)'}.`, '#94b0c2'); sfx('error'); return; }
   if(id === 'ult') return useUltimate();
   const i = CLASSES[P.cls].skills.findIndex(s => s.id === id); if(i >= 0) useSkill(i);
 }
@@ -3715,26 +3752,26 @@ function useSkill(i){
       G.fx.push({kind:'slash', x:cx, y:cy, ang, arc:1.7, r:50, t:0, dur:0.22, color:'#c3cad8', wide:true}); fxSpr('shock', cx + Math.cos(ang)*22, cy + Math.sin(ang)*22 + 6, 84, 0.35, {ground:true});
       hitProps(cx, cy, 52, ang, 1.8); for(const m of G.M.monsters.slice()){ const d = Math.hypot(m.x - cx, m.y - cy); if(d < 52 + m.r && (Math.abs(angDiff(Math.atan2(m.y - cy, m.x - cx), ang)) < 0.9 || d < m.r + 8)) hitMonster(m, rollDamage(1.9*s*(P.d.powers.bulwark ? 1.5 : 1)), {kb:60, stun:1.2 + 0.1*rank + (P.d.powers.bulwark ? 1 : 0)}); }
       if(twistOn('bash', 'a')){   // twist: Shockwave, a wave runs on ahead and strikes further away
-        for(let k = 1; k <= 3; k++) later(0.06*k, () => fxSpr('shock', cx + Math.cos(ang)*(36 + k*40), cy + Math.sin(ang)*(36 + k*40) + 6, 54 + k*8, 0.3, {ground:true}));
+        for(let k = 1; k <= 3; k++) later(0.06*k, () => fxSpr('wave_sc', cx + Math.cos(ang)*(30 + k*40), cy + Math.sin(ang)*(30 + k*40) + 4, 66 + k*8, 0.34, {ang}));   // its own wave rolling on (SpriteCook, 2026-12-04)
         hitProps(cx + Math.cos(ang)*110, cy + Math.sin(ang)*110, 60); for(const m of G.M.monsters.slice()){ const d = Math.hypot(m.x - cx, m.y - cy); if(d >= 52 + m.r && d < 172 + m.r && Math.abs(angDiff(Math.atan2(m.y - cy, m.x - cx), ang)) < 0.4) hitMonster(m, rollDamage(1.2*s), {kb:40, stun:0.5, fx:cx, fy:cy}); }
       }
       if(twistOn('bash', 'b')) addBuff('wall', 4);   // twist: Shield Wall
       break; }
     case 'charge': {
       sfx('charge'); P.dash = {vx:dirx*520, vy:diry*520, t:0, dur:0.26, hit:new Set(), mult:2.0*s, kind:'charge', trail:twistOn('charge', 'a') ? P.d.avg*0.6*s : 0, rally:twistOn('charge', 'b') ? 5 : 0}; P.invuln = 0.3; break; }   // twists: Trail of Light, Rally (sim.js)
-    case 'whirl': { sfx('whirl'); const it = twistOn('whirl', 'a'); P.spin = {t:0, dur:it ? 3 : 2.0, tick:0, every:0.25, r:48, mult:0.72*s, color:'#e8e4d8', speed:it ? 1 : 0.75, pull:twistOn('whirl', 'b')}; break; }   // twists: Iron Tempest, Pulling Gale
+    case 'whirl': { sfx('whirl'); const it = twistOn('whirl', 'a'); P.spin = {t:0, dur:it ? 3 : 2.0, tick:0, every:0.25, r:48, mult:0.72*s, color:'#e8e4d8', speed:it ? 1 : 0.75, pull:twistOn('whirl', 'b'), tempest:it}; break; }   // twists: Iron Tempest, Pulling Gale
     case 'cry': {
-      sfx('cry'); G.shake = 4; addBuff('cry', twistOn('cry', 'a') ? 14 : 8, {dmg:0.3 + 0.06*rank, arm:25 + 8*rank});   // twist: Lasting Cry
+      sfx('cry'); G.shake = 4; addBuff('cry', twistOn('cry', 'a') ? 14 : 8, {dmg:0.3 + 0.06*rank, arm:25 + 8*rank, gold:twistOn('cry', 'a')});   // twist: Lasting Cry (its glow is gold)
       if(P.d.powers.crusader){ const h = Math.round(P.d.maxhp*P.d.powers.crusader); P.hp = Math.min(P.d.maxhp, P.hp + h); ftext(P.x, P.y - 34, '+' + h, '#7bd36b', 1.2); }   // heroic: Crusader
-      fxSpr('cry', P.x, P.y, 270, 0.7, {ground:true, follow:P, glow:true, alpha:0.72});   // the shockwave rises around his feet and moves with him; 270 wide, so at its widest the ring reaches the 130 the cry frightens
+      fxSpr(twistOn('cry', 'a') ? 'lastcry_sc' : twistOn('cry', 'b') ? 'dread_sc' : 'cry', P.x, P.y, 270, 0.7, {ground:true, follow:P, glow:true, alpha:twistOn('cry', 'a') ? 0.5 : 0.72});   // twists: Lasting Cry a golden ring, Dread a violet one   // the shockwave rises around his feet and moves with him; 270 wide, so at its widest the ring reaches the 130 the cry frightens
       { const dread = twistOn('cry', 'b'); for(const m of G.M.monsters) if(dist(m, P) < 130){ if(dread) m.dread = 8; else if(!m.boss) m.fear = 2; m.alert = true; } }   // twist: Dread, they stay but hit softer (bosses too)
       break; }
     case 'fireball': {
       sfx('fire'); P.swing = {t:0, dur:0.2, ang, arc:0.4, cast:true};
       const inf = twistOn('fireball', 'a'), seek = twistOn('fireball', 'b'), fv = seek ? 330 : 240, bt = inf ? 6 : 3;   // twists: Inferno, Seeking Flame
-      G.projs.push({x:cx + dirx*10, y:cy + diry*10, vx:dirx*fv, vy:diry*fv, r:inf ? 7 : 6, dmg:rollDamage(2.2*s), team:'p', life:1.4, kind:'fire', color:'#ef7d57', hit:new Set(), pierce:0, explode:{r:inf ? 58 : 40, burn:P.d.avg*0.35*s, burnT:bt}, seek});
+      G.projs.push({x:cx + dirx*10, y:cy + diry*10, vx:dirx*fv, vy:diry*fv, r:inf ? 7 : 6, dmg:rollDamage(2.2*s), team:'p', life:1.4, kind:'fire', color:'#ef7d57', hit:new Set(), pierce:0, explode:{r:inf ? 58 : 40, burn:P.d.avg*0.35*s, burnT:bt, fxn:inf ? 'inferno_sc' : null, tint:seek ? 'hue:#41a6f6' : null}, seek, inf});   // twists: Inferno's own blast, Seeking Flame's blue one
       if(P.d.powers.pyre) for(const da of P.d.gp.pyre ? [-0.5, -0.25, 0.25, 0.5] : [-0.25, 0.25]){ const a = ang + da;   // heroic: Pyre (Godly: five flames), two smaller flames fan out beside it
-        G.projs.push({x:cx + Math.cos(a)*10, y:cy + Math.sin(a)*10, vx:Math.cos(a)*fv, vy:Math.sin(a)*fv, r:5, dmg:rollDamage(1.1*s), team:'p', life:1.4, kind:'fire', color:'#ef7d57', hit:new Set(), pierce:0, explode:{r:inf ? 46 : 32, burn:P.d.avg*0.18*s, burnT:bt}, seek}); }
+        G.projs.push({x:cx + Math.cos(a)*10, y:cy + Math.sin(a)*10, vx:Math.cos(a)*fv, vy:Math.sin(a)*fv, r:5, dmg:rollDamage(1.1*s), team:'p', life:1.4, kind:'fire', color:'#ef7d57', hit:new Set(), pierce:0, explode:{r:inf ? 46 : 32, burn:P.d.avg*0.18*s, burnT:bt, fxn:inf ? 'inferno_sc' : null, tint:seek ? 'hue:#41a6f6' : null}, seek, inf}); }
       break; }
     case 'nova': {
       sfx('ice'); ring(cx, cy, 84, '#7df9ff', 0.45); G.fx.push({kind:'frost', x:cx, y:cy, r:84, t:0, dur:0.6});
@@ -3747,7 +3784,8 @@ function useSkill(i){
       if(twistOn('blink', 'b')){ const f = {kind:'decoy', x:ox, y:oy, t:0, dur:3, tick:0, dmg:rollDamage(1.6*s), gh:typeof heroGhost === 'function' ? heroGhost(P, true) : null, face:P.face};   // twist: Mirror Image (sim.js)
         G.fx.push(f); for(const m of G.M.monsters) if(!m.boss && !m.dead && !m.d.stationary && Math.hypot(m.x - ox, m.y - oy) < 200) m.decoy = f; }
       if(twistOn('blink', 'a')){ if(P.blink2 > G.time) P.blink2 = 0; else { P.blink2 = G.time + 4; P.cds.blink = 0.35; } }   // twist: Second Blink (the window ends in sim.js)
-      G.fx.push({kind:'boom', x:ox, y:oy - 6, r:42, t:0, dur:0.3, color:'#b98cff', fxn:'smoke', fw:40});
+      if(twistOn('blink', 'a')) G.fx.push({kind:'boom', x:ox, y:oy - 6, r:42, t:0, dur:0.34, color:'#5ae8ff', fxn:'blink2_sc', fw:80});   // twist: Second Blink, a teal rune burst
+      else G.fx.push({kind:'boom', x:ox, y:oy - 6, r:42, t:0, dur:0.3, color:'#b98cff', fxn:'smoke', fw:40});
       hitProps(ox, oy, 44); for(const m of G.M.monsters.slice()) if(Math.hypot(m.x - ox, m.y - oy) < 44 + m.r) hitMonster(m, rollDamage(1.0*s), {kb:40, color:'#b98cff'});
       for(let d = 0; d < 125; d += 4){ const nx = P.x + dirx*4, ny = P.y + diry*4; if(blockedCircle(G.M, nx, ny, P.r)) break; P.x = nx; P.y = ny; }
       burst(ox, oy - 8, 20, ['#b98cff', '#8e4ba8', '#f4f4f4'], 60, 0, 0.6); burst(P.x, P.y - 8, 20, ['#b98cff', '#f4f4f4'], 60, 0, 0.6);
@@ -3759,7 +3797,7 @@ function useSkill(i){
       if(!isFinite(tx) || !isFinite(ty)){ tx = P.x + dirx*90; ty = P.y + diry*90; }
       if(Math.hypot(tx - P.x, ty - P.y) > 8){ P.aim = Math.atan2(ty - P.y, tx - P.x); if(Math.abs(Math.cos(P.aim)) > 0.2) P.face = Math.cos(P.aim) >= 0 ? 1 : -1; }   // she turns to where it falls
       if(twistOn('meteor', 'a')) for(let k = 0; k < 3; k++){ const a = k/3*Math.PI*2 + R()*0.6, rr = 36 + R()*14;   // twist: Meteor Shower
-        G.fx.push({kind:'meteor', x:tx + Math.cos(a)*rr, y:ty + Math.sin(a)*rr*0.75, r:44, t:0, dur:1.0 + k*0.16, dmg:rollDamage(2.4*s), burn:P.d.avg*0.35*s}); }
+        G.fx.push({kind:'meteor', x:tx + Math.cos(a)*rr, y:ty + Math.sin(a)*rr*0.75, r:44, t:0, dur:1.0 + k*0.16, dmg:rollDamage(2.4*s), burn:P.d.avg*0.35*s, shower:true}); }   // (falling stars, render.js)
       else { const ca = twistOn('meteor', 'b'); G.fx.push({kind:'meteor', x:tx, y:ty, r:ca ? 92 : 64, t:0, dur:1.0, dmg:rollDamage((ca ? 6 : 5)*s), burn:P.d.avg*0.6*s, stun:ca ? 1.5 : 0.5, big:ca}); }   // twist: Cataclysm
       break; }
     case 'fan': {
@@ -3768,7 +3806,7 @@ function useSkill(i){
       for(let k = 0; k < 14; k++){ const a = ang + k/14*Math.PI*2; G.projs.push({x:cx, y:cy, vx:Math.cos(a)*280, vy:Math.sin(a)*280, r:3, dmg:rollDamage(0.95*s), team:'p', life:0.6, kind:'knife', color:psn ? '#a7f070' : '#c3cad8', hit:new Set(), pierce:1, ang:a, psn}); }
       if(twistOn('fan', 'b')){ const h = P; later(0.5, () => { if(G.state === 'play' && !(h.down > 0)) asHero(h, () => {   // twist: Second Fan, half a second later from where she stands then
         const s2 = skillMult('fan'), x0 = h.x, y0 = h.y - 6; sfx('knives');
-        for(let k = 0; k < 14; k++){ const a = ang + (k + 0.5)/14*Math.PI*2; G.projs.push({x:x0, y:y0, vx:Math.cos(a)*280, vy:Math.sin(a)*280, r:3, dmg:rollDamage(0.6*s2), team:'p', life:0.6, kind:'knife', color:psn ? '#a7f070' : '#c3cad8', hit:new Set(), pierce:1, ang:a, psn}); } }); }); }
+        for(let k = 0; k < 14; k++){ const a = ang + (k + 0.5)/14*Math.PI*2; G.projs.push({x:x0, y:y0, vx:Math.cos(a)*280, vy:Math.sin(a)*280, r:3, dmg:rollDamage(0.6*s2), team:'p', life:0.6, kind:'knife', color:psn ? '#a7f070' : '#c3cad8', hit:new Set(), pierce:1, ang:a, psn, fan2:true}); } }); }); }   // (its knives violet, render.js)
       break; }
     case 'step': {
       sfx('shadowstep'); const t = aimTarget(180);
@@ -3785,7 +3823,7 @@ function useSkill(i){
         G.fx.push({kind:'slash', x:P.x, y:P.y - 6, ang:P.aim, arc:1.4, r:30, t:0, dur:0.18, color:'#b98cff'});
       } else { for(let d = 0; d < 80; d += 4){ const nx = P.x + dirx*4, ny = P.y + diry*4; if(blockedCircle(G.M, nx, ny, P.r)) break; P.x = nx; P.y = ny; } }
       burst(P.x, P.y - 8, 18, ['#8e4ba8', '#5d275d'], 50, 0, 0.6);
-      if(twistOn('step', 'a')){ addBuff('vanish', 2); P.critNext = G.time + 6; }   // twist: Vanish (monsters: sim.js, coop.js monTarget)
+      if(twistOn('step', 'a')){ addBuff('vanish', 2); P.critNext = G.time + 6; fxSpr('vanish_sc', P.x, P.y - 8, 74, 0.55); }   // twist: Vanish (monsters: sim.js, coop.js monTarget)
       P.invuln = 0.3; break; }
     case 'venom': { sfx('venom'); addBuff('venom', P.d.powers.venomlord ? 16 : 8); burst(P.x, P.y - 8, 24, ['#a7f070', '#38b764'], 60, -30, 0.8); break; }
     case 'blossom': { sfx('blossom'); P.spin = {t:0, dur:2.5, tick:0, every:0.14, r:58, mult:0.45*s, color:'#e43b44', speed:0.9, blades:true, bleed:twistOn('blossom', 'a') ? P.d.avg*0.1*s : 0, ring:twistOn('blossom', 'b')}; break; }   // twists: Bleeding Bloom, Bloom of Knives (sim.js)
@@ -4833,7 +4871,7 @@ function updatePlayer(dt){
     const steps = 4; for(let s = 0; s < steps; s++){ const ox = P.x, oy = P.y; moveEnt(P, D.vx*dt/steps, D.vy*dt/steps); if(ox === P.x && oy === P.y){ D.t = D.dur; break; } }
     G.parts.push({x:P.x + (R() - 0.5)*8, y:P.y - 8 + (R() - 0.5)*12, vx:-D.vx*0.05, vy:-D.vy*0.05, life:0.4, max:0.4, c:rpick(['#ffcd75', '#fff6c2']), g:0, s:2});
     hitProps(P.x, P.y, 16); for(const m of M.monsters.slice()){ if(D.hit.has(m)) continue; if(Math.hypot(m.x - P.x, m.y - P.y) < m.r + 16){ D.hit.add(m); hitMonster(m, rollDamage(D.mult), {kb:80, stun:0.6, holy:D.kind === 'charge'});
-      if(D.rally > 0){ D.rally--; const h = Math.round(P.d.maxhp*0.03); P.hp = Math.min(P.d.maxhp, P.hp + h); ftext(P.x, P.y - 30, '+' + h, '#a7f070', 0.9); } } }   // twist: Rally
+      if(D.rally > 0){ D.rally--; const h = Math.round(P.d.maxhp*0.03); P.hp = Math.min(P.d.maxhp, P.hp + h); ftext(P.x, P.y - 30, '+' + h, '#a7f070', 0.9); fxSpr('rally_sc', P.x, P.y, 34, 0.7, {follow:P}); } } }   // twist: Rally
     if(D.trail){ if(!D.tf){ D.tf = {kind:'holy', pts:[], r:17, t:0, dur:3.3, dps:D.trail, tick:0.2}; G.fx.push(D.tf); }   // twist: Trail of Light, one strip of holy ground (an enemy in it burns once a tick, however many pieces it touches)
       const q = D.tf.pts, l = q[q.length - 1]; if(!l || Math.hypot(P.x - l[0], P.y - l[1]) >= 12) q.push([P.x, P.y, G.time]); }
     if(D.t >= D.dur){ if(D.kind === 'charge') fxSpr('shock', P.x, P.y + 2, 96, 0.4, {ground:true}); P.dash = null; }
@@ -4879,7 +4917,7 @@ function updateMonster(m, dt){
   if(m.atkT > 0) m.atkT -= dt;
   if(m.slow > 0) m.slow -= dt;
   if(m.weak > 0) m.weak -= dt; if(m.chillT > 0) m.chillT -= dt;
-  if(m.dread > 0) m.dread -= dt; if(m.mark > 0) m.mark -= dt;   // twists: Dread (War Cry), Death Mark (Shadow Step)
+  if(m.dread > 0){ m.dread -= dt; if(R() < dt*5) G.parts.push({x:m.x + (R() - 0.5)*m.r*2, y:m.y - R()*m.r*2, vx:0, vy:-14, life:0.7, max:0.7, c:R() < 0.5 ? '#b98cff' : '#5d275d', g:0, s:1.4}); }   // (Dread: violet wisps rise off them) if(m.mark > 0) m.mark -= dt;   // twists: Dread (War Cry), Death Mark (Shadow Step)
   if(m.root > 0){ m.root -= dt; if(R() < 0.15) G.parts.push({x:m.x + (R() - 0.5)*m.r*1.6, y:m.y - 1, vx:0, vy:-6, life:0.5, max:0.5, c:'#5fc98a', g:0, s:1}); }
   if(m.poison){ m.poison.t -= dt; m.poisonTick = (m.poisonTick || 0) - dt; if(m.poisonTick <= 0){ m.poisonTick = 0.5; const amt = Math.max(1, Math.round(m.poison.dps*0.5)); m.hp -= amt; ftext(m.x, m.y - m.r - 8, amt, m.poison.fire ? '#ef7d57' : '#a7f070', 0.8); { const by = m.poison.by; if(by && !m.poison.fire && !(by.down > 0) && by.hp > 0 && by.d) by.hp = Math.min(by.d.maxhp, by.hp + amt*0.15); } if(R() < 0.8) burst(m.x, m.y - 6, 3, m.poison.fire ? ['#ef7d57', '#ffcd75'] : ['#a7f070', '#38b764'], 20, -40, 0.5); if(m.hp <= 0){ killMonster(m); return; } } if(m.poison.t <= 0) m.poison = null; }
   if(m.bleed){ m.bleed.t -= dt; m.bleedTick = (m.bleedTick || 0) - dt; if(m.bleedTick <= 0){ m.bleedTick = 0.5; const amt = Math.max(1, Math.round(m.bleed.n*m.bleed.dps*0.5)); m.hp -= amt; ftext(m.x, m.y - m.r - 8, amt, '#d0233c', 0.8); burst(m.x, m.y - 4, 1 + m.bleed.n, ['#d0233c', '#8f3b55'], 20, -30, 0.5); if(m.hp <= 0){ killMonster(m); return; } } if(m.bleed.t <= 0) m.bleed = null; }
@@ -5090,8 +5128,8 @@ function projOne(p, dt){
 }
 function explodeProj(p){
   sfx('explode', p); G.shake = Math.max(G.shake, 3);
-  G.fx.push({kind:'boom', x:p.x, y:p.y, r:p.explode.r, t:0, dur:0.35, color:'#ef7d57', fxn:'boom_fire'});
-  burst(p.x, p.y, 30, ['#ef7d57', '#ffcd75', '#e43b44', '#fff6c2'], 120, 60, 0.7);
+  G.fx.push({kind:'boom', x:p.x, y:p.y, r:p.explode.r, t:0, dur:p.explode.fxn ? 0.45 : 0.35, color:p.explode.tint ? '#41a6f6' : '#ef7d57', fxn:p.explode.fxn || 'boom_fire', tint:p.explode.tint || null});   // twists: Inferno, Seeking Flame
+  burst(p.x, p.y, 30, p.explode.tint ? ['#41a6f6', '#5ae8ff', '#e8fdff', '#ffffff'] : ['#ef7d57', '#ffcd75', '#e43b44', '#fff6c2'], 120, 60, 0.7);
   hitProps(p.x, p.y + 6, p.explode.r); for(const m of G.M.monsters.slice()) if(Math.hypot(m.x - p.x, m.y - 6 - p.y) < p.explode.r + m.r) hitMonster(m, p.dmg, {kb:40, fx:p.x, fy:p.y, burn:p.explode.burn, burnT:p.explode.burnT, silent:true});
 }
 function updateFx(dt){
@@ -5111,7 +5149,7 @@ function fxOne(f, dt){
     }
     if(f.kind === 'meteor' && f.t >= f.dur){
       sfx('meteorhit', f); G.shake = 6;
-      G.fx.push({kind:'boom', x:f.x, y:f.y - 10, r:f.r, t:0, dur:0.5, color:'#ffcd75', fxn:'boom_fire'});
+      G.fx.push({kind:'boom', x:f.x, y:f.y - 10, r:f.r, t:0, dur:f.big ? 0.65 : 0.5, color:'#ffcd75', fxn:f.big ? 'cataclysm_sc' : 'boom_fire'});   // twist: Cataclysm, its own blast
       burst(f.x, f.y, 60, ['#ef7d57', '#ffcd75', '#e43b44', '#fff6c2', '#5a2e22'], 160, 120, 1);
       hitProps(f.x, f.y, f.r); for(const m of G.M.monsters.slice()) if(Math.hypot(m.x - f.x, m.y - f.y) < f.r + m.r) hitMonster(m, f.dmg, {kb:f.big ? 110 : 70, fx:f.x, fy:f.y, stun:f.stun || 0.5});
       if(f.big){ G.shake = 9; ring(f.x, f.y, f.r*1.1, '#fff6c2', 0.5); }   // twist: Cataclysm
@@ -6086,7 +6124,7 @@ function drawTorchHD(t){ const X = t.x*TS + 8, Y = t.y*TS + 8;
   b.fillStyle = '#121016'; b.fillRect(X - 2.2, Y + 1.5, 4.4, 1.4); b.fillRect(X - 0.8, Y - 1, 1.6, 3);
   b.fillStyle = '#5a3c26'; b.fillRect(X - 0.9, Y - 4.5, 1.8, 4); b.fillStyle = '#2a1c14'; b.fillRect(X - 1.1, Y - 5, 2.2, 1.2);
   drawFlameHD(X, Y - 5, t.seed || t.x); }
-const FX_MAN = {"arcane":[null,160,108,4,0.664,0.5],"fireball":[null,192,125,4,0.673,0.5],"blood":["blood.webp",160,81,4,0.746,0.5],"shadow":["shadow.webp",160,116,4,0.636,0.5],"acidball":["acidball.webp",160,81,4,0.748,0.5],"knife":[null,96,30,1,0.5,0.5],"arrow":["arrow.webp",128,42,1,0.5,0.5],"meteor_sc":["meteor_sc.webp",320,124,8,0.83,0.52,1,8],"boom_fire":[null,256,223,8,0.5,0.5],"boom_acid":["boom_acid.webp",256,247,8,0.5,0.988],"spark":["spark.webp",128,125,4,0.5,0.5],"slash":[null,192,131,4,0.5,0.5],"whirl":[null,288,278,8,0.5,0.5],"nova":[null,345,201,8,0.5,0.5],"sing":[null,320,220,8,0.5,0.5],"cuts":[null,190,192,8,0.5,0.5],"shock":[null,320,165,8,0.5,0.5],"cry":[null,320,214,8,0.5,0.63],"smoke":[null,224,212,8,0.5,0.988],"lvlup":["lvlup.webp",148,256,8,0.5,0.99],"gacid":["gacid.webp",413,247,4,0.5,0.5,1.1971],"gtime":["gtime.webp",414,275,4,0.5,0.5,1.1965],"splat":["splat.webp",121,128,12,0.5,0.5],"bracket":["bracket.webp",66,160,1,0.5,0.5],"flame":["flame.webp",67,96,8,0.5,0.988],"gice":["gice.webp",826,494,1,0.5,0.5,1.1971],"whirl_sc":["whirl_sc.webp",384,252,16,0.502,0.496,1,8],"blossom_sc":["blossom_sc.webp",384,262,16,0.502,0.474,1,8],"fireball_sc":["fireball_sc.webp",256,148,16,0.832,0.512,1.35,8],"boom_fire_sc":["boom_fire_sc.webp",384,384,11,0.498,0.495,0.85,8],"nova_sc":["nova_sc.webp",448,447,9,0.5,0.507,1,8],"shock_sc":["shock_sc.webp",384,275,15,0.499,0.497,1,8],"smoke_sc":["smoke_sc.webp",288,288,12,0.506,0.9,1,8],"lava_sc":["lava_sc.webp",448,318,12,0.499,0.499,1.1,8],"arcane_sc":["arcane_sc.webp",224,96,16,0.749,0.508,1.7,8],"blink_sc":["blink_sc.webp",320,320,10,0.498,0.498,1,8],"sing_sc":["sing_sc.webp",416,270,16,0.498,0.498,1,8],"cry_sc":["cry_sc.webp",448,304,14,0.504,0.513,1,8],"wrath_sc":["wrath_sc.webp",224,398,15,0.485,0.797,1,8],"holy_sc":["holy_sc.webp",320,211,16,0.507,0.51,1,8],"cuts_sc":["cuts_sc.webp",256,252,14,0.492,0.494,1,8],"venom_sc":["venom_sc.webp",320,326,16,0.5,0.9,1,8],"slash_sc":["slash_sc.webp",288,282,5,0.516,0.501,1,5],"knife_sc":["knife_sc.webp",160,21,1,0.553,0.5,1.584,1]};
+const FX_MAN = {"arcane":[null,160,108,4,0.664,0.5],"fireball":[null,192,125,4,0.673,0.5],"blood":["blood.webp",160,81,4,0.746,0.5],"shadow":["shadow.webp",160,116,4,0.636,0.5],"acidball":["acidball.webp",160,81,4,0.748,0.5],"knife":[null,96,30,1,0.5,0.5],"arrow":["arrow.webp",128,42,1,0.5,0.5],"meteor_sc":["meteor_sc.webp",320,124,8,0.83,0.52,1,8],"boom_fire":[null,256,223,8,0.5,0.5],"boom_acid":["boom_acid.webp",256,247,8,0.5,0.988],"spark":["spark.webp",128,125,4,0.5,0.5],"slash":[null,192,131,4,0.5,0.5],"whirl":[null,288,278,8,0.5,0.5],"nova":[null,345,201,8,0.5,0.5],"sing":[null,320,220,8,0.5,0.5],"cuts":[null,190,192,8,0.5,0.5],"shock":[null,320,165,8,0.5,0.5],"cry":[null,320,214,8,0.5,0.63],"smoke":[null,224,212,8,0.5,0.988],"lvlup":["lvlup.webp",148,256,8,0.5,0.99],"gacid":["gacid.webp",413,247,4,0.5,0.5,1.1971],"gtime":["gtime.webp",414,275,4,0.5,0.5,1.1965],"splat":["splat.webp",121,128,12,0.5,0.5],"bracket":["bracket.webp",66,160,1,0.5,0.5],"flame":["flame.webp",67,96,8,0.5,0.988],"gice":["gice.webp",826,494,1,0.5,0.5,1.1971],"whirl_sc":["whirl_sc.webp",384,252,16,0.502,0.496,1,8],"blossom_sc":["blossom_sc.webp",384,262,16,0.502,0.474,1,8],"fireball_sc":["fireball_sc.webp",256,148,16,0.832,0.512,1.35,8],"boom_fire_sc":["boom_fire_sc.webp",384,384,11,0.498,0.495,0.85,8],"nova_sc":["nova_sc.webp",448,447,9,0.5,0.507,1,8],"shock_sc":["shock_sc.webp",384,275,15,0.499,0.497,1,8],"smoke_sc":["smoke_sc.webp",288,288,12,0.506,0.9,1,8],"lava_sc":["lava_sc.webp",448,318,12,0.499,0.499,1.1,8],"arcane_sc":["arcane_sc.webp",224,96,16,0.749,0.508,1.7,8],"blink_sc":["blink_sc.webp",320,320,10,0.498,0.498,1,8],"sing_sc":["sing_sc.webp",416,270,16,0.498,0.498,1,8],"cry_sc":["cry_sc.webp",448,304,14,0.504,0.513,1,8],"wrath_sc":["wrath_sc.webp",224,398,15,0.485,0.797,1,8],"holy_sc":["holy_sc.webp",320,211,16,0.507,0.51,1,8],"cuts_sc":["cuts_sc.webp",256,252,14,0.492,0.494,1,8],"venom_sc":["venom_sc.webp",320,326,16,0.5,0.9,1,8],"slash_sc":["slash_sc.webp",288,282,5,0.516,0.501,1,5],"knife_sc":["knife_sc.webp",160,21,1,0.553,0.5,1.584,1],"wave_sc":["wave_sc.webp",384,216,13,0.506,0.517,1,8],"wall_sc":["wall_sc.webp",320,282,16,0.494,0.503,1,8],"rally_sc":["rally_sc.webp",256,338,14,0.503,0.9,1,8],"tempest_sc":["tempest_sc.webp",384,264,16,0.5,0.49,1,8],"gale_sc":["gale_sc.webp",448,343,16,0.498,0.499,1,8],"lastcry_sc":["lastcry_sc.webp",448,329,12,0.499,0.492,1,8],"dread_sc":["dread_sc.webp",448,343,13,0.497,0.519,1,8],"inferno_sc":["inferno_sc.webp",384,384,11,0.498,0.498,0.85,8],"seek_sc":["seek_sc.webp",256,114,16,0.891,0.662,1.35,8],"shatter_sc":["shatter_sc.webp",320,321,12,0.498,0.5,1,8],"blink2_sc":["blink2_sc.webp",320,320,16,0.497,0.5,1,8],"shower_sc":["shower_sc.webp",256,82,16,0.889,0.689,1,8],"cataclysm_sc":["cataclysm_sc.webp",448,448,16,0.502,0.498,0.85,8],"vanish_sc":["vanish_sc.webp",288,290,10,0.503,0.494,1,8],"mark_sc":["mark_sc.webp",192,192,16,0.5,0.498,1,8],"lifeblood_sc":["lifeblood_sc.webp",320,402,14,0.508,0.9,1,8],"plague_sc":["plague_sc.webp",288,288,12,0.502,0.505,1,8],"bleedbloom_sc":["bleedbloom_sc.webp",384,281,16,0.5,0.5,1,8],"knifebloom_sc":["knifebloom_sc.webp",384,244,16,0.5,0.502,1,8]};
 // ---- ChatGPT effects (batch 11, hd/fx.py): FX_MAN[name] = [file, frame w, frame h, frames, anchor x, anchor y] (anchor as a fraction of the frame;
 // w and h are the PC file's frame: drawFx reads the frame size from the picture itself, and only the shape from these)
 const FXI = {};
@@ -6096,10 +6134,17 @@ const FXI = {};
 // FX_GROW: the new rings grow from s0 of their width to full over the first g of their life (the old strips drew the growth into their frames).
 // The new strips are frames in a grid: FX_MAN[n][7] frames a row. lava_sc, holy_sc, blink_sc, venom_sc, wrath_sc and meteor_sc (the Meteor,
 // 2026-11-30) are drawn by name where they go.
+// The twists' own effects (2026-12-04, Mathis: "make sure that all the alternative skills of each skill have different effects"; SpriteCook,
+// tools_fx_sc.py, art_src/fx_sc/twists): wave_sc Shockwave, wall_sc Shield Wall, rally_sc Rally, tempest_sc Iron Tempest, gale_sc Pulling Gale,
+// lastcry_sc Lasting Cry, dread_sc Dread, inferno_sc Inferno, seek_sc Seeking Flame, shatter_sc Shatter, blink2_sc Second Blink, shower_sc
+// Meteor Shower, cataclysm_sc Cataclysm, vanish_sc Vanish, mark_sc Death Mark, plague_sc Plague, lifeblood_sc Lifeblood, bleedbloom_sc
+// Bleeding Bloom, knifebloom_sc Bloom of Knives; Venom Fan's and Second Fan's knives are the knife tinted green and violet (TWIST_KNIFE)
 const FX_SCN = {whirl:'whirl_sc', shock:'shock_sc', fireball:'fireball_sc', boom_fire:'boom_fire_sc', nova:'nova_sc', smoke:'smoke_sc',
   arcane:'arcane_sc', sing:'sing_sc', cry:'cry_sc', cuts:'cuts_sc', slash:'slash_sc', knife:'knife_sc'};
-const FX_SCLOOP = {whirl_sc:24, blossom_sc:24, fireball_sc:16, arcane_sc:16, sing_sc:12, lava_sc:8, holy_sc:14};
-const FX_GROW = {shock_sc:[0.35, 0.45], nova_sc:[0.3, 0.45], boom_fire_sc:[0.35, 0.4], smoke_sc:[0.25, 0.45], cry_sc:[0.3, 0.5], blink_sc:[0.3, 0.4]};   // (SpriteCook's bursts start at full size)
+const FX_SCLOOP = {whirl_sc:24, blossom_sc:24, fireball_sc:16, arcane_sc:16, sing_sc:12, lava_sc:8, holy_sc:14,
+  wall_sc:12, tempest_sc:24, gale_sc:16, seek_sc:16, shower_sc:16, mark_sc:10, bleedbloom_sc:24, knifebloom_sc:24};   // the twists' loops (2026-12-04)
+const FX_GROW = {shock_sc:[0.35, 0.45], nova_sc:[0.3, 0.45], boom_fire_sc:[0.35, 0.4], smoke_sc:[0.25, 0.45], cry_sc:[0.3, 0.5], blink_sc:[0.3, 0.4],
+  lastcry_sc:[0.3, 0.5], dread_sc:[0.3, 0.5], inferno_sc:[0.35, 0.4], cataclysm_sc:[0.35, 0.4], blink2_sc:[0.3, 0.4], shatter_sc:[0.3, 0.4], vanish_sc:[0.3, 0.45], plague_sc:[0.3, 0.45], wave_sc:[0.5, 0.3]};   // (SpriteCook's bursts start at full size)
 function fxImg(n){ const m = FX_MAN[n]; if(!m || !m[0] || RES <= 1) return null; let im = FXI[n]; if(!im){ im = FXI[n] = new Image(); im.src = 'assets/fx/' + m[0]; } return im.complete && im.naturalWidth ? im : null; }
 // frame i of effect n with its anchor at (x, y), w world px wide (height keeps the frame's shape), turned by ang, faded by alpha
 // a copy of strip n tinted: '#rrggbb' multiplies (the pale slash and whirlwind take the oil or skill color), 'hue:#rrggbb' keeps the art's light and dark but takes the color's hue
@@ -6113,8 +6158,8 @@ function fxTint(n, color){ const im = fxImg(n); if(!im) return null; const k = n
 const FX_AF = {
   gtime:[[0.4986, 0.4978], [0.487, 0.5022], [0.5217, 0.4978], [0.4927, 0.5022]]};
 function drawFx(n, i, x, y, w, ang = 0, alpha = 1, tint = null, mirror = false, g = b){
-  if(FX_SCN[n]){ const s = FX_SCN[n], gr = FX_GROW[s]; i = FX_SCLOOP[s] ? G.time*FX_SCLOOP[s] : i*FX_MAN[s][3]/FX_MAN[n][3]; n = s;   // the SpriteCook remake
-    if(gr){ const p = Math.min(1, Math.max(0, i/FX_MAN[n][3])/gr[1]); w *= gr[0] + (1 - gr[0])*(1 - (1 - p)*(1 - p)); } }
+  if(FX_SCN[n]){ const s = FX_SCN[n]; i = FX_SCLOOP[s] ? G.time*FX_SCLOOP[s] : i*FX_MAN[s][3]/FX_MAN[n][3]; n = s; }   // the SpriteCook remake
+  { const gr = FX_GROW[n]; if(gr && !FX_SCLOOP[n]){ const p = Math.min(1, Math.max(0, i/FX_MAN[n][3])/gr[1]); w *= gr[0] + (1 - gr[0])*(1 - (1 - p)*(1 - p)); } }   // (also for the twists' bursts, asked for by their own names)
   if(FX_SCLOOP[n]) i = i % FX_MAN[n][3];
   const im = tint ? fxTint(n, tint) : fxImg(n); if(!im) return false; const m = FX_MAN[n], fw = m[1], fh = m[2], f = Math.max(0, Math.min(m[3] - 1, Math.floor(i))); w *= m[6] || 1; const h = w*fh/fw;   // m[6]: a frame with a wider margin (the faded ground effects) draws that much wider
   const af = FX_AF[n] && FX_AF[n][f], ax = af ? af[0] : m[4], ay = af ? af[1] : m[5], cols = m[7] || m[3];   // m[7]: frames a row (the SpriteCook grids)
@@ -6476,7 +6521,7 @@ function placeLight(x, y, w, h){   // world px from the screen's corner -> CSS p
 // the Settings size); on a phone the HUD and the controls are drawn at --uis times their size (layoutTouch places them to match)
 function setUIVars(){ const coarse = matchMedia('(pointer:coarse)').matches, s = GFX.uis || 1, st = document.documentElement.style;
   st.setProperty('--ui', coarse ? 1 : Math.max(0.6, Math.min(3, Math.max(1, Math.min(2, Math.round(innerHeight/900*4)/4))*s)));
-  st.setProperty('--uis', coarse ? s : 1); }
+  st.setProperty('--uis', coarse ? s*(GFX.padSmall || 1) : 1); }   // a controller in use: the touch buttons smaller (GFX.padSmall, set by hud.js padGuide; render.js runs before hud.js loads)
 function resize(){
   const q = new URLSearchParams(location.search).get('res'), touch = matchMedia('(pointer:coarse)').matches, dev = window.devicePixelRatio || 1;
   // phones draw 1.25, 1.5 or 2 pixels per screen point (Low, Medium, High) and let the screen scale the picture up:
@@ -6840,16 +6885,19 @@ function render(){
   // projectiles
   for(const p of G.projs){
     const pa = Math.atan2(p.vy, p.vx), pf = G.time*12 % 4;
-    if(p.kind === 'knife' && drawFx('knife', 0, p.x, p.y, 9, p.ang ?? pa)) continue;
+    if(p.kind === 'knife' && drawFx('knife', 0, p.x, p.y, 9, p.ang ?? pa, 1, p.psn ? 'hue:#a7f070' : p.fan2 ? 'hue:#b98cff' : null)) continue;   // twists: Venom Fan, Second Fan
     if(p.kind === 'shard' && drawFx('knife', 0, p.x, p.y, 8, p.ang ?? pa, 1, 'hue:#bfefff')) continue;
     if(p.kind === 'arrow' && drawFx('arrow', 0, p.x, p.y, 12, pa)) continue;
     if(p.kind === 'bolt' && drawFx('arcane', pf, p.x, p.y, 15, pa)) continue;
-    if(p.kind === 'fire' && drawFx('fireball', pf, p.x, p.y, 20, pa)) continue;
+    if(p.kind === 'fire' && p.seek && drawFx('seek_sc', G.time*FX_SCLOOP.seek_sc, p.x, p.y, 20, pa)) continue;   // twist: Seeking Flame, a blue spirit flame
+    if(p.kind === 'fire' && drawFx('fireball', pf, p.x, p.y, p.inf ? 26 : 20, pa, 1, p.inf ? 'hue:#e43b44' : null)) continue;   // twist: Inferno, bigger and crimson
     if(p.kind === 'orb'){ const n = p.color === '#a7f070' ? 'acidball' : p.color === '#b98cff' ? 'shadow' : p.color === '#e43b44' ? 'blood' : p.color === '#ffe14d' ? 'arcane' : null; if(n && drawFx(n, pf, p.x, p.y, 13, pa, 1, n === 'arcane' ? 'hue:#ffe14d' : null)) continue; }   // lightning (Vessa's bolts): the arcane bolt in yellow
     if(p.kind === 'knife'){ b.save(); b.translate(Math.round(p.x), Math.round(p.y)); b.rotate(p.ang); b.fillStyle = '#14121c'; b.fillRect(-4, -2, 8, 3); b.fillStyle = '#e8e4d8'; b.fillRect(-3, -1, 6, 1); b.restore(); }
     else if(p.kind === 'arrow'){ const a = Math.atan2(p.vy, p.vx); b.save(); b.translate(Math.round(p.x), Math.round(p.y)); b.rotate(a); b.fillStyle = '#8a4836'; b.fillRect(-5, 0, 8, 1); b.fillStyle = '#e8e4d8'; b.fillRect(3, -1, 2, 3); b.restore(); }
     else { pcircle(b, p.x, p.y, p.r + 1, '#14121c'); pcircle(b, p.x, p.y, p.r, p.color); pcircle(b, p.x - 1, p.y - 1, Math.max(1, p.r - 2), '#fff6e0'); }
   }
+  // twist: Death Mark (Shadow Step), a crimson sigil turning over the marked one's head while it lasts
+  if(RES > 1 && fxImg('mark_sc')) for(const m of G.M.monsters) if(m.mark > 0 && !m.dead) drawFx('mark_sc', G.time*FX_SCLOOP.mark_sc, m.x, m.y - (m.boss ? 40 : 22) - m.r*1.4, m.boss ? 20 : 14, 0, 0.9*Math.min(1, m.mark/0.4, (5 - m.mark)/0.2));
   // air fx: in front of the walls behind them, but a bottom wall in front of where one stands hides its lower part (wallFront)
   for(const f of G.fx){ const cl = M.isTown ? null : wallFront(M, cx, cy, airFoot(f)); if(cl){ b.save(); b.clip(cl); } airFx(f); if(cl) b.restore(); }
   // ultimate visuals (air layer)
@@ -6870,7 +6918,9 @@ function render(){
   // spin visuals
   for(const P of party()){ const scl = P.spin && !M.isTown ? wallFront(M, cx, cy, [P.x, P.y, P.spin.r*1.15 + 6]) : null; if(scl){ b.save(); b.clip(scl); }
   const bl = P.spin && P.spin.blades && fxImg('blossom_sc');   // Death Blossom: its own crimson storm (SpriteCook), else the Whirlwind tinted red
-  if(P.spin && (bl ? drawFx('blossom_sc', G.time*24, P.x, P.y - 4, P.spin.r*2.1, 0, 0.95) : drawFx('whirl', G.time*16 % 8, P.x, P.y - 4, P.spin.r*2.1, 0, 0.9, P.spin.blades ? P.spin.color : null))){}
+  const tw = P.spin && (P.spin.bleed ? 'bleedbloom_sc' : P.spin.ring ? 'knifebloom_sc' : P.spin.tempest ? 'tempest_sc' : null);   // twists: Bleeding Bloom, Bloom of Knives, Iron Tempest
+  if(P.spin && P.spin.pull) drawFx('gale_sc', G.time*FX_SCLOOP.gale_sc, P.x, P.y - 2, 170, 0, 0.5*Math.min(1, P.spin.t/0.25, (P.spin.dur - P.spin.t)/0.3));   // twist: Pulling Gale, the wind swirling in round the blades
+  if(P.spin && ((tw && drawFx(tw, G.time*FX_SCLOOP[tw], P.x, P.y - 4, P.spin.r*2.1, 0, 0.95)) || (bl ? drawFx('blossom_sc', G.time*24, P.x, P.y - 4, P.spin.r*2.1, 0, 0.95) : drawFx('whirl', G.time*16 % 8, P.x, P.y - 4, P.spin.r*2.1, 0, 0.9, P.spin.blades ? P.spin.color : null)))){}
   else if(P.spin){ const S = P.spin; for(let k = 0; k < (S.blades ? 6 : 3); k++){ const a = G.time*(S.blades ? 18 : 14) + k/(S.blades ? 6 : 3)*Math.PI*2; const rr = S.r*0.8; b.fillStyle = S.color; b.fillRect(Math.round(P.x + Math.cos(a)*rr) - 1, Math.round(P.y - 6 + Math.sin(a)*rr*0.7) - 1, 3, 3); } b.globalAlpha = 0.25; pring(b, P.x, P.y - 4, S.r*0.85, S.color, 2); b.globalAlpha = 1; }
   if(scl) b.restore(); }
   // particles
@@ -6890,7 +6940,7 @@ function render(){
   // the falling meteor burns, so it is drawn over the darkness (it often falls past unlit walls): on the top layer
   if(fxImg('meteor_sc') && G.fx.some(f => f.kind === 'meteor')){ ctx.save(); ctx.setTransform(zoom, 0, 0, zoom, -cx*zoom, -cy*zoom); ctx.imageSmoothingEnabled = true;
     for(const f of G.fx) if(f.kind === 'meteor'){ const k = Math.min(1, f.t/f.dur), w = (f.big ? 60 : f.r < 50 ? 26 : 36)*1.25;   // meteor_sc: SpriteCook (8 frames of flickering fire, 12 a second)
-      drawFx('meteor_sc', Math.floor(G.time*12) % 8, f.x - (1 - k)*90, f.y - 6 - (1 - k)*220, w, 1.18, 1, null, false, ctx); } ctx.restore(); }
+      if(!(f.shower && drawFx('shower_sc', G.time*FX_SCLOOP.shower_sc, f.x - (1 - k)*90, f.y - 6 - (1 - k)*220, 34, 1.18, 1, null, false, ctx))) drawFx('meteor_sc', Math.floor(G.time*12) % 8, f.x - (1 - k)*90, f.y - 6 - (1 - k)*220, w, 1.18, 1, null, false, ctx); } ctx.restore(); }   // twist: Meteor Shower, falling stars
   drawHiRes(cx, cy);
 }
 function drawFlameHD(X, Y, seed){
@@ -6955,11 +7005,12 @@ function drawBoonsUnder(P){
       glowEll(P.x, P.y, 12, 4.2, [[0, `rgba(255,96,44,${0.34*k})`], [0.7, `rgba(228,59,68,${0.16*k})`], [1, 'rgba(228,59,68,0)']]);
       b.lineWidth = 0.55; b.strokeStyle = `rgba(255,140,70,${(0.5 + 0.25*Math.sin(t*5))*k})`; b.beginPath(); b.ellipse(P.x, P.y, 9.5, 3.3, 0, 0, 7); b.stroke();
       b.fillStyle = `rgba(255,214,140,${0.85*k})`; for(let i = 0; i < 6; i++){ const a = t*0.9 + i*1.0472; b.fillRect(P.x + Math.cos(a)*9.5 - 0.45, P.y + Math.sin(a)*3.3 - 0.45, 0.9, 0.9); }   // sparks riding the ring
-    } else if(bf.id === 'cry'){   // War Cry: a crimson glow under his feet, a ring around it, and star-like glints turning on the ring
-      glowEll(P.x, P.y, 17, 5.8, [[0, `rgba(255,80,64,${(0.42 + 0.1*Math.sin(t*6))*k})`], [0.55, `rgba(228,59,68,${0.22*k})`], [1, 'rgba(228,59,68,0)']]);
-      b.lineWidth = 0.6; b.strokeStyle = `rgba(255,110,96,${(0.55 + 0.25*Math.sin(t*4))*k})`; b.beginPath(); b.ellipse(P.x, P.y, 11.5, 3.9, 0, 0, 7); b.stroke();
+    } else if(bf.id === 'cry'){   // War Cry: a crimson glow under his feet, a ring around it, and star-like glints turning on the ring (twist: Lasting Cry, gold)
+      const gd = bf.gold, C1 = gd ? '255,196,70' : '255,80,64', C2 = gd ? '232,160,40' : '228,59,68', C3 = gd ? '255,214,110' : '255,110,96', C4 = gd ? '255,240,200' : '255,220,200';
+      glowEll(P.x, P.y, 17, 5.8, [[0, `rgba(${C1},${(0.42 + 0.1*Math.sin(t*6))*k})`], [0.55, `rgba(${C2},${0.22*k})`], [1, `rgba(${C2},0)`]]);
+      b.lineWidth = 0.6; b.strokeStyle = `rgba(${C3},${(0.55 + 0.25*Math.sin(t*4))*k})`; b.beginPath(); b.ellipse(P.x, P.y, 11.5, 3.9, 0, 0, 7); b.stroke();
       for(let i = 0; i < 5; i++){ const a = -t*1.3 + i*1.2566, gx = P.x + Math.cos(a)*11.5, gy = P.y + Math.sin(a)*3.9, tw = (0.55 + 0.45*Math.sin(t*9 + i*2))*k;
-        b.fillStyle = `rgba(255,220,200,${tw})`; b.fillRect(gx - 0.35, gy - 1.3, 0.7, 2.6); b.fillRect(gx - 1.3, gy - 0.35, 2.6, 0.7); }   // little four-pointed stars
+        b.fillStyle = `rgba(${C4},${tw})`; b.fillRect(gx - 0.35, gy - 1.3, 0.7, 2.6); b.fillRect(gx - 1.3, gy - 0.35, 2.6, 0.7); }   // little four-pointed stars
     } else if(bf.id === 'speed'){
       glowEll(P.x, P.y, 11, 3.8, [[0, `rgba(80,225,255,${0.22*k})`], [1, 'rgba(80,225,255,0)']]);
       b.lineWidth = 0.7; for(let i = 0; i < 3; i++){ const a0 = t*7 + i*2.0944; b.strokeStyle = `rgba(90,232,255,${0.75*k})`; b.beginPath(); b.ellipse(P.x, P.y - 0.4, 10, 3.4, 0, a0, a0 + 1.25); b.stroke(); }
@@ -6972,7 +7023,8 @@ function drawBoonsUnder(P){
 }
 function drawBoonsOver(P){
   if(!P.buffs || RES <= 1) return; const t = G.time;
-  { const vb = P.buffs.find(bf => bf.id === 'venom'), age = vb ? vb.dur - vb.t : 9; if(age < 0.9 && fxImg('venom_sc')) drawFx('venom_sc', age/0.9*FX_MAN.venom_sc[3], P.x, P.y + 3, 54); }   // Venom Coat: the poison swirls up round her as she coats the blades
+  { const vb = P.buffs.find(bf => bf.id === 'venom'), age = vb ? vb.dur - vb.t : 9; const vn = twistOn('venom', 'b', P) && fxImg('lifeblood_sc') ? 'lifeblood_sc' : 'venom_sc'; if(age < 0.9 && fxImg(vn)) drawFx(vn, age/0.9*FX_MAN[vn][3], P.x, P.y + 3, 54); }   // twist: Lifeblood, green and red ribbons
+  { const wb = P.buffs.find(bf => bf.id === 'wall'); if(wb) drawFx('wall_sc', G.time*FX_SCLOOP.wall_sc, P.x, P.y - 9, 44, 0, 0.5*Math.min(1, (wb.dur - wb.t)/0.2, wb.t/0.5)); }   // twist: Shield Wall, a dome of light round him   // Venom Coat: the poison swirls up round her as she coats the blades
   let tr = BOON_TRAIL.get(P); const fast = P.buffs.find(bf => bf.id === 'speed');
   if(fast){ if(!tr){ tr = []; BOON_TRAIL.set(P, tr); } tr.push({x:P.x, y:P.y, t}); while(tr.length && (tr[0].t < t - 0.2 || tr[0].t > t)) tr.shift(); }
   else if(tr) tr.length = 0;
@@ -7246,7 +7298,7 @@ function drawPlayer(P){
   b.globalAlpha = 1;
   drawBoonsOver(P);
   if(P.cast){ const k = P.cast.t/P.cast.dur; b.fillStyle = '#14121c'; b.fillRect(Math.round(P.x) - 12, Math.round(P.y) + 3, 24, 3); b.fillStyle = '#5fa8ff'; b.fillRect(Math.round(P.x) - 11, Math.round(P.y) + 4, Math.round(22*k), 1); }
-  if(P.buffs.find(b => b.id === 'cry') && R() < 0.4) G.parts.push({x:P.x + (R() - 0.5)*14, y:P.y - R()*20, vx:0, vy:-20, life:0.5, max:0.5, c:'#e43b44', g:0, s:1});
+  { const cb = P.buffs.find(b => b.id === 'cry'); if(cb && R() < 0.4) G.parts.push({x:P.x + (R() - 0.5)*14, y:P.y - R()*20, vx:0, vy:-20, life:0.5, max:0.5, c:cb.gold ? '#ffcd75' : '#e43b44', g:0, s:1}); }
   if(P.buffs.find(b => b.id === 'venom') && R() < 0.3) G.parts.push({x:P.x + (R() - 0.5)*14, y:P.y - 10, vx:0, vy:10, life:0.5, max:0.5, c:'#a7f070', g:30, s:1});
   if(P.imbue && R() < 0.35) G.parts.push({x:P.x + P.face*7 + (R() - 0.5)*6, y:P.y - 9 - R()*8, vx:(R() - 0.5)*8, vy:-16, life:0.45, max:0.45, c:OILS[P.imbue.k].color, g:0, s:1});
 }
@@ -7624,10 +7676,10 @@ function drawHiRes(cx, cy){
   ctx.globalAlpha = 1;
   // interact prompt (desktop)
   const o = near;
-  if(o && !isTouch && !UI.noHud){ const [sx, sy] = ws(o.x, o.y + 10); ctx.font = `${fs}px VT323, monospace`; const s = `${coop() ? 'P1 ' : ''}${p1PadMode() ? '✕' : '[E]'} ${interactLabel(o)}`; ctx.lineWidth = Z; ctx.strokeStyle = '#05040a'; ctx.strokeText(s, sx, sy); ctx.fillStyle = '#f4f4f4'; ctx.fillText(s, sx, sy); }
+  if(o && !isTouch && !UI.noHud){ const [sx, sy] = ws(o.x, o.y + 10); ctx.font = `${fs}px VT323, monospace`; const s = `${coop() ? 'P1 ' : ''}${p1PadMode() ? padG('X') : '[E]'} ${interactLabel(o)}`; ctx.lineWidth = Z; ctx.strokeStyle = '#05040a'; ctx.strokeText(s, sx, sy); ctx.fillStyle = '#f4f4f4'; ctx.fillText(s, sx, sy); }
   // co-op: the second hero's prompt, and who has fallen
   if(coop() && G.state === 'play' && !uiBlocking()){ const H = G.heroes[1], o2 = H.down > 0 ? null : asHero(H, nearestInteract);
-    if(o2){ const [sx, sy] = ws(o2.x, o2.y + (o2 === o ? 19 : 10)); ctx.font = `${fs}px VT323, monospace`; const t2 = `P2 ✕ ${interactLabel(o2)}`; ctx.lineWidth = Z; ctx.strokeStyle = '#05040a'; ctx.strokeText(t2, sx, sy); ctx.fillStyle = HERO_COL[1]; ctx.fillText(t2, sx, sy); } }
+    if(o2){ const [sx, sy] = ws(o2.x, o2.y + (o2 === o ? 19 : 10)); ctx.font = `${fs}px VT323, monospace`; const t2 = `P2 ${padG('X')} ${interactLabel(o2)}`; ctx.lineWidth = Z; ctx.strokeStyle = '#05040a'; ctx.strokeText(t2, sx, sy); ctx.fillStyle = HERO_COL[1]; ctx.fillText(t2, sx, sy); } }
   for(const h of party()) if(h.down > 0){ const [sx, sy] = ws(h.x, h.y - 30); ctx.font = `bold ${Math.round(fs*1.05)}px VT323, monospace`; const t3 = h.revive > 0 ? `Reviving ${Math.round(h.revive*100)}%` : `${h.name} has fallen · stand beside them`; ctx.lineWidth = Z; ctx.strokeStyle = '#05040a'; ctx.strokeText(t3, sx, sy); ctx.fillStyle = h.revive > 0 ? '#a7f070' : '#ff8a8a'; ctx.fillText(t3, sx, sy); }
 }
 
@@ -7876,7 +7928,7 @@ function layoutTouch(){
   const atk = $('atk'); let r = atk.getBoundingClientRect();
   if(!r.width && atk.classList.contains('hide')){ atk.style.visibility = 'hidden'; atk.classList.remove('hide'); r = atk.getBoundingClientRect(); atk.classList.add('hide'); atk.style.visibility = ''; }   // in Palli the attack button is hidden: measure where it would be (the skills were left unplaced and piled up in the top-left corner)
   if(!r.width) return; TOUCH.placed = true;
-  const z = GFX.uis || 1, W = innerWidth, H = innerHeight, cx = r.left + r.width/2, cy = r.top + r.height/2, sk = TOUCH.sk*z;   // every size and gap times the interface size
+  const z = (GFX.uis || 1)*(GFX.padSmall || 1), W = innerWidth, H = innerHeight, cx = r.left + r.width/2, cy = r.top + r.height/2, sk = TOUCH.sk*z;   // every size and gap times the interface size
   const [a0, a1] = TOUCH.arc, step = (a1 - a0)*Math.PI/180/(SLOT_COUNT - 1), R = Math.max(r.width/2 + sk/2 + 10*z, (sk + 6*z)/(2*Math.sin(step/2)));
   [...$('skills').children].forEach((el, i) => {
     const a = a0*Math.PI/180 + i*step; el.style.left = Math.round(cx + R*Math.cos(a) - sk/2) + 'px'; el.style.top = Math.round(cy + R*Math.sin(a) - sk/2) + 'px';
@@ -7910,6 +7962,19 @@ function layoutTouch(){
   else { act.style.right = Math.round(W - (cx - R - sk/2 - 8*z)) + 'px'; act.style.bottom = Math.round(H - (cy - 40*z)) + 'px'; }
   document.body.classList.toggle('upright', upright);
 }
+// Controller guide (Mathis 2026-12-05): with a controller in use (an iPad or a phone with a pad, or a PC), the on-screen buttons
+// shrink to PAD_SHRINK and each shows the controller button that does the same thing (PlayStation names, or Xbox / Nintendo ones
+// when the controller says it is one: coop.js padKind). Settings > Controller guide turns the labels and the shrinking off.
+const PAD_SHRINK = 0.72;
+const PG_MAP = [['atk', 'R2'], ['dodgeb', 'O'], ['act', 'X'], ['potH', 'DOWN'], ['potM', 'UP'], ['hpf', 'DOWN'], ['mpf', 'UP'], ['oilb', 'RIGHT'], ['bMap', 'LEFT'], ['bInv', 'OPT'], ['bMenu', 'CREATE'], ['bPortal', 'PORTAL']];
+function padGuideOn(){ return UI.padGuide !== false && typeof p1PadMode === 'function' && p1PadMode(); }
+function padGuide(){
+  const on = padGuideOn(), k = on ? PAD.kind || 'ps' : ''; if(UI.pgKey === k) return; UI.pgKey = k;
+  document.body.classList.toggle('padguide', on);
+  for(const [id, b] of PG_MAP){ const el = $(id); if(!el) continue; if(on) el.dataset.pg = ({UP:'D↑', DOWN:'D↓', LEFT:'D←', RIGHT:'D→'})[b] || padG(b); else delete el.dataset.pg; }
+  GFX.padSmall = isTouch && on ? PAD_SHRINK : 1; if(isTouch){ setUIVars(); TOUCH.placed = false; }
+}
+function padGuideRow(after){ return `<div class="row" style="justify-content:space-between;margin:10px 0"><span>Controller guide<div class="sub" style="font-size:14px">${isTouch ? 'With a controller in use, the on-screen buttons shrink and each shows the controller button that does the same' : 'With a controller in use, the potions, oils and menu buttons show the controller button for each'}</div></span><button class="btn sm" onclick="UI.padGuide=UI.padGuide===false;saveSettings();padGuide();${after}">${UI.padGuide === false ? 'Off' : 'On'}</button></div>`; }
 function showHUD(on){ if(!on) hideSkillTip(); $('hud').classList.toggle('hide', !on); UI.dirty = true; TOUCH.placed = false; }
 // hovering a skill on the bar shows what it does, its rank (with any +skills from gear) and its numbers
 function hideSkillTip(){ const t = $('sktip'); if(t) t.remove(); }
@@ -8052,6 +8117,7 @@ let minimapT = 0;
 function updateHUD(dt){
   if(G.heroes && G.P !== G.heroes[0]) return asHero(G.heroes[0], () => updateHUD(dt));   // the main belt always shows the host
   const P = G.P, M = G.M; if(!P || !M) return;
+  padGuide();
   if(isTouch && !TOUCH.placed) layoutTouch();   // (re)place the phone controls once the HUD can be measured
   // and again whenever the attack button they are all placed around has moved, or a control ended up off the screen. A phone's browser can
   // still be settling its size when the game first measures (2026-11-15: on Mathis's iPhone the Roll, skill and Talk buttons were placed
@@ -8071,7 +8137,7 @@ function updateHUD(dt){
   updateOilButton(P);
   setSty($('xp').firstElementChild, 'width', (P.lvl >= LEVEL_CAP ? 100 : 100*P.xp/xpNeed(P.lvl)).toFixed(1) + '%');
   const C = CLASSES[P.cls];
-  if(UI.glyph !== p1PadMode()){ UI.glyph = p1PadMode(); [...$('skills').children].forEach((el, i) => { const k = el.querySelector('.key'); if(k) k.textContent = UI.glyph ? PAD_GLYPH[i] : bindKey('s' + (i + 1)); }); }   // controller buttons on the belt once a pad is in use
+  if(UI.glyph !== (p1PadMode() ? PAD.kind || 'ps' : '')){ UI.glyph = p1PadMode() ? PAD.kind || 'ps' : ''; [...$('skills').children].forEach((el, i) => { const k = el.querySelector('.key'); if(k) k.textContent = UI.glyph ? PAD_GLYPH[i] : bindKey('s' + (i + 1)); }); }   // controller buttons on the belt once a pad is in use
   [...$('skills').children].forEach((el, n) => {
     const id = (P.slots || [])[n], sk = slotSkill(P, id);
     if(el.dataset.id !== (sk ? id : '')){ UI.dirty = true; return; }   // the bar changed under us: rebuild next frame
@@ -8794,9 +8860,9 @@ function renderSaves(){
   return panelShell('Load Hero', h + '</div>');
 }
 function renderSettings(){
-  return panelShell('Settings', `${setRows('game')}${gfxRow('refreshPanel()')}${shadeRow('refreshPanel()')}${zoomRow()}${uiRow()}${hudRow()}<div>Music volume</div><input type="range" min="0" max="100" value="${Math.round(AU.musicVol*100)}" oninput="setVolumes(this.value/100, AU.sfxVol);saveSettings()"><div style="margin-top:10px">Sound effects volume</div><input type="range" min="0" max="100" value="${Math.round(AU.sfxVol*100)}" oninput="setVolumes(AU.musicVol, this.value/100);saveSettings();sfx('hit')"><div style="margin-top:10px">Narration volume</div><input type="range" min="0" max="100" value="${Math.round(VO.vol*100)}" oninput="setVoiceVol(this.value/100);saveSettings()"><div class="row" style="margin-top:14px"><button class="btn" onclick="UI.panel=G.state==='play'?'menu':null;if(UI.panel)refreshPanel();else closePanel()">Back</button></div>`);
+  return panelShell('Settings', `${setRows('game')}${gfxRow('refreshPanel()')}${shadeRow('refreshPanel()')}${zoomRow()}${uiRow()}${hudRow()}${padGuideRow('refreshPanel()')}<div>Music volume</div><input type="range" min="0" max="100" value="${Math.round(AU.musicVol*100)}" oninput="setVolumes(this.value/100, AU.sfxVol);saveSettings()"><div style="margin-top:10px">Sound effects volume</div><input type="range" min="0" max="100" value="${Math.round(AU.sfxVol*100)}" oninput="setVolumes(AU.musicVol, this.value/100);saveSettings();sfx('hit')"><div style="margin-top:10px">Narration volume</div><input type="range" min="0" max="100" value="${Math.round(VO.vol*100)}" oninput="setVoiceVol(this.value/100);saveSettings()"><div class="row" style="margin-top:14px"><button class="btn" onclick="UI.panel=G.state==='play'?'menu':null;if(UI.panel)refreshPanel();else closePanel()">Back</button></div>`);
 }
-function saveSettings(){ stSet('md_settings', JSON.stringify({m:AU.musicVol, s:AU.sfxVol, v:VO.vol, mini:UI.miniOn, gq:GFX.q, us:GFX.uis, sh:GFX.sh, cz:GFX.cz, ms:UI.mapShow, ma:UI.mapAlpha, mo:UI.mapOver, mz:UI.mapZoom, kb:BIND, tr:UI.trailerOn})); }
+function saveSettings(){ stSet('md_settings', JSON.stringify({m:AU.musicVol, s:AU.sfxVol, v:VO.vol, mini:UI.miniOn, gq:GFX.q, us:GFX.uis, sh:GFX.sh, cz:GFX.cz, ms:UI.mapShow, ma:UI.mapAlpha, mo:UI.mapOver, mz:UI.mapZoom, kb:BIND, tr:UI.trailerOn, pg:UI.padGuide !== false})); }
 // Interface size: 70% to 130% (past that the phone's controls run out of room); the label follows the slider, the size changes when it is let go (on a PC the menus resize with it)
 function uiRow(){ const p = Math.round((GFX.uis || 1)*100);
   return `<div style="margin-top:10px">Interface size <span class="sub">(${p}%)</span><div class="sub" style="font-size:14px">${isTouch ? 'The buttons, skills, potions and flasks' : 'The bars, buttons and menus'}</div></div><input type="range" min="70" max="130" step="5" value="${p}" oninput="this.previousElementSibling.querySelector('.sub').textContent='('+this.value+'%)'" onchange="setUISize(this.value/100)">`; }
@@ -8821,7 +8887,7 @@ function shadeRow(after){ if(GFX.touch) return '';   // a phone's lighting follo
   return `<div class="row" style="justify-content:space-between;margin:10px 0"><span>Lighting<div class="sub" style="font-size:14px">${sub}</div></span><button class="btn sm" ${can ? '' : 'disabled'} onclick="setShade((GFX.sh+1)%3);${after}">${['Classic', 'Shadows', 'Full'][lv]}</button></div>`; }
 function setShade(v){ GFX.sh = v; SHADE.cap = 2; SHADE.hold = 240; SHADE.seen = SHADE.slow = 0; saveSettings(); UI.dirty = true; }
 function loadSettings(){ try{ const s = JSON.parse(stGet('md_settings')); if(s){ AU.musicVol = s.m; AU.sfxVol = s.s; if(s.v != null) VO.vol = s.v; if(s.mini !== undefined) UI.miniOn = s.mini;
-    if(s.ms) UI.mapShow = s.ms; if(s.ma != null) UI.mapAlpha = s.ma; if(s.mo != null) UI.mapOver = s.mo; if(s.mz != null) UI.mapZoom = s.mz; if(s.tr != null) UI.trailerOn = s.tr;
+    if(s.ms) UI.mapShow = s.ms; if(s.ma != null) UI.mapAlpha = s.ma; if(s.mo != null) UI.mapOver = s.mo; if(s.mz != null) UI.mapZoom = s.mz; if(s.tr != null) UI.trailerOn = s.tr; if(s.pg != null) UI.padGuide = !!s.pg;
     if(s.kb) for(const a in BIND_DEFAULT) if(Array.isArray(s.kb[a])) BIND[a] = [s.kb[a][0] || null, s.kb[a][1] || null];
     if(s.us) GFX.uis = clamp(+s.us || 1, 0.7, 1.3);
     if(s.cz && +s.cz !== GFX.cz){ GFX.cz = clamp(+s.cz || 1, 1, 2); resize(); }
@@ -9323,12 +9389,12 @@ function showMainMenu(){
   if(!STORE.ready){ screen(`<div id="logoSlot"${MV.failed ? ' class="fail"' : ''}><h1 class="logo txtlogo">Malformed<span>Depths</span></h1></div><div id="stLoading" class="tag" style="margin-top:28px">Loading your heroes…</div>`, 'title'); menuScene('title'); return; }   // store.js calls back when the saves are in
   const anySave = Array.from({length:HERO_SLOTS}, (_, s) => loadSlot(s)).some(Boolean);
   const intro = MV.firstMenu; MV.firstMenu = false;
-  screen(`<div id="logoSlot"${MV.failed ? ' class="fail"' : ''}><h1 class="logo txtlogo">Malformed<span>Depths</span></h1></div><div class="mbtns${intro ? ' intro' : ''}">
-    ${anySave ? '<button class="btn gold" onclick="menuContinue()">Continue</button>' : ''}<button class="btn${anySave ? '' : ' gold'}" onclick="showSlots(\'new\')">New Game</button><button class="btn" onclick="showSlots(\'load\')">Load Game</button>${isTouch ? '' : '<button class="btn" onclick="showCoop()">Couch Co-op</button>'}<button class="btn" onclick="showGallery()">Gallery</button><button class="btn" onclick="showMenuSettings()">Settings</button><button class="btn" onclick="showQuit()">Quit</button></div>${STORE.note ? `<div class="sub" style="margin-top:12px;max-width:330px;text-align:center">${esc(STORE.note)}</div>` : ''}`, 'title');
+  screen(`<div id="logoSlot"${MV.failed ? ' class="fail"' : ''}><h1 class="logo txtlogo">Malformed<span>Depths</span></h1></div><div class="mbtns plq${intro ? ' intro' : ''}"><i class="mcap l"></i>
+    ${anySave ? '<button class="btn gold" onclick="menuContinue()">Continue</button>' : ''}<button class="btn${anySave ? '' : ' gold'}" onclick="showSlots(\'new\')">New Game</button><button class="btn" onclick="showSlots(\'load\')">Load Game</button>${isTouch ? '' : '<button class="btn" onclick="showCoop()">Couch Co-op</button>'}<button class="btn" onclick="showGallery()">Gallery</button><button class="btn" onclick="showMenuSettings()">Settings</button><button class="btn" onclick="showQuit()">Quit</button><i class="mcap r"></i></div><div class="mver">v${GAME_VER}${DEMO ? ' · Free demo' : ''}</div>${STORE.note ? `<div class="sub" style="margin-top:12px;max-width:330px;text-align:center">${esc(STORE.note)}</div>` : ''}`, 'title');
   menuScene('title'); playMusic('menu');
 }
 function menuContinue(){ auInit(); let best = -1, bt = 0; for(let s = 0; s < HERO_SLOTS; s++){ const d = loadSlot(s); if(d && d.time > bt){ bt = d.time; best = s; } } if(best >= 0) startLoaded(best); }
-function showMenuSettings(){ auInit(); menuScene('dim'); UI.rebind = null; screen(`<h2 class="st">Settings</h2><div style="width:min(360px,86vw)">${setRows('menu')}<div class="row" style="justify-content:space-between;margin:0 0 10px"><span>Trailer when the game starts</span><button class="btn sm" onclick="UI.trailerOn=!UI.trailerOn;saveSettings();showMenuSettings()">${UI.trailerOn ? 'On' : 'Off'}</button></div><div>Music volume</div><input type="range" min="0" max="100" value="${Math.round(AU.musicVol*100)}" oninput="setVolumes(this.value/100, AU.sfxVol);saveSettings()"><div style="margin-top:12px">Sound effects volume</div><input type="range" min="0" max="100" value="${Math.round(AU.sfxVol*100)}" oninput="setVolumes(AU.musicVol, this.value/100);saveSettings();sfx('hit')"><div style="margin-top:12px">Narration volume</div><input type="range" min="0" max="100" value="${Math.round(VO.vol*100)}" oninput="setVoiceVol(this.value/100);saveSettings()">${gfxRow('showMenuSettings()')}${uiRow()}<div class="row" style="margin-top:18px"><button class="btn" onclick="showMainMenu()">Back</button></div></div>`); }
+function showMenuSettings(){ auInit(); menuScene('dim'); UI.rebind = null; screen(`<h2 class="st">Settings</h2><div style="width:min(360px,86vw)">${setRows('menu')}<div class="row" style="justify-content:space-between;margin:0 0 10px"><span>Trailer when the game starts</span><button class="btn sm" onclick="UI.trailerOn=!UI.trailerOn;saveSettings();showMenuSettings()">${UI.trailerOn ? 'On' : 'Off'}</button></div><div>Music volume</div><input type="range" min="0" max="100" value="${Math.round(AU.musicVol*100)}" oninput="setVolumes(this.value/100, AU.sfxVol);saveSettings()"><div style="margin-top:12px">Sound effects volume</div><input type="range" min="0" max="100" value="${Math.round(AU.sfxVol*100)}" oninput="setVolumes(AU.musicVol, this.value/100);saveSettings();sfx('hit')"><div style="margin-top:12px">Narration volume</div><input type="range" min="0" max="100" value="${Math.round(VO.vol*100)}" oninput="setVoiceVol(this.value/100);saveSettings()">${gfxRow('showMenuSettings()')}${uiRow()}${padGuideRow('showMenuSettings()')}<div class="row" style="margin-top:18px"><button class="btn" onclick="showMainMenu()">Back</button></div></div>`); }
 function showQuit(){ menuScene('dim'); screen(`<h1 class="logo" style="font-size:clamp(36px,10vw,70px)">Farewell, vessel.</h1><div class="tag">Your progress is saved. You can close the game now.<br>The depths will wait for you.</div><div class="row" style="justify-content:center"><button class="btn" onclick="showMainMenu()">Back to Main Menu</button>${isTouch ? '' : '<button class="btn red" onclick="window.close()">Close the game</button>'}</div>`); playMusic('menu'); }
 function showSlots(mode){
   auInit(); sfx('click'); menuScene('dim');
@@ -9577,7 +9643,7 @@ function helpKeys(){
     + row(k2('inv'), 'Bag') + row(k('char'), 'Character') + row(k('skills'), 'Skill tree') + row(k('journal'), 'Journal') + row(k('map'), 'Full map') + row(k('overlay'), 'Map over the screen') + row(`Mouse wheel or ${k('zoom')}`, 'Zoom the camera in and out')
     + row('Esc', 'Pause menu, or close a window') + `<div class="sub" style="margin-top:6px">Change any key in Settings → Controls.</div>`;
 }
-function helpPad(){ return PAD_HELP.replace(/^Controller:\s*/, '').split(' · ').map(s => { const m = /^(.*?)\s+(move|aim|attack|dodge|talk.*|your five skill slots|health potion|mana potion|oils|map|town portal|bag.*|pause|in menus.*)$/.exec(s); return m ? `<div class="hrow"><span class="hk">${m[1]}</span><span>${m[2][0].toUpperCase() + m[2].slice(1)}</span></div>` : `<div class="hrow"><span></span><span>${s}</span></div>`; }).join(''); }
+function helpPad(){ return padHelp().replace(/^Controller:\s*/, '').split(' · ').map(s => { const m = /^(.*?)\s+(move|aim|attack|dodge|talk.*|your five skill slots|health potion|mana potion|oils|map|town portal|bag.*|pause|in menus.*)$/.exec(s); return m ? `<div class="hrow"><span class="hk">${m[1]}</span><span>${m[2][0].toUpperCase() + m[2].slice(1)}</span></div>` : `<div class="hrow"><span></span><span>${s}</span></div>`; }).join(''); }
 function helpTouch(){
   const row = (keys, what) => `<div class="hrow"><span class="hk">${keys}</span><span>${what}</span></div>`;
   return row('Drag anywhere on the left', 'Move') + row('Big round button', 'Attack (hold to keep swinging)') + row('Small round buttons', 'Your skills') + row('Roll / Dash / Slide', 'Dodge')
@@ -9956,7 +10022,7 @@ function treeDecoHTML(P){
   return h;
 }
 function treeHeadHTML(P){
-  const pts = P.skillPts, hint = isTouch && !(typeof PAD !== 'undefined' && PAD.seen) ? 'Drag to look round · pinch to zoom · tap a node' : p1PadMode() || (coop() && G.heroes.indexOf(P) === 1) ? 'Right stick moves · L2 / R2 zoom · ✕ picks a node' : 'Drag, WASD or the arrows to move · the wheel zooms · click a node';
+  const pts = P.skillPts, hint = isTouch && !(typeof PAD !== 'undefined' && PAD.seen) ? 'Drag to look round · pinch to zoom · tap a node' : p1PadMode() || (coop() && G.heroes.indexOf(P) === 1) ? `Right stick moves · ${padG('L2')} / ${padG('R2')} zoom · ${padG('X')} picks a node` : 'Drag, WASD or the arrows to move · the wheel zooms · click a node';
   return `<h2>${coopTag()}Tree of Aranya</h2><span class="tpts${pts > 0 ? '' : ' none'}">${pts > 0 ? `${pts} skill point${pts > 1 ? 's' : ''}` : 'No skill points'}</span>`
     + `<span class="thint">${UI.duo ? 'L1 / R1: Bag · Character · Skills' : hint}</span>`
     + `<button class="tbtn z" onclick="treeZoomBtn(this,-1)" title="Zoom out">−</button><button class="tbtn z" onclick="treeZoomBtn(this,1)" title="Zoom in">+</button><button class="tbtn z" onclick="treeFitBtn(this)" title="The whole tree">⤢</button><button class="tbtn x" onclick="closePanel()" title="Close">✕</button>`;
@@ -10325,8 +10391,18 @@ function coopTick(dt){
   }
 }
 // ---------- the second hero's corner of the screen ----------
+// Controller button names (2026-12-05): PlayStation by default; Xbox or Nintendo names when the controller's id says it is one.
+// PAD_GLYPH (the five skill slots) is kept up to date in place by padKind, so everything that shows it follows the controller in use.
+const GLYPHS = {
+  ps:{X:'✕', O:'○', SQ:'□', TRI:'△', L1:'L1', R1:'R1', L2:'L2', R2:'R2', OPT:'OPTIONS', CREATE:'CREATE', UP:'↑', DOWN:'↓', LEFT:'←', RIGHT:'→', PORTAL:'TOUCHPAD'},
+  xb:{X:'A', O:'B', SQ:'X', TRI:'Y', L1:'LB', R1:'RB', L2:'LT', R2:'RT', OPT:'MENU', CREATE:'VIEW', UP:'↑', DOWN:'↓', LEFT:'←', RIGHT:'→', PORTAL:'R3'},
+  sw:{X:'B', O:'A', SQ:'Y', TRI:'X', L1:'L', R1:'R', L2:'ZL', R2:'ZR', OPT:'+', CREATE:'−', UP:'↑', DOWN:'↓', LEFT:'←', RIGHT:'→', PORTAL:'R3'}};
 const PAD_GLYPH = ['□', '△', 'L1', 'R1', 'L2'];
-const PAD_HELP = 'Controller: left stick move · right stick aim · R2 or ✕ attack · ○ dodge · ✕ talk, open, pick up · □ △ L1 R1 L2 your five skill slots · D-pad ↓ health potion · ↑ mana potion · → oils · ← map · touchpad town portal · OPTIONS bag (L1/R1 switch pages) · CREATE pause · in menus: left stick or D-pad move, ✕ select, ○ back, right stick scroll';
+function padKindOf(id){ id = String(id || ''); return /xbox|xinput|microsoft|045e/i.test(id) ? 'xb' : /nintendo|pro controller|joy-?con|057e/i.test(id) ? 'sw' : 'ps'; }
+function padKind(){ const k = padKindOf((PAD.ids || {})[PAD.lastPad]); if(k !== PAD.kind){ PAD.kind = k; const g = GLYPHS[k]; PAD_GLYPH.splice(0, 5, g.SQ, g.TRI, g.L1, g.R1, g.L2); } return k; }
+function padG(b){ return GLYPHS[PAD.kind || 'ps'][b] || b; }
+function padHelp(){ const g = GLYPHS[PAD.kind || 'ps'];
+  return `Controller: left stick move · right stick aim · ${g.R2} or ${g.X} attack · ${g.O} dodge · ${g.X} talk, open, pick up · ${PAD_GLYPH.join(' ')} your five skill slots · D-pad ↓ health potion · ↑ mana potion · → oils · ← map · ${g.PORTAL}${PAD.kind === 'ps' || !PAD.kind ? ' or R3' : ''} town portal · ${g.OPT} bag (${g.L1}/${g.R1} switch pages) · ${g.CREATE} pause · in menus: left stick or D-pad move, ${g.X} select, ${g.O} back, right stick scroll`; }
 function p2HUD(){
   const el = $('p2hud'); if(!el) return;
   const on = coop() && G.state !== 'menu' && !!G.M; el.classList.toggle('hide', !on); if(!on) return;
@@ -10356,7 +10432,7 @@ function coopTag(){ if(!coop()) return ''; const i = G.heroes.indexOf(G.P); retu
 // Standard mapping (DualSense in Chrome/Edge): Cross 0, Circle 1, Square 2, Triangle 3, L1 4, R1 5, L2 6, R2 7, Create 8,
 // Options 9, L3 10, R3 11, D-pad 12-15 (up, down, left, right), PS 16, touchpad 17.
 const BTN = {X:0, O:1, SQ:2, TRI:3, L1:4, R1:5, L2:6, R2:7, CREATE:8, OPT:9, L3:10, R3:11, UP:12, DOWN:13, LEFT:14, RIGHT:15, PS:16, TOUCH:17};
-const PAD = {prev:{}, used:{}, p2:-1, kbmT:0, padT:-1, lastPad:-1, cur:{x:-1, y:-1, hot:null, sig:'', id:'padcur'}, cur2:{x:-1, y:-1, hot:null, sig:'', id:'padcur2'}};
+const PAD = {prev:{}, used:{}, ids:{}, kind:'ps', p2:-1, kbmT:0, padT:-1, lastPad:-1, cur:{x:-1, y:-1, hot:null, sig:'', id:'padcur'}, cur2:{x:-1, y:-1, hot:null, sig:'', id:'padcur2'}};
 addEventListener('pointermove', e => { if(e.pointerType === 'mouse' && e.isTrusted) PAD.kbmT = performance.now(); });
 addEventListener('pointerdown', e => { if(e.isTrusted) PAD.kbmT = performance.now(); });
 addEventListener('keydown', e => { PAD.kbmT = performance.now(); });
@@ -10370,7 +10446,7 @@ function readPads(){
     const b = Array.from(g.buttons, x => !!(x.pressed || x.value > 0.5)), prev = PAD.prev[g.index] || [], a = g.axes || [];
     const o = {i:g.index, b, eat:{}, ls:[dz(a[0] || 0), dz(a[1] || 0)], rs:[dz(a[2] || 0), dz(a[3] || 0)]};
     o.down = k => b[k] && !prev[k] && !o.eat[k]; out.push(o);
-    PAD.prev[g.index] = b;
+    PAD.prev[g.index] = b; PAD.ids[g.index] = g.id;
   }
   return out;
 }
@@ -10382,6 +10458,7 @@ function menuUp(){ return G.state !== 'play' || !!UI.panel || !!UI.dialog || $('
 function padFrame(dt){
   const pads = readPads(), now = performance.now();
   for(const p of pads) if(padUsed(p)){ PAD.padT = PAD.used[p.i] = now; PAD.lastPad = p.i; }
+  padKind();
   if(COOP.lobby) lobbyPads(pads);
   if(!pads.length){ cursorShow(false); cursorShow(false, PAD.cur2); return; }
   if(menuUp()){ for(const h of party()) clearPad(h); padMenu(pads, dt); return; }   // padMenu decides whose controller drives what
@@ -10417,7 +10494,7 @@ function padHero(h, pads, isHost, dt){
   if(dn(BTN.L2)) act(() => useSlot(4));
   if(dn(BTN.DOWN)) act(() => drinkPotion('hp'));
   if(dn(BTN.UP)) act(() => drinkPotion('mp'));
-  if(dn(BTN.TOUCH)) act(() => castTownPortal());
+  if(dn(BTN.TOUCH) || dn(BTN.R3)) act(() => castTownPortal());   // R3 too: Xbox and Nintendo pads have no touchpad
   if(dn(BTN.RIGHT)) act(() => openPanel('oils'));
   if(dn(BTN.LEFT)) act(() => openPanel('map'));
   if(dn(BTN.OPT)) act(() => openPanel('inv'));
@@ -10544,13 +10621,13 @@ function showCoop(){
 function coopSlotName(s){ const d = s == null ? null : loadSlot(s); return d ? `${esc(d.P.name)} · Lv ${d.P.lvl} ${CLASSES[d.P.cls].name}` : 'No hero chosen'; }
 function renderCoop(){
   const p = (n, s, pad) => `<div class="cp" style="border-color:${HERO_COL[n - 1]}"><h3 style="color:${HERO_COL[n - 1]}">Player ${n}</h3>`
-    + `<div class="sub">${n === 1 ? (COOP.p1pad >= 0 ? `Controller ${COOP.p1pad + 1}` : 'Keyboard & mouse (or any other controller)') : pad >= 0 ? `Controller ${pad + 1}` : '<span class="blink">Press ✕ on a second controller to join</span>'}</div>`
+    + `<div class="sub">${n === 1 ? (COOP.p1pad >= 0 ? `Controller ${COOP.p1pad + 1}` : 'Keyboard & mouse (or any other controller)') : pad >= 0 ? `Controller ${pad + 1}` : `<span class="blink">Press ${padG('X')} on a second controller to join</span>`}</div>`
     + `${s != null ? `<img src="${heroFace(loadSlot(s).P.cls, 2)}">` : '<div class="noh"></div>'}<div class="hn">${coopSlotName(s)}</div>`
     + `<button class="btn${s == null ? ' gold' : ''}" onclick="coopPick(${n})">${s == null ? 'Choose hero' : 'Change hero'}</button></div>`;
   screen(`<h2 class="st">Couch Co-op</h2><div class="sub" style="text-align:center;max-width:620px">Two heroes on one screen. Each player brings a hero from the save slots, and each hero keeps their own gear, levels and loot. Player 1's story and depths lead the way.</div>`
     + `<div class="coop2">${p(1, COOP.s1, COOP.p1pad)}${p(2, COOP.s2, COOP.p2pad)}</div>`
     + `<div class="row" style="margin-top:14px;justify-content:center"><button class="btn" onclick="COOP.lobby=false;showMainMenu()">Back</button><button class="btn gold" style="font-size:26px" onclick="coopStart()">Start</button></div>`
-    + `<div class="sub ctl">${PAD_HELP}</div>`);
+    + `<div class="sub ctl">${padHelp()}</div>`);
 }
 function lobbyPads(pads){
   if(COOP.pick || COOP.p2pad >= 0) return;
@@ -10577,7 +10654,7 @@ function coopMadeHero(slot, cls, name){
 function freshHero(P){ return P.lvl <= 1 && !P.done && !Object.keys(P.talked || {}).length; }
 function coopStart(){
   if(COOP.s1 == null || COOP.s2 == null){ toastScreen('Choose a hero for both players.'); sfx('error'); return; }
-  if(COOP.p2pad < 0){ toastScreen('Player 2: press ✕ on a second controller to join.'); sfx('error'); return; }
+  if(COOP.p2pad < 0){ toastScreen(`Player 2: press ${padG('X')} on a second controller to join.`); sfx('error'); return; }
   const d1 = loadSlot(COOP.s1), d2 = loadSlot(COOP.s2); if(!d1 || !d2) return;
   const fresh = freshHero(d1.P);
   PAD.p2 = COOP.p2pad; COOP.lobby = false; COOP.pick = 0;
@@ -10614,6 +10691,11 @@ MV.bgx = MV.bg.getContext('2d'); MV.fxx = MV.fx.getContext('2d');
 MV.img.onload = () => { MV.imgOK = true; }; MV.img.src = 'assets/menu_bg3.webp';
 MV.logo.onload = () => { MV.logoOK = true; }; MV.logo.onerror = () => { MV.failed = true; mvCheckFail(); }; MV.logo.src = 'assets/menu_logo.webp';
 MV.cracks.onload = () => { MV.cracksOK = true; }; MV.cracks.src = 'assets/menu_logo_cracks.webp';
+// the main menu's buttons: SpriteCook's carved stone plaques (tools_menu_ui.py; Mathis picked concept 3, 2026-12-05). The CSS in shell.html
+// reads them from these variables (set here so the web/phone builds get their WebP names), and each is loaded once now so hover never blinks.
+const MB_ART = {n:'mb_normal', h:'mb_hover', p:'mb_pressed', d:'mb_disabled', g:'mb_gold', gh:'mb_gold_hover', cl:'mb_cap_l', cr:'mb_cap_r', t:'mb_tag',
+  wn:'mb_w_normal', wh:'mb_w_hover', wp:'mb_w_pressed', wd:'mb_w_disabled', wg:'mb_wg', wgh:'mb_wg_hover'};   // (w*: the 9-slice plaques for the other menu screens)
+for(const [k, f] of Object.entries(MB_ART)){ const u = 'assets/ui/' + f + '.webp'; document.documentElement.style.setProperty('--mb-' + k, `url(${u})`); new Image().src = u; }
 
 // where the red cracks in the letters end (fractions of the lettering picture) and how much each one bleeds
 const MV_DRIPS = [[0.0283,0.3836,1.81],[0.1694,0.8745,2.0],[0.1971,0.7527,0.51],[0.205,0.8473,0.98],[0.2294,0.8036,0.99],[0.2512,0.72,0.75],[0.265,0.7036,0.49],[0.497,0.3473,1.33],[0.497,0.4582,0.66],[0.4984,0.1673,0.58],[0.5702,0.7727,1.03],[0.5906,0.8055,0.81],[0.8095,0.2182,0.54],[0.8102,0.8564,0.44],[0.8121,0.2909,1.06],[0.8167,0.3327,0.51],[0.8174,0.8364,0.6],[0.8214,0.8018,1.1],[0.8345,0.7582,1.04],[0.8484,0.7091,0.67],[0.9038,0.4255,1.02],[0.9117,0.4618,0.66],[0.915,0.4636,1.65],[0.9572,0.3582,1.05],[0.969,0.2964,0.51]];
@@ -10645,6 +10727,7 @@ function mvMakeClouds(){
 
 // mode: 'title' (main menu), 'dim' (other menu screens), 'off' (in game)
 function menuScene(mode){
+  $('screens').classList.toggle('mmenu', mode !== 'off');   // the menu screens' buttons are stone plaques too (shell.html #screens.mmenu)
   const els = [MV.bg, MV.fx, MV.vig];
   if(mode === 'off'){ if(MV.mode === 'off') return; MV.mode = 'off'; MV.shown = false; els.forEach(e => e.classList.add('hide')); return; }
   els.forEach(e => e.classList.remove('hide')); MV.mode = mode;
