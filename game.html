@@ -731,8 +731,11 @@ async function stWrite(k){
   } finally { STORE.busy[k] = false; }
 }
 function stFlush(){ if(STORE.cloud) for(const k in STORE.timer){ if(STORE.dirty[k]){ clearTimeout(STORE.timer[k]); stWrite(k); } } }
-addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') stFlush(); });
-addEventListener('pagehide', stFlush);
+// Leaving (the tab hidden or closed, a phone putting the browser away): the hero is saved first (core.js saveLeaving), then whatever
+// waits goes to the cloud at once
+function stLeave(){ try{ saveLeaving(); }catch(e){} stFlush(); }
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') stLeave(); });
+addEventListener('pagehide', stLeave);
 function stFail(code){
   if(STORE.failed) return; STORE.failed = true;
   const msg = code === 'quota_exceeded' ? 'Cloud saves are full. Your progress is still kept on this phone.' : 'Could not reach cloud saves. Your progress is still kept on this phone for now.';
@@ -779,17 +782,33 @@ setTimeout(stInit, 0);
 // ---- Report a bug / share an idea. Each report is posted to Mathis's Google Form (its answers fill a Google Sheet that Claude reads).
 // REPORT.form: the form's /formResponse address; REPORT.f: the entry ids of its questions. Empty = not wired yet: reports wait on the device.
 const REPORT = {form:'https://docs.google.com/forms/d/e/1FAIpQLScxkx9EH5JrIl3sv-kmJCeBhfmK7VFl6_9q2C7KEp91dp3fpg/formResponse', f:{kind:'entry.1266972860', text:'entry.559001655', contact:'entry.927686679', info:'entry.1743785591'}};
-const GAME_VER = '0.1.79';
+const GAME_VER = '0.1.80';
 const ERRLOG = [];
 window.addEventListener('error', e => { ERRLOG.push(String(e.message || e).slice(0, 160) + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '')); if(ERRLOG.length > 5) ERRLOG.shift(); });
+// A picture that isn't there (undefined/null) is skipped instead of stopping the whole frame, and where it was asked for goes to ERRLOG
+// (2026-12-06, Mathis: a red "Failed to execute 'drawImage'" flashed on the PC build as Palli loaded). DRAWMISS: how many, and from where.
+// The same for anything else that can't be drawn (not a picture at all, a picture that failed to load, an empty canvas): that one
+// picture is left out and noted, and the rest of the frame is drawn (2026-12-06: the hero's saved picture record stopped every frame).
+const DRAWMISS = {n:0, at:[]};
+(() => { const P = CanvasRenderingContext2D.prototype, d = P.drawImage;
+  const miss = what => { DRAWMISS.n++; if(DRAWMISS.at.length >= 5) return;
+    const at = String(new Error().stack || '').split('\n').slice(3, 5).map(l => l.trim().replace(/^at /, '').replace(/\(?(file|https?):.*\//, '(')).join(' < ');
+    if(!DRAWMISS.at.includes(at)){ DRAWMISS.at.push(at); ERRLOG.push(what + ': ' + at); if(ERRLOG.length > 5) ERRLOG.shift(); console.warn('drawImage: ' + what + ' at ' + at); } };
+  P.drawImage = function(im){ if(im == null){ miss('no picture'); return; }
+    try{ return d.apply(this, arguments); }catch(e){ miss('bad picture (' + (e && e.name) + ')'); } }; })();
 
 // ---------------- play stats (2026-12-04, Mathis) ----------------
 // Anonymous counts sent to Umami Cloud (no cookies, no names, nothing personal): how many people play, on what device, which class,
 // how far they get, what kills them, how long they stay, and any crash. Reports reach Mathis in the "Track site visitors and game stats" thread.
 // STATS.site empty = off; our own testing builds (with cheats) never send. Nothing here can stop or slow the game: every send is fire-and-forget and errors are swallowed.
 const STATS = {url:'https://cloud.umami.is/api/send', site:'0efb3c4c-000b-46e7-a01e-fd124e40e118', seen:{}, t0:Date.now(), sent:0, max:400};
-const STATS_BUILD = typeof BUILD_TAG !== 'undefined' ? BUILD_TAG : typeof DEMO_BUILD !== 'undefined' ? 'site' : location.protocol === 'file:' ? 'pc' : 'phone';
-function statOn(){ return !!STATS.site && !CHEAT && navigator.onLine !== false && !/^(localhost|127\.)/.test(location.hostname); }
+const STATS_BUILD = typeof BUILD_TAG !== 'undefined' ? BUILD_TAG : typeof DEMO_BUILD !== 'undefined' ? 'site' : location.protocol === 'file:' && typeof ICON_PACK === 'undefined' ? 'pc' : 'phone';   // (ICON_PACK: only the phone build has it, build.py)
+// Only real play is counted (2026-12-06: every run of our own tests on a build without cheats was sent as a visitor). Nothing is sent
+// from a browser driven by a script (navigator.webdriver: the test tools set it). A page opened as a file reports only when it is the
+// PC game or a tagged build (build.py --tag: a tester's PC zip): the demo's or the phone's page opened from a folder is one of us
+// looking at a build, not a player.
+function statOn(){ return !!STATS.site && !CHEAT && navigator.onLine !== false && !navigator.webdriver && (location.protocol !== 'file:' || STATS_BUILD === 'pc' || typeof BUILD_TAG !== 'undefined')
+  && !/^(localhost|127\.)/.test(location.hostname); }
 function stat(name, data, last){
   if(!statOn() || STATS.sent >= STATS.max) return; STATS.sent++;   // a cap per visit, so a stuck loop can't eat the monthly allowance
   const d = Object.assign({ver:GAME_VER, build:STATS_BUILD, device:(matchMedia('(pointer:coarse)').matches ? 'phone' : 'pc')}, data || {});
@@ -876,7 +895,8 @@ const OPENING = [
   {shot:'waking', text:"You awaken in a house of reeds and lantern light. You don't remember your name, or how you came to be here.\n\nAn old man watches over you."}];
 const INTRO_TEXT = "You awaken on the bank of a river. Cold water laps at your fingers.\n\nYou don't remember your name, or how you came to be here. Only the sound of the water, and a voice humming a song you almost know...\n\nAn old man waits beneath a tree by the river.";
 // Mathis's script (2026-11-18), recorded by her voice actress: the potions are their own page, where her manner changes
-const KARMARA_INTRO = "Hah! The river spits out anybody these days. I'm Karmara. For twenty years I been doin' this shit. Forging weapons for anybody wanna go down The Rift. Ever since that hole opened, everyone want blades.\n\nBring me yo broken gear, I'll put it together. You got the coin, I got the steel. Got any junk? I'll buy it.";
+const KARMARA_INTRO = "Hah! The river spits out anybody these days. I'm Karmara. For twenty years I been doin' this shit. Forging weapons for anybody wanna go down The Rift. Ever since that hole opened, everyone want blades.";
+const KARMARA_INTRO_B = "Bring me yo broken gear, I'll put it together. You got the coin, I got the steel. Got any junk? I'll buy it.";
 const KARMARA_INTRO2 = "Here, take these potions. Can't have you dying down there.";
 // 2026-11-17 (Mathis): once Nightmare is open, Karmara has learned to move the power in heroic steel. She shows it with a gift; Imbue opens.
 const KARMARA_IMBUE = "Hold up. I've been working on something while you were down in the red dark.\n\nThe power in heroic steel sits on the metal like heat on a blade, and heat can be moved. I can draw it off a piece now and lay a different one in its place.\n\nYou'll want that. Wear two pieces with the same power and only one ever counts.\n\nHere. I made this one to prove it to myself. It's yours. Bring me any heroic piece and I'll imbue it with whatever you need.";
@@ -1052,6 +1072,10 @@ const THEME_MONS = {
   void:['horror','wraith','cultist','spitter','fleshling'],
   throne:['horror','wraith','cultist','cultist']
 };
+// Who brings whom: the monsters a boss or a monster calls, hatches or bursts into (sim.js bossAI and the egg, core.js killMonster). The free
+// demo's folder holds only the pictures of what its depths can show (core.js demoWorld, build.py), so a monster made in code MUST be
+// named here under whoever makes it: t_fix_demo.js reads the code and fails if one is missing.
+const MON_BRINGS = {aldren:['skeleton'], khala:['skeleton'], broodmother:['fleshling', 'egg'], egg:['fleshling'], bloated:['fleshling'], vessa:['cultist'], ilvaroth:['horror', 'wraith']};
 const ELITE_MODS = [
   {id:'swift',    name:'Swift',    color:'#7df9ff'},
   {id:'hulking',  name:'Hulking',  color:'#ef7d57'},
@@ -1928,11 +1952,13 @@ SND_MAN.vessa_laugh = [[7, 0, 2728], [7, 2978, 2798], [7, 6026, 2554]];   // sof
 // Eight greetings for when the hero walks up (the last is "What you need?"), and her first-meeting speech in two parts
 // ("Hah! The river spits out..." to "I'll buy it.", then "Here, take these potions...", its own page)
 SND_MAN.karmara_greet = [[8,0,710],[8,910,730],[8,1840,810],[8,2850,710],[8,3760,750],[8,4710,1070],[8,5980,810],[8,6990,970]];
-SND_MAN.karmara_intro1 = [[8,8160,18420]]; SND_MAN.karmara_intro2 = [[8,26780,3440]];
+SND_MAN.karmara_intro1 = [[8,8160,10990]]; SND_MAN.karmara_intro1b = [[8,19150,7430]]; SND_MAN.karmara_intro2 = [[8,26780,3440]];   // intro1 split at her pause before "Bring me yo broken gear" (2026-12-06)
 // General Hash's voice (2026-11-27, Mathis's own recording General_Hash_MD.mp4): sheet 'hash' (assets/sfx/md_sfx_hash.mp4, made by
 // tools_hash_vo.py: cut into his three lines, his mix kept, his speech at about -20 LUFS). First meeting page 1 ("Hello..." to
 // "You have my thanks."), page 2 ("My name is General Hash..."), and his line after that ("Back again. Good...")
 SND_MAN.hash_intro1 = [[12,0,15550]]; SND_MAN.hash_intro2 = [[12,15750,10600]]; SND_MAN.hash_again = [[12,26550,7200]];
+// his Vanish quest lines (2026-12-06, his second recording General_Hash_MD2.mp4, same sheet): offer, while active, turn-in
+SND_MAN.hash_scar_offer = [[12,33950,41800]]; SND_MAN.hash_scar_active = [[12,75950,13000]]; SND_MAN.hash_scar_done = [[12,89150,36450]];
 // <PALLI_SND>
 SND_MAN.b45_crow = [[14,100,800],[14,1150,780],[14,2180,800],[14,3230,800]];
 SND_MAN.b45_parakeet = [[14,4280,1600],[14,6130,1600],[14,7980,1600]];
@@ -3047,6 +3073,7 @@ function makeItem(ilvl, rarity, slot, cls){
     const C = CLASSES[cls], wt = rpick(C.weapons), B = WEAPON_BASES[wt];
     it.cls = cls; it.wtype = wt; base = weaponTierName(B, ilvl); it.speed = B.speed;
     it.min = Math.round((5 + ilvl*2.2)*B.mult*q*(0.9 + R()*0.2)); it.max = Math.round(it.min*(1.5 + R()*0.25));
+    if(wt === 'dagger') it.dw = DW_OK;   // made at today's strength: never scaled on a load (migrateItem)
     if(B.bonus) it.affixes.push({id:B.bonus, v:2 + Math.round(ilvl*0.4), implicit:true});
   } else if(slot === 'ring' || slot === 'amulet'){
     base = JEWELRY[slot][clamp(Math.floor(ilvl/13), 0, 3)];
@@ -3081,8 +3108,27 @@ function migrateItem(it){
   if(OLD_RARITY[it.rarity]) it.rarity = OLD_RARITY[it.rarity];
   if(!RARITY.find(r => r.id === it.rarity)) it.rarity = 'typical';
   it.plus = it.plus || 0; it.req = it.req || Math.max(1, (it.ilvl || 1) - 1);
-  if(it.wtype === 'dagger' && !it.dw){ it.dw = 1; it.min = Math.max(1, Math.round(it.min*0.65)); it.max = Math.max(it.min + 1, Math.round(it.max*0.65)); }   // daggers made before dual wielding
+  if(it.slot === 'weapon' && it.dw !== DW_OK && (it.wtype === 'dagger' || it.dw)) daggerFix(it);
   return it;
+}
+// The Rogue's daggers went to 0.65 of their old damage when he began carrying two (0.1.15, WEAPON_BASES). A dagger from before that
+// is scaled once, on a load. Until 2026-12-06 that was done by a mark (dw) that new daggers never got: every dagger made since
+// 0.1.15, already at 0.65, was cut by 0.65 again the first time its save was loaded (35% of its damage gone). Now:
+//  - a new dagger is marked DW_OK when it is made (makeItem; reforging into one), and a marked one is never touched;
+//  - a dagger the old game marked (dw 1) was cut on a load. If its damage is below anything its level and tier can roll, that cut
+//    was the mistake: it gets its damage back (so does a blade reforged out of such a dagger, which carries the mark along);
+//  - a dagger with no mark is one the old game made and never loaded: left as it is, unless its damage is above anything today's
+//    daggers roll (one from before 0.1.15, never loaded since): that one is scaled, once.
+// weaponRoll: a weapon's damage against the middle of what its level, tier and kind give. makeItem rolls 0.9 to 1.1; raising the
+// tier and reforging keep it; the mistaken cut left 0.59 to 0.72 (to 0.79 with rounding on the smallest blades, and 0.82 for one
+// level-2 dagger, which goes the hero's way); an old full-strength dagger is 1.28 or more.
+const DW_OK = 2, DW_CUT = 0.65;
+function weaponRoll(it){ const B = WEAPON_BASES[it.wtype]; return B && it.min > 0 ? it.min/((5 + (it.ilvl || 1)*2.2)*B.mult*rarityDef(it.rarity).mult) : 1; }
+function daggerFix(it){
+  const roll = weaponRoll(it);
+  if(it.dw === 1 && roll < 0.83){ it.min = Math.max(1, Math.round(it.min/DW_CUT)); it.max = Math.max(it.min + 1, Math.round(it.max/DW_CUT)); }   // cut by mistake: given back
+  else if(!it.dw && it.wtype === 'dagger' && roll > 1.26){ it.min = Math.max(1, Math.round(it.min*DW_CUT)); it.max = Math.max(it.min + 1, Math.round(it.max*DW_CUT)); }   // from before dual wielding
+  it.dw = DW_OK;
 }
 const upMul = it => 1 + 0.08*(it.plus || 0);
 const afMul = it => 1 + 0.03*(it.plus || 0);
@@ -3138,7 +3184,8 @@ function newPlayer(cls, name){
   return P;
 }
 function migratePlayer(P){
-  P.hurtAt = null; P.flash = 0; P.walk = 0; P.ult = null; P.dlog = []; P.dpots = []; delete P.recap; delete P.poisonBy; delete P.chillAt; delete P.snareAt; delete P.fullAt; P.waveAt = P.earthAt = P.stoneSkin = P.stoneSkinT = 0; delete P._stoneN;   // moment-to-moment state from the last session (its clock is gone)
+  P.hurtAt = null; P.flash = 0; P.walk = 0; P.ult = null; P.dlog = []; P.dpots = []; delete P.recap; delete P.poisonBy; delete P.chillAt; delete P.snareAt; delete P.fullAt; P.waveAt = P.earthAt = P.stoneSkin = P.stoneSkinT = 0; P.dodge = null; P.poisoned = P.poisonDur = 0;   // moment-to-moment state from the last session (its clock is gone)
+  for(const k in P) if(k[0] === '_') delete P[k]; delete P.silK;   // what the game kept for its own drawing (the last picture, light, shadow): never from a save (savedHero)
   P.v = 2; P.carbon = P.carbon || 0; P.oils = P.oils || {}; P.imbue = null;
   P.prog = P.prog || {breeze:P.done || 0, nightmare:0, malformed:0};
   DIFF_ORDER.forEach(d => { if(P.prog[d] === undefined) P.prog[d] = 0; });
@@ -3749,20 +3796,22 @@ function dropLoot(o, x, y){
   if(inLip(G.M, tx, ty)) ty = Math.floor(ty/TS)*TS - 1.5;   // never behind a bottom wall, where it would be hidden
   G.loot.push({...o, x:tx, y:ty, sx:x, sy:y, t:0, map:G.M});
 }
+// Co-op: what the heroes do together counts for both of them: a boss's fall, a quest's kill, what they unlock, the stairs (descend),
+// whoever struck the last blow or pressed the button. (2026-12-06: it all went to the acting hero alone, so the host, whose story the
+// Rift follows, got nothing when player 2 landed the last hit or took the stairs.)
 function bossDefeated(m){
-  const M = G.M, P = G.P, diff = curDiff();
-  P.bossKills[diff][m.type] = true;
+  const M = G.M, diff = curDiff();
+  for(const h of party()) h.bossKills[diff][m.type] = true;
   G.shake = 6;
   if(BOSS_DEATH[m.type]) toast(BOSS_DEATH[m.type], '#ffb0b0', 4);
   if(M.scar && typeof scarBossDefeated === 'function') scarBossDefeated(M, m);   // the Rift scar's last floor: no way down, a portal back up (scar.js)
   else if(!m.d.final){
-    setT(M, M.exit.x, M.exit.y, T_EXIT); M.art = renderMapArt(M); addStairsDown(M);
+    setT(M, M.exit.x, M.exit.y, T_EXIT); addStairsDown(M);
     toast('The way down is open.', '#ffcd75');
     bossBody(M, m, M.bossNote);
     playMusic('dungeon');
   } else {
-    P.wonDiff[diff] = true; P.prog[diff] = 10; P.done = Math.max(P.done, 10);
-    if(!P.won) P.won = true;
+    for(const h of party()){ h.wonDiff[diff] = true; h.prog[diff] = 10; h.done = Math.max(h.done, 10); h.won = true; }
     const open = () => { if(G.M !== M || M.objects.some(o => o.type === 'homeportal')) return; const at = homePortalSpot(M, m);
       M.objects.push({type:'homeportal', x:at.x, y:at.y}); ring(at.x, at.y - 12, 40, '#ffcd75', 0.6); burst(at.x, at.y - 12, 30, ['#fff6d8', '#ffcd75', '#f2a541'], 90, 60, 0.9); sfx('portal', at);
       toast('A way home opens where he fell. Gather what he left, then step through.', '#ffcd75', 5); };
@@ -3790,21 +3839,21 @@ function bossBody(M, m, note){
   if(note != null) o.note = note; M.objects.push(o);
 }
 function questBossDefeated(m){
-  const M = G.M, P = G.P, diff = curDiff(), q = QUESTS[m.type];
-  P.bossKills[diff][m.type] = true;
+  const M = G.M, diff = curDiff(), q = QUESTS[m.type]; let quest = false;
+  for(const h of party()){ h.bossKills[diff][m.type] = true; if(h.quests[m.type] === 'active'){ h.quests[m.type] = 'killed'; quest = true; } }   // (co-op: every hero who took the quest)
   G.shake = 6;
   if(BOSS_DEATH[m.type]) toast(BOSS_DEATH[m.type], '#ffb0b0', 4);
-  if(P.quests[m.type] === 'active'){ P.quests[m.type] = 'killed'; setTimeout(() => toast(`Quest: return to ${q.giverName} in Palli.`, '#ffcd75', 5), 1200); }
+  if(quest) setTimeout(() => toast(`Quest: return to ${q.giverName} in Palli.`, '#ffcd75', 5), 1200);
   bossBody(M, m, M.questNote);
   playMusic('dungeon');
   checkUnlocks(); saveGame();
 }
 function checkUnlocks(){
   if(DEMO) return;   // (the free demo is Breeze only)
-  const P = G.P, K = P.bossKills;
-  const unlock = d => { P.unlocked[d] = true; saveGame(); setTimeout(() => whenFree(() => { sfx('unlock'); showDialog('The Rift', UNLOCK_TEXT[d], [{label:'Continue', fn:closeDialog}], 'boss'); }), 2500); };
-  if(!P.unlocked.nightmare && K.breeze.khala && K.breeze.aldren) unlock('nightmare');
-  if(!P.unlocked.malformed && K.nightmare.asura && K.nightmare.broodmother) unlock('malformed');
+  for(const P of party()){ const K = P.bossKills, tell = P === host();   // (co-op: each hero by its own kills; the Rift speaks once, for the host, whose Rift it is)
+    const unlock = d => { P.unlocked[d] = true; saveGame(); if(tell) setTimeout(() => whenFree(() => { sfx('unlock'); showDialog('The Rift', UNLOCK_TEXT[d], [{label:'Continue', fn:closeDialog}], 'boss'); }), 2500); };
+    if(!P.unlocked.nightmare && K.breeze.khala && K.breeze.aldren) unlock('nightmare');
+    if(!P.unlocked.malformed && K.nightmare.asura && K.nightmare.broodmother) unlock('malformed'); }
 }
 function playerDie(){
   const P = G.P; if(G.state !== 'play' || P.down > 0) return;
@@ -4039,7 +4088,8 @@ function dodge(){
   const D = DODGE[P.cls] || DODGE.knight, m = Math.hypot(INPUT.mx, INPUT.my), ang = m > 0.2 ? Math.atan2(INPUT.my, INPUT.mx) : (P.face >= 0 ? 0 : Math.PI);
   const ease = P.cls === 'knight', v = D.dist/D.dur/(ease ? 0.7 : 1);   // the roll slows as it ends (average speed x0.7)
   P.dodge = {t:0, dur:D.dur, vx:Math.cos(ang)*v, vy:Math.sin(ang)*v, ang, kind:P.cls, ease, x0:P.x, y0:P.y, trail:[]};
-  P.dodgeCd = P.dodgeCdMax = DODGE_CD*(1 - 2*(P.d.stone ? P.d.stone.wind : 0))*(P.d.root && P.d.root.quick ? 0.8 : 1);   // roots: Quickening P.invuln = Math.max(P.invuln || 0, D.iframe); P.swing = null; P.spin = null;
+  P.dodgeCd = P.dodgeCdMax = DODGE_CD*(1 - 2*(P.d.stone ? P.d.stone.wind : 0))*(P.d.root && P.d.root.quick ? 0.8 : 1);   // roots: Quickening
+  P.invuln = Math.max(P.invuln || 0, D.iframe); P.swing = null; P.spin = null;   // nothing touches the hero for the first part of the dodge; a swing or spin under way is dropped (2026-12-06: this line sat inside the comment above since 0.1.65, so a dodge only moved the hero)
   if(Math.abs(Math.cos(ang)) > 0.2) P.face = Math.cos(ang) >= 0 ? 1 : -1;
   sfx(P.cls === 'knight' ? 'roll' : 'dodge'); uiDirty(); return true;
 }
@@ -4137,7 +4187,8 @@ function enterMap(M, x, y){
     if(M.stoneSpot && !M.stoneLaid && party().some(h => !h.aranya)){ M.stoneLaid = true; G.loot.push({item:makeStone(null, 'typical'), x:M.stoneSpot.x, y:M.stoneSpot.y, sx:M.stoneSpot.x, sy:M.stoneSpot.y, t:1, map:M, first:true}); }
   }
   if(M.out && typeof outEnter === 'function') outEnter(M, prev);   // the Outskirts' packs come back (core.js outRefill)
-  if(!M.art) M.art = renderMapArt(M);
+  if(!M.art) M.art = {width:M.w*TS, height:M.h*TS};   // a floor's size, as Palli and the Outskirts have it. (The old pixel picture of the whole floor was still made here, 3 to 7 MB for each floor kept, and again when a boss fell: it has not been shown since 2026-11-26.)
+  placeTidy(M);   // the place left behind lets go of its ground (render.js)
   { const a = statArea(M); statOnce('area:' + a, 'area', Object.assign({area:a}, statHero())); }
   computeFOV(M, P.x, P.y, 10);
   G.cam.x = P.x; G.cam.y = P.y; G.bossSeen = false; G.questSeen = false; G.activeBoss = null;
@@ -4177,7 +4228,7 @@ function useOutShrine(o){
   saveGame();
 }
 function goDungeon(L, diff){
-  diff = diff || 'breeze'; G.depthMaps = [];                       // a new descent from the Rift starts fresh depths
+  diff = diff || 'breeze'; L = demoDepth(L); G.depthMaps = [];                       // a new descent from the Rift starts fresh depths
   const M = depthMap(L, diff);
   G.portal = null;
   enterMap(M, M.start.x, M.start.y);
@@ -4193,6 +4244,7 @@ function usePortalBack(){
 // the depths you leave by the stairs stay as you left them (monsters, chests, loot), so you can climb back up
 function keepDepth(M){ if(!M || M.isTown) return; G.depthMaps = (G.depthMaps || []).filter(m => m !== M); G.depthMaps.push(M); while(G.depthMaps.length > 3) G.depthMaps.shift(); }
 function depthMap(L, diff){
+  L = demoDepth(L);
   const kept = (G.depthMaps || []).find(m => !m.scar && m.level === L && m.diff === diff); if(kept) return kept;
   const P = G.P, key = diff + '_' + L; if(!P.seeds[key]) P.seeds[key] = (Math.random()*1e9) >>> 0;
   return genDungeon(L, P.seeds[key], diff);
@@ -4200,12 +4252,19 @@ function depthMap(L, diff){
 // the free demo (build.py --demo): Palli, the story so far and Depths 1-3 (Khala and Captain Aldren; Mathis 2026-12-04, Depth 1 before).
 // Depth 3's stairs down end the demo. Breeze only: Nightmare and Malformed stay for the full game, and so do the Outskirts.
 const DEMO_LAST = 3;
+// What the demo can show: its depths' realms, and their monsters (each realm's pack, the boss, the quest's boss, and whoever those bring
+// along). build.py --demo runs this very line to leave every other monster's, boss's and realm's pictures out of the demo's folder, and
+// in the demo only these monsters are fetched ahead of time (render.js artLater). Keep it on one line: build.py finds it by its name.
+function demoWorld(){ const mons = new Set(), themes = new Set(), add = t => { if(!t || mons.has(t)) return; mons.add(t); (MON_BRINGS[t] || []).forEach(add); }; for(const lv of LEVELS.slice(0, DEMO_LAST)){ themes.add(lv.theme); THEME_MONS[lv.theme].forEach(add); add(lv.boss); add(lv.quest); } return {mons:[...mons], themes:[...themes]}; }
+// The demo never makes a floor past its last depth, whoever asks (a call typed into the browser's console did, before 2026-12-06:
+// goDungeon(4) walked into Depth 4). The pictures of those depths are not in the demo's folder either. (The difficulty is left as
+// asked: the demo opens none above Breeze, checkUnlocks, but a hero from before the site became a demo may have one open already.)
+function demoDepth(L){ return DEMO ? Math.max(1, Math.min(DEMO_LAST, Math.floor(+L) || 1)) : L; }
 function demoEnd(){ sfx('unlock'); showDialog('Malformed Depths', DEMO_TEXT, [{label:'Return to Palli', fn:() => { closeDialog(); fadeTo(() => goTown(false, riftOut())); }}, {label:'Share your thoughts', fn:openReport}, {label:'Keep exploring', fn:closeDialog}], 'boss'); }
 function descend(){
   if(G.M.scar && typeof scarDescend === 'function') return scarDescend();   // the Rift scar's floors (scar.js): not the Rift's depths
-  const P = G.P, M0 = G.M, L = M0.level, diff = curDiff();
-  P.prog[diff] = Math.max(P.prog[diff], L);
-  P.done = Math.max(P.done, L);
+  const M0 = G.M, L = M0.level, diff = curDiff();
+  for(const h of party()){ h.prog[diff] = Math.max(h.prog[diff], L); h.done = Math.max(h.done, L); }   // co-op: for both heroes, whoever pressed (see bossDefeated)
   if(L >= 10) return;
   if(DEMO && L >= DEMO_LAST){ saveGame(); demoEnd(); return; }
   sfx('portal'); keepDepth(M0);
@@ -4468,7 +4527,7 @@ function reforgeItem(ref, cls){
     const oldB = WEAPON_BASES[it.wtype], wt = CLASSES[cls].weapons[0], B = WEAPON_BASES[wt], k = B.mult/oldB.mult;
     it.min = Math.max(1, Math.round(it.min*k)); it.max = Math.max(it.min + 1, Math.round(it.max*k));
     it.affixes = it.affixes.filter(a => !a.implicit); if(B.bonus) it.affixes.unshift({id:B.bonus, v:2 + Math.round(it.ilvl*0.4), implicit:true});
-    it.wtype = wt; it.speed = B.speed; newBase = weaponTierName(B, it.ilvl);
+    it.wtype = wt; it.speed = B.speed; newBase = weaponTierName(B, it.ilvl); if(wt === 'dagger') it.dw = DW_OK;   // (a dagger at today's strength: migrateItem leaves it alone)
   } else {
     const oA = ARMOR_BASES[CLASSES[it.cls].armor], nA = ARMOR_BASES[CLASSES[cls].armor];
     it.armor = Math.max(1, Math.round(it.armor*nA.mult/oA.mult)); newBase = armorTierName(nA[it.slot], it.slot, it.ilvl);
@@ -4499,13 +4558,30 @@ function stashMoney(kind, dir, amt = 'all'){
 
 // ---------------- save / load ----------------
 function saveKey(slot){ return 'malformed_depths_slot_' + slot; }
-function saveGame(){   // co-op: every hero goes back to its own slot (the host's is G.slot)
-  for(const P of party()){ const slot = P === host() ? G.slot : P.slot; if(slot == null) continue;
-    const data = {v:2, time:Date.now(), P:{...P, buffs:[], cds:{}, imbue:null, swing:null, spin:null, dash:null, cast:null, regenPot:null, ult:null, hurtAt:null, flash:0, walk:0, d:undefined, inp:undefined, slot:undefined, down:undefined, revive:undefined, downT:undefined, dlog:undefined, dpots:undefined, recap:undefined, poisonBy:undefined, chillAt:undefined, fullAt:undefined}};
-    stSet(saveKey(slot), JSON.stringify(data)); }
+// What a hero's save holds: the hero, without the moment (casts, rolls, timers on this sitting's clock) and without anything the game keeps
+// for its own drawing: every field that starts with "_" and silK (the hero's last picture, light and shadow, footsteps, set counts).
+// 2026-12-06: from 0.1.76 on the last picture (_sp) went into the save. A picture can't be saved, so it came back as an empty object
+// with another sitting's time on it, and the shadow pass stopped every frame on it: the red "drawImage" error after Save & Quit then
+// Continue, and a frozen screen when changing to a hero saved later into an earlier sitting. migratePlayer cleans old saves the same way.
+function savedHero(P){
+  const o = {...P, buffs:[], cds:{}, imbue:null, swing:null, spin:null, dash:null, dodge:null, cast:null, regenPot:null, ult:null, hurtAt:null, flash:0, walk:0, d:undefined, inp:undefined, slot:undefined, down:undefined, revive:undefined, downT:undefined, dlog:undefined, dpots:undefined, recap:undefined, poisonBy:undefined, chillAt:undefined, fullAt:undefined, silK:undefined};
+  for(const k in o) if(k[0] === '_') delete o[k];
+  return o;
 }
+function saveGame(){   // co-op: every hero goes back to its own slot (the host's is G.slot)
+  G.savedAt = G.time;
+  for(const P of party()){ const slot = P === host() ? G.slot : P.slot; if(slot == null) continue;
+    stSet(saveKey(slot), JSON.stringify({v:2, time:Date.now(), P:savedHero(P)})); }
+}
+// The hero used to be saved only at set moments (a new floor, back in Palli, a quest, a deal at the forge or the chest). Closing the
+// tab on a floor, or a phone dropping the page, lost the loot and experience gathered since. Now also: the moment the page is hidden
+// or closed (store.js stLeave calls saveLeaving), and after every minute of play (sim.js update, SAVE_EVERY).
+const SAVE_EVERY = 60;
+function saveLeaving(){ if(G.P && G.M && G.state !== 'menu') saveGame(); }
+// a slot's save, or null: an empty slot, one that can't be read, or one with no hero in it (2026-12-06: a damaged save that was still
+// valid JSON, "{}" or one without its hero, stopped the New Game and Load Game screens from opening at all)
 function loadSlot(slot){
-  try{ const s = stGet(saveKey(slot)); return s ? JSON.parse(s) : null; }catch(e){ return null; }
+  try{ const s = stGet(saveKey(slot)), d = s ? JSON.parse(s) : null; return d && d.P && typeof d.P === 'object' && CLASSES[d.P.cls] ? d : null; }catch(e){ return null; }
 }
 function deleteSlot(slot){ stDel(saveKey(slot)); }
 function startLoaded(slot){
@@ -4571,7 +4647,8 @@ function update(dt){
   if(G.spawnQ && G.spawnQ.length) G.spawnQ = G.spawnQ.filter(s => G.time < s.t || (s.map === G.M && s.f(), false));
   const P = G.P, M = G.M;
   if(!P || !M) return;
-  G.time += dt; for(const h of party()) h.playTime += dt;
+  G.time += dt; G.upN = (G.upN || 0) + 1; for(const h of party()) h.playTime += dt;   // (upN: render tells a frame the game moved in from one where it stood still)
+  if(G.state === 'play' && G.time - (G.savedAt || 0) >= SAVE_EVERY) saveGame();   // a save for every minute of play (core.js saveLeaving)
   G.wt = (G.wt || 0) + dt; if(G.P) G.P.wt = G.wt;   // the world clock (saved with the hero)
   if(TOWN_MAN_SNOW){ const sn = townSnow(); G.snowCover = sn > 0.15 ? Math.min(1, (G.snowCover || 0) + dt/50) : Math.max(0, (G.snowCover || 0) - dt/90); }   // snow settles while it falls, melts after
   if(G.hitstop > 0){ G.hitstop -= dt; dt *= 0.15; }
@@ -5092,7 +5169,8 @@ function updateMonster0(m, dt){
   if(m.atkT > 0) m.atkT -= dt;
   if(m.slow > 0) m.slow -= dt;
   if(m.weak > 0) m.weak -= dt; if(m.chillT > 0) m.chillT -= dt;
-  if(m.dread > 0){ m.dread -= dt; if(R() < dt*5) G.parts.push({x:m.x + (R() - 0.5)*m.r*2, y:m.y - R()*m.r*2, vx:0, vy:-14, life:0.7, max:0.7, c:R() < 0.5 ? '#b98cff' : '#5d275d', g:0, s:1.4}); }   // (Dread: violet wisps rise off them) if(m.mark > 0) m.mark -= dt;   // twists: Dread (War Cry), Death Mark (Shadow Step)
+  if(m.dread > 0){ m.dread -= dt; if(R() < dt*5) G.parts.push({x:m.x + (R() - 0.5)*m.r*2, y:m.y - R()*m.r*2, vx:0, vy:-14, life:0.7, max:0.7, c:R() < 0.5 ? '#b98cff' : '#5d275d', g:0, s:1.4}); }   // (Dread: violet wisps rise off them)
+  if(m.mark > 0) m.mark -= dt;   // twists: Dread (War Cry), Death Mark (Shadow Step). (2026-12-06: this line sat inside the comment above since the twist effects went in, so a Death Mark never wore off)
   if(m.root > 0){ m.root -= dt; if(R() < 0.15) G.parts.push({x:m.x + (R() - 0.5)*m.r*1.6, y:m.y - 1, vx:0, vy:-6, life:0.5, max:0.5, c:'#5fc98a', g:0, s:1}); }
   if(m.poison){ m.poison.t -= dt; m.poisonTick = (m.poisonTick || 0) - dt; if(m.poisonTick <= 0){ m.poisonTick = 0.5; const amt = Math.max(1, Math.round(m.poison.dps*0.5)); m.hp -= amt; ftext(m.x, m.y - m.r - 8, amt, m.poison.fire ? '#ef7d57' : '#a7f070', 0.8); { const by = m.poison.by; if(by && !m.poison.fire && !(by.down > 0) && by.hp > 0 && by.d) by.hp = Math.min(by.d.maxhp, by.hp + amt*0.15); } if(R() < 0.8) burst(m.x, m.y - 6, 3, m.poison.fire ? ['#ef7d57', '#ffcd75'] : ['#a7f070', '#38b764'], 20, -40, 0.5); if(m.hp <= 0){ killMonster(m); return; } } if(m.poison.t <= 0) m.poison = null; }
   if(m.bleed){ m.bleed.t -= dt; m.bleedTick = (m.bleedTick || 0) - dt; if(m.bleedTick <= 0){ m.bleedTick = 0.5; const amt = Math.max(1, Math.round(m.bleed.n*m.bleed.dps*0.5)); m.hp -= amt; ftext(m.x, m.y - m.r - 8, amt, '#d0233c', 0.8); burst(m.x, m.y - 4, 1 + m.bleed.n, ['#d0233c', '#8f3b55'], 20, -30, 0.5); if(m.hp <= 0){ killMonster(m); return; } } if(m.bleed.t <= 0) m.bleed = null; }
@@ -5105,7 +5183,7 @@ function updateMonster0(m, dt){
   if(m.freeze > 0){ m.freeze -= dt; m.windup = 0; return; }
   if(m.stun > 0){ m.stun -= dt; m.windup = 0; return; }
   if(m.decoy){ const f = m.decoy;   // twist: Mirror Image, it goes for the image and strikes at it until it bursts
-    if(f.gone || f.t >= f.dur || G.state !== 'play'){ m.decoy = null; m.windup = 0; }
+    if(f.gone || f.t >= f.dur || G.state !== 'play' || !G.fx.includes(f)){ m.decoy = null; m.windup = 0; }   // (!G.fx.includes: the image went with the floor's effects when the hero left before it burst; 2026-12-06: the monsters it had fooled stayed fooled for good)
     else { const ddx = f.x - m.x, ddy = f.y - m.y, dd = Math.hypot(ddx, ddy) || 1; m.alert = true; m.face = ddx > 0 ? 1 : -1;
       if(m.windup > 0){ m.windup -= dt; m.moving = false; if(m.windup <= 0) burst(f.x + (R() - 0.5)*8, f.y - 10, 6, ['#7df9ff', '#b98cff', '#e8fdff'], 40, 0, 0.4); return; }
       if(dd > (m.d.range || 18) + 10){ const sp = m.root > 0 ? 0 : m.speed*(m.slow > 0 ? 0.5 : 1); moveEnt(m, ddx/dd*sp*dt, ddy/dd*sp*dt); m.moving = true; }
@@ -6274,9 +6352,15 @@ function drawDepthHD(M, A, cx, cy, vw = BW, vh = BH){   // the static floor and 
 // the dungeon floor and walls cut into 8x8-tile pieces, each drawn once at the current sharpness and then reused: redrawing
 // the whole map every frame was one of the heaviest jobs on phones. Cleared when the map, sharpness or stairs change.
 const MCH = 8*TS, MAPC = {key:'', map:null, chunks:new Map()};
+// A canvas no longer wanted is emptied on the spot (width and height 0), which hands its memory back at once: a phone's browser
+// counts every canvas until it gets round to clearing it away, and that can be long after the game let go of it (2026-12-06).
+function cvFree(c){ if(c){ c.width = 0; c.height = 0; } }
+function cvFreeAll(m){ for(const c of m.values()) cvFree(c); m.clear(); }               // every canvas in a Map
+function cvFreeOld(m){ const k = m.keys().next().value, c = m.get(k); m.delete(k); cvFree(c); }   // the one used longest ago
+function chunksFree(){ cvFreeAll(MAPC.chunks); MAPC.map = null; MAPC.key = ''; }
 function depthChunks(M, A, cx, cy){
   const key = RES + '|' + (b.imageSmoothingEnabled ? 1 : 0) + '|' + (M.exit ? tAt(M, M.exit.x, M.exit.y) : '');
-  if(MAPC.map !== M || MAPC.key !== key){ MAPC.map = M; MAPC.key = key; MAPC.chunks.clear(); }
+  if(MAPC.map !== M || MAPC.key !== key){ chunksFree(); MAPC.map = M; MAPC.key = key; }
   const i0 = Math.max(0, Math.floor(cx/MCH)), j0 = Math.max(0, Math.floor(cy/MCH)), i1 = Math.min(Math.ceil(M.w*TS/MCH) - 1, Math.floor((cx + BW)/MCH)), j1 = Math.min(Math.ceil(M.h*TS/MCH) - 1, Math.floor((cy + BH)/MCH));
   for(let j = j0; j <= j1; j++) for(let i = i0; i <= i1; i++){
     const k = i + ',' + j; let c = MAPC.chunks.get(k);
@@ -6285,7 +6369,7 @@ function depthChunks(M, A, cx, cy){
       c = mkCanvas(MCH*RES, MCH*RES); const g = c.getContext('2d');
       g.setTransform(RES, 0, 0, RES, -i*MCH*RES, -j*MCH*RES); g.imageSmoothingEnabled = b.imageSmoothingEnabled;
       MB = g; try{ drawDepthHD(M, A, i*MCH - 2*TS, j*MCH - 2*TS, MCH + 4*TS, MCH + 4*TS); } finally{ MB = null; }   // a 2-tile margin so pieces that overhang a neighbour still show
-      while(MAPC.chunks.size >= 48) MAPC.chunks.delete(MAPC.chunks.keys().next().value);
+      while(MAPC.chunks.size >= 48) cvFreeOld(MAPC.chunks);
     }
     MAPC.chunks.set(k, c);
     b.drawImage(c, i*MCH, j*MCH, MCH, MCH);
@@ -6320,6 +6404,12 @@ const FX_SCLOOP = {whirl_sc:24, blossom_sc:24, fireball_sc:16, arcane_sc:16, sin
   wall_sc:12, tempest_sc:24, gale_sc:16, seek_sc:16, shower_sc:16, mark_sc:10, bleedbloom_sc:24, knifebloom_sc:24};   // the twists' loops (2026-12-04)
 const FX_GROW = {vdburst_sc:[0.3, 0.4], shock_sc:[0.35, 0.45], nova_sc:[0.3, 0.45], boom_fire_sc:[0.35, 0.4], smoke_sc:[0.25, 0.45], cry_sc:[0.3, 0.5], blink_sc:[0.3, 0.4],
   lastcry_sc:[0.3, 0.5], dread_sc:[0.3, 0.5], inferno_sc:[0.35, 0.4], cataclysm_sc:[0.35, 0.4], blink2_sc:[0.3, 0.4], shatter_sc:[0.3, 0.4], vanish_sc:[0.3, 0.45], plague_sc:[0.3, 0.45], wave_sc:[0.5, 0.3]};   // (SpriteCook's bursts start at full size)
+// Who draws which strip (2026-12-06, for artLater below, which fetches them ahead of their first use). FX_CLS: the strips one class alone
+// draws, measured by playing every skill, twist and ultimate of each class and every monster and boss (t_fix_demo.js plays them again
+// and fails if a strip listed here is drawn by another class or by the world: the Mage's bolt is not here because Vessa's lightning
+// is the same strip). A strip in neither list is everyone's and always fetched, so a new strip needs no line here. FX_FULL: the full game's alone (the Void Demon's smoke), which the free demo neither has nor asks for.
+const FX_FULL = ["vdsmoke_sc", "vdburst_sc", "vdtendril_sc"];
+const FX_CLS = {knight:["cry_sc", "dread_sc", "gale_sc", "holy_sc", "lastcry_sc", "rally_sc", "tempest_sc", "wall_sc", "wave_sc", "wrath_sc"], mage:["blink2_sc", "blink_sc", "cataclysm_sc", "fireball_sc", "gice", "inferno_sc", "lava_sc", "nova_sc", "seek_sc", "shatter_sc", "shower_sc", "sing_sc"], rogue:["bleedbloom_sc", "blossom_sc", "cuts_sc", "knifebloom_sc", "lifeblood_sc", "plague_sc", "vanish_sc", "venom_sc"]};
 function fxImg(n){ const m = FX_MAN[n]; if(!m || !m[0] || RES <= 1) return null; let im = FXI[n]; if(!im){ im = FXI[n] = new Image(); im.src = 'assets/' + (m[0].includes('/') ? m[0] : 'fx/' + m[0]); } return im.complete && im.naturalWidth ? im : null; }
 // frame i of effect n with its anchor at (x, y), w world px wide (height keeps the frame's shape), turned by ang, faded by alpha
 // a copy of strip n tinted: '#rrggbb' multiplies (the pale slash and whirlwind take the oil or skill color), 'hue:#rrggbb' keeps the art's light and dark but takes the color's hue
@@ -6459,7 +6549,7 @@ function townTileIm(fi, fj, Z = TOWN_T){ const k = fi + '_' + fj; let im = Z.im[
 // Z: whose pictures (TOWN_TS: winter Palli's, s_g_<i>_<j>.webp, laid over the green at the snow's cover; where one is still loading the
 // green shows through, and Z.all says whether every square came from its own picture this frame)
 function townTiles(M, cx, cy, Z0, alpha = 1){
-  const Z = Z0 || (M.out ? OUT_T : TOWN_T), G2 = M.out ? OUTSK.ground : TOWN2.ground, T = G2.tile, F = G2.file, [ni, nj] = G2.n, [fni, fnj] = G2.fn; if(Z.key !== RES){ Z.key = RES; Z.c.clear(); }
+  const Z = Z0 || (M.out ? OUT_T : TOWN_T), G2 = M.out ? OUTSK.ground : TOWN2.ground, T = G2.tile, F = G2.file, [ni, nj] = G2.n, [fni, fnj] = G2.fn; if(Z.key !== RES){ Z.key = RES; cvFreeAll(Z.c); }
   for(const k in Z.im){ const u = k.indexOf('_'), fi = +k.slice(0, u), fj = +k.slice(u + 1);   // let go of pictures well behind the hero (Palli's are 2304 px since batch 33: kept all, they'd fill a phone's memory)
     if(Math.abs((fi + 0.5)*F - cx - BW/2) > F*1.5 + BW/2 || Math.abs((fj + 0.5)*F - cy - BH/2) > F*1.5 + BH/2){ Z.im[k].src = ''; delete Z.im[k]; } }
   const i0 = Math.max(0, Math.floor(cx/T)), j0 = Math.max(0, Math.floor(cy/T)), i1 = Math.min(ni - 1, Math.floor((cx + BW)/T)), j1 = Math.min(nj - 1, Math.floor((cy + BH)/T));
@@ -6473,10 +6563,20 @@ function townTiles(M, cx, cy, Z0, alpha = 1){
     const fi = Math.floor(i*T/F), fj = Math.floor(j*T/F), im = townTileIm(fi, fj, Z);
     if(im.complete && im.naturalWidth){ const ps = im.naturalWidth/Math.min(F, M.w*TS - fi*F), sx = (i*T - fi*F)*ps, sy = (j*T - fj*F)*ps;
       c = mkCanvas(Math.round(w*RES), Math.round(h*RES)); const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-      g.drawImage(im, sx, sy, Math.min(w*ps, im.naturalWidth - sx), Math.min(h*ps, im.naturalHeight - sy), 0, 0, c.width, c.height); Z.c.set(k, c); while(Z.c.size > 14) Z.c.delete(Z.c.keys().next().value); b.drawImage(c, i*T, j*T, w, h); }
+      g.drawImage(im, sx, sy, Math.min(w*ps, im.naturalWidth - sx), Math.min(h*ps, im.naturalHeight - sy), 0, 0, c.width, c.height); Z.c.set(k, c); while(Z.c.size > 14) cvFreeOld(Z.c); b.drawImage(c, i*T, j*T, w, h); }
     else { Z.all = false; if(ls) b.drawImage(lo, i*T*ls, j*T*ls, w*ls, h*ls, i*T, j*T, w, h); }
   }
   if(alpha < 1) b.globalAlpha = 1;
+}
+// A place left behind lets go of its ground (core.js enterMap; hud.js showMainMenu with no map). Only what a fade stands in front of
+// on the way back: a town portal cuts straight to where it leads (no fade), so the floor or the Outskirts a portal leads back to
+// stay ready, and so does Palli's ground wherever the hero is (a portal can always be opened to it). The pictures the ground is cut
+// from are the browser's to keep or drop; these are the game's own cut and scaled copies, which it would keep for good (2026-12-06).
+function placeTidy(M){
+  const back = M && G.portal ? G.portal.map : null;
+  if(MAPC.map && MAPC.map !== M && MAPC.map !== back) chunksFree();                  // the floor's pieces: back in Palli or the Outskirts, on another floor
+  if(OUT_T.c.size && !(M && M.out) && !(back && back.out)) cvFreeAll(OUT_T.c);       // the Outskirts' ground: anywhere else
+  if(!M){ cvFreeAll(TOWN_T.c); cvFreeAll(TOWN_TS.c); }                               // at the title screen: Palli's too
 }
 // Ganesh's dome (drawn, not painted): the land outside it lies under the Malformed sky, and where it stands a wall of light runs round,
 // two chains of light links drifting along it (the Wardens' chains; batch 25 painted them so)
@@ -6728,7 +6828,16 @@ function resize(){
 }
 addEventListener('resize', resize); resize();
 
-const flick = s => 1 + 0.07*Math.sin(G.time*11 + s) + 0.05*Math.sin(G.time*23.7 + s*2) + 0.03*Math.sin(G.time*41 + s*3);
+// torch, lamp and campfire light (2026-12-06, Mathis: the fast blinking glow looked tacky, not like a real torch): smooth value noise instead
+// of fast sines. The reach drifts a few % over about a second, the brightness a little more, and the colour warms (redder) as it dims, the
+// way a real flame sinks and recovers. No on/off, no pulsing ring. flameN(s): -1..1 for a light's seed s.
+function flameNz(t, s){ const i = Math.floor(t), f = t - i, u = f*f*(3 - 2*f), q = Math.imul(Math.floor(s*977) | 0, 668265263),
+  h = n => { let k = Math.imul(n, 374761393) ^ q; k = Math.imul(k ^ (k >>> 13), 1274126177); return ((k ^ (k >>> 16)) >>> 0)/4294967296; };
+  return h(i) + (h(i + 1) - h(i))*u; }
+function flameN(s){ const t = G.time; return (flameNz(t*0.8, s)*0.65 + flameNz(t*2.1, s + 3.7)*0.35)*2 - 1; }
+const flick = s => 1 + 0.035*flameN(s);                       // the light's reach
+const flickI = s => 1 + 0.1*flameN(s);                        // its brightness
+const flickC = (s, c) => { const k = flameN(s); return [c[0], c[1]*(1 + 0.05*k), c[2]*(1 + 0.12*k)]; };   // warmer as it dims
 // the hero's own glow breathes slowly (about a 3 s swell) instead of flickering like a torch, which was hard on the eyes
 function heroGlow(){ return 1 + 0.045*Math.sin(G.time*2.1) + 0.02*Math.sin(G.time*0.83 + 1.3); }
 function pcircle(c, x, y, r, color){ c.fillStyle = color; x = Math.round(x); y = Math.round(y); for(let j = -r; j <= r; j++){ const w = Math.round(Math.sqrt(r*r - j*j)); c.fillRect(x - w, y + j, w*2 + 1, 1); } }
@@ -6752,6 +6861,11 @@ function playerOver(P){
 const CAST_ON = false;   // 2026-11-15, Mathis: "Too many shadows casting all at once ... reset back to the regular blob." Kept, switched off.
 const SIL = {cache:new Map(), n:0, ent:null, on:false};
 function silRec(e, im, sx, sy, sw, sh, X, Y, w, h, mir){ const s = e._sp || (e._sp = {}); s.im = im; s.sx = sx; s.sy = sy; s.sw = sw; s.sh = sh; s.dx = X - e.x; s.dy = Y - e.y; s.w = w; s.h = h; s.mir = mir; s.t = G.time; }
+// A kept picture is good for a moment after it was drawn, in the sitting that drew it, and only while its picture is a real one.
+// (2026-12-06: from 0.1.76 the hero's record went into the save by mistake. Out of a save its picture is an empty object and its time
+// is another sitting's: the shadow pass stopped every frame on it, a red "drawImage" error after Save & Quit then Continue, and the
+// screen frozen for as long as the saved time was ahead of this sitting's clock. core.js savedHero / migratePlayer keep it out now.)
+const silOK = (s, win) => !!s && s.t <= G.time && G.time - s.t <= win && imOK(s.im);
 function silImg(s){ let m = SIL.cache.get(s.im); const key = s.sx + ',' + s.sy + ',' + s.sw + ',' + s.sh; let c = m && m.get(key);
   if(!c){ if(SIL.n > 260){ SIL.cache.clear(); SIL.n = 0; m = null; } if(!m){ m = new Map(); SIL.cache.set(s.im, m); }
     c = mkCanvas(Math.max(2, Math.ceil(s.sw/3)), Math.max(2, Math.ceil(s.sh/3))); const x = c.getContext('2d'); x.imageSmoothingEnabled = true;   // a third of the art's size: soft edges, little memory
@@ -6775,7 +6889,7 @@ function drawCastShadows(M, cx, cy){
     sun = {ux:k/n, uy:0.55/n, len:0.6 + 0.85*Math.abs(k), a:0.34*(1 - tn)*(1 - 0.7*Math.max(townRain(), townSnow()))}; }
   let clipped = false;
   for(const e of ents){ const s = e._sp; e.silK = 0;
-    if(!s || G.time - s.t > 0.25 || e.lying > 0 || e.x < cx - 60 || e.y < cy - 60 || e.x > cx + BW + 60 || e.y > cy + BH + 60) continue;
+    if(!silOK(s, 0.25) || e.lying > 0 || e.x < cx - 60 || e.y < cy - 60 || e.x > cx + BW + 60 || e.y > cy + BH + 60) continue;
     let w1 = 0, x1 = 0, y1 = 0, d1 = 0, w2 = 0, x2 = 0, y2 = 0, d2 = 0, tot = ambL, self = 0;
     for(const l of L.list){ const lx = l.x*TS, ly = l.y*TS, dx = e.x - lx, dy = e.y - ly, dd = dx*dx + dy*dy, rr = l.r*TS*l.r*TS; if(dd >= rr) continue;
       const q = 1 - dd/rr, w = l.i*q*q; tot += w;
@@ -6822,7 +6936,7 @@ function gdShadowDraw(e, s, ux, uy, len, a){   // as silDraw: the feet stay put,
   b.restore(); }
 // the one light that casts for a caster: the strongest shadow light reaching it, or the sun (DirectionalLight2D) by day
 function gdKeyLight(e, M){
-  const L = G.lits; if(!L) return null; let best = null, tot = L.amb[0]*0.3 + L.amb[1]*0.5 + L.amb[2]*0.2;
+  const L = G.lits; if(!L || L.map !== M) return null; let best = null, tot = L.amb[0]*0.3 + L.amb[1]*0.5 + L.amb[2]*0.2;   // (the lights are the last frame's: never another place's)
   for(const l of L.list){ const lx = l.x*TS, ly = l.y*TS, dx = e.x - lx, dy = e.y - ly, dd = dx*dx + dy*dy, rr = (l.r*TS)**2; if(dd >= rr) continue;
     const q = 1 - dd/rr, w = l.i*q*q; tot += w; if(!l.gd || dd < 30 || (best && w <= best.w)) continue;
     if(!M.isTown){ const dn = Math.sqrt(dd); if(!losClear(M, lx + dx/dn*12, ly + dy/dn*12, e.x, e.y - 3)) continue; }   // a light behind a wall casts nothing
@@ -6841,7 +6955,7 @@ function gdCastShadows(M, cx, cy){
   mons.sort((a, c) => a._gdD - c._gdD); for(let i = 0; i < Math.min(24, mons.length); i++) ents.push(mons[i]);   // at most 24 creatures cast, nearest the middle first
   let clipped = false;
   for(const e of ents){ const s = e._sp; e.silK = 0; e._gdL = null;
-    if(!s || G.time - s.t > 0.25 || e.lying > 0 || e.x < cx - 60 || e.y < cy - 60 || e.x > cx + BW + 60 || e.y > cy + BH + 60) continue;
+    if(!silOK(s, 0.25) || e.lying > 0 || e.x < cx - 60 || e.y < cy - 60 || e.x > cx + BW + 60 || e.y > cy + BH + 60) continue;
     const k = gdKeyLight(e, M); e._gdL = k; if(!k || k.share < 0.04) continue;
     if(!clipped && !M.isTown){ b.save(); b.clip(floorClip(M, cx, cy).flat); clipped = true; }   // on the floor only, never up a wall
     const n = Math.hypot(k.dx, k.dy) || 1;
@@ -6854,29 +6968,40 @@ function gdNormals(s){
   let m = GD.nrm.get(s.im); const key = s.sx + ',' + s.sy + ',' + s.sw + ',' + s.sh; let N = m && m.get(key); if(N) return N;
   if(GD.nn > 120){ GD.nrm.clear(); GD.nn = 0; m = null; } if(!m){ m = new Map(); GD.nrm.set(s.im, m); }
   const f = Math.min(1, 170/Math.max(s.sw, s.sh)), w = Math.max(2, Math.round(s.sw*f)), h = Math.max(2, Math.round(s.sh*f)), c = mkCanvas(w, h), x = c.getContext('2d');
-  x.drawImage(s.im, s.sx, s.sy, s.sw, s.sh, 0, 0, w, h); const A = x.getImageData(0, 0, w, h).data;
-  x.clearRect(0, 0, w, h); x.filter = 'blur(' + (w/16).toFixed(1) + 'px)'; x.drawImage(s.im, s.sx, s.sy, s.sw, s.sh, 0, 0, w, h); const B = x.getImageData(0, 0, w, h).data;
+  let A, B; try{ x.drawImage(s.im, s.sx, s.sy, s.sw, s.sh, 0, 0, w, h); A = x.getImageData(0, 0, w, h).data;
+  x.clearRect(0, 0, w, h); x.filter = 'blur(' + (w/16).toFixed(1) + 'px)'; x.drawImage(s.im, s.sx, s.sy, s.sw, s.sh, 0, 0, w, h); B = x.getImageData(0, 0, w, h).data; }
+  catch(e){ GD.noN = true; return null; }   // the page opened straight from its file, not through Play Malformed Depths.bat: the art can't be read back, so no normal lighting (it stopped every frame)
   const nx = new Float32Array(w*h), ny = new Float32Array(w*h), nz = new Float32Array(w*h), al = new Uint8Array(w*h), ins = new Float32Array(w*h), H = i => B[i*4 + 3]/255;
   for(let j = 0; j < h; j++) for(let i = 0; i < w; i++){ const o = j*w + i; al[o] = A[o*4 + 3]; if(!al[o]) continue;
     const gx = (i + 1 < w ? H(o + 1) : 0) - (i > 0 ? H(o - 1) : 0), gy = (j + 1 < h ? H(o + w) : 0) - (j > 0 ? H(o - w) : 0);
     const X = -gx*w/30, Y = -gy*w/30, l = Math.hypot(X, Y, 1); nx[o] = X/l; ny[o] = Y/l; nz[o] = 1/l; ins[o] = 0.25 + 0.75*Math.min(1, H(o)*1.6); }   // ins: low on the outline itself, so the rim never glows
   N = {w, h, nx, ny, nz, al, ins}; m.set(key, N); GD.nn++; return N; }
+function gdPut(c, D, w, h){ const x = c.getContext('2d'), W = c.width, H = c.height;   // this frame's pixels into the top left corner
+  if(w < W) x.clearRect(w, 0, W - w, H); if(h < H) x.clearRect(0, h, w, H - h);   // (nothing of an earlier, bigger frame is left beside it)
+  x.putImageData(D, 0, 0, 0, 0, w, h); }
 function gdNormalLight(P){
-  const s = P._sp, k = P._gdL; if(!s || !k || G.time - s.t > 0.05) return;
-  const N = gdNormals(s), {w, h} = N; if(!GD.hi || GD.hi.width !== w || GD.hi.height !== h){ GD.hi = mkCanvas(w, h); GD.lo = mkCanvas(w, h); GD.hiD = GD.hi.getContext('2d').createImageData(w, h); GD.loD = GD.lo.getContext('2d').createImageData(w, h); }
+  const s = P._sp, k = P._gdL; if(!k || GD.noN || !silOK(s, 0.05)) return;
+  const N = gdNormals(s); if(!N) return; const {w, h} = N;
+  // ONE pair of canvases for every frame of the art, grown in place when a frame is bigger than any before it. (Until 2026-12-06 each
+  // new frame size made a new pair and a new pair of pixel arrays: about 2 MB a second thrown away while walking, which a phone's
+  // browser does not hand back at once.) The frame's pixels sit in the top left corner; the rest of the pair stays clear.
+  if(!GD.hi || GD.hi.width < w || GD.hi.height < h){ const W = Math.max(w, GD.hi ? GD.hi.width : 0), H = Math.max(h, GD.hi ? GD.hi.height : 0);
+    if(GD.hi){ GD.hi.width = GD.lo.width = W; GD.hi.height = GD.lo.height = H; } else { GD.hi = mkCanvas(W, H); GD.lo = mkCanvas(W, H); }
+    GD.hiD = GD.hi.getContext('2d').createImageData(W, H); GD.loD = GD.lo.getContext('2d').createImageData(W, H); }
+  const GW = GD.hi.width;
   // Godot: light_direction = normalize(light_position - vertex), the light raised by its height; mirrored art turns the light round
   const mir = s.mir ? -1 : 1, hd = GD.hiD.data, ld = GD.loD.data, c = k.c, str = Math.min(1, k.share*2.4), L = 18*k.h;
   const sx = s.w/w, sy = s.h/h;
-  for(let j = 0; j < h; j++) for(let i = 0; i < w; i++){ const o = j*w + i, a = N.al[o], q = o*4; if(!a){ hd[q + 3] = 0; ld[q + 3] = 0; continue; }
+  for(let j = 0; j < h; j++) for(let i = 0; i < w; i++){ const o = j*w + i, a = N.al[o], q = (j*GW + i)*4; if(!a){ hd[q + 3] = 0; ld[q + 3] = 0; continue; }
     const px = s.mir ? s.dx + s.w - (i + 0.5)*sx : s.dx + (i + 0.5)*sx, py = s.dy + (j + 0.5)*sy;   // this pixel, from the feet
     let lx = k.sun ? -k.dx : -k.dx - px, ly = k.sun ? -k.dy : -k.dy - py; lx *= mir; const ll = Math.hypot(lx, ly, L), dl = (N.nx[o]*lx + N.ny[o]*ly + N.nz[o]*L)/ll - L/ll;   // N.L, less what a flat picture gets
     const up = Math.max(0, dl)*N.ins[o], dn = Math.max(0, -dl);
     hd[q] = 255*c[0]; hd[q + 1] = 255*c[1]; hd[q + 2] = 255*c[2]; hd[q + 3] = Math.min(150, a*up*str*1.6);
     ld[q] = 6; ld[q + 1] = 8; ld[q + 2] = 26; ld[q + 3] = Math.min(170, a*dn*str*1.4); }
-  GD.hi.getContext('2d').putImageData(GD.hiD, 0, 0); GD.lo.getContext('2d').putImageData(GD.loD, 0, 0);
+  gdPut(GD.hi, GD.hiD, w, h); gdPut(GD.lo, GD.loD, w, h);
   const X = P.x + s.dx, Y = P.y + s.dy; b.save(); b.imageSmoothingEnabled = true;   // (the overlay's alpha is the picture's own: nothing spills past the outline)
   if(s.mir){ b.translate(X + s.w, Y); b.scale(-1, 1); } else b.translate(X, Y);
-  b.drawImage(GD.lo, 0, 0, s.w, s.h); b.globalCompositeOperation = 'lighter'; b.drawImage(GD.hi, 0, 0, s.w, s.h); b.restore(); }
+  b.drawImage(GD.lo, 0, 0, w, h, 0, 0, s.w, s.h); b.globalCompositeOperation = 'lighter'; b.drawImage(GD.hi, 0, 0, w, h, 0, 0, s.w, s.h); b.restore(); }
 // whoever stands in front of Palli's water: everything drawn for them goes into FRONT as well (half size), so the shader keeps
 // the lamps' reflections and the wet shine on the ground, not on the people and things in front of it (2026-11-17, player report:
 // the shimmer drew over the hero's legs). Only in town with Full lighting, only for what stands near water.
@@ -7047,12 +7172,24 @@ function worldReady(M, P){
   if(WAIT.ok) artLater();
   return WAIT.ok;
 }
-// once the first world is showing: the effect strips (so the first cast has its art), then every monster, one picture at a time so
-// they never crowd out a picture the world is waiting for
-const LATER = {on:false};
-function artLater(){ if(LATER.on) return; LATER.on = true;
-  const q = [...Object.keys(FX_MAN).map(n => () => fxImg(n) || FXI[n]), ...Object.keys(MON_MAN).map(k => () => monIm(k))];
-  const next = () => { while(q.length){ const im = q.shift()(); if(im && !im.complete){ im.addEventListener('load', next, {once:true}); im.addEventListener('error', next, {once:true}); return; } } };
+// once the first world is showing: the effect strips (so the first cast has its art), then the monsters, one picture at a time so
+// they never crowd out a picture the world is waiting for. Only what this sitting can show (2026-12-06: on a first visit the free
+// demo fetched 22 MB this way, every monster of the full game and all three classes' effects): first the strips of the classes being
+// played (FX_CLS: another class's come when a hero of that class is played, ahead of whatever is still waiting), then the strips
+// every hero shares, then the monsters; in the demo only its own depths' monsters (core.js demoWorld) and nothing of the Outskirts
+// (FX_FULL). A strip that was not fetched ahead is still fetched the moment something draws it (fxImg).
+const LATER = {on:false, cls:{}, q:[], busy:false};
+function artLater(){
+  const q = LATER.q, mine = [];
+  for(const h of party()) if(!LATER.cls[h.cls]){ LATER.cls[h.cls] = true; for(const n of FX_CLS[h.cls] || []) mine.push(() => fxImg(n) || FXI[n]); }
+  if(mine.length) q.unshift(...mine);
+  if(!LATER.on){ LATER.on = true; const skip = new Set([].concat(...Object.values(FX_CLS), DEMO ? FX_FULL : []));
+    for(const n in FX_MAN) if(!skip.has(n)) q.push(() => fxImg(n) || FXI[n]);
+    let mons = Object.keys(MON_MAN);
+    if(DEMO){ const ok = new Set(); for(const t of demoWorld().mons) if(MON_ART[t]) for(const k in KIND_MOD) ok.add(MON_ART[t] + '_' + k); mons = mons.filter(k => ok.has(k)); }
+    for(const k of mons) q.push(() => monIm(k)); }
+  if(LATER.busy || !q.length) return; LATER.busy = true;
+  const next = () => { while(q.length){ const im = q.shift()(); if(im && !im.complete){ im.addEventListener('load', next, {once:true}); im.addEventListener('error', next, {once:true}); return; } } LATER.busy = false; };
   setTimeout(next, 1500); }
 function drawLoading(){
   b.setTransform(1, 0, 0, 1, 0, 0); b.fillStyle = '#05040a'; b.fillRect(0, 0, buf.width, buf.height);
@@ -7067,6 +7204,10 @@ function render(){
   b.fillStyle = '#05040a'; b.fillRect(0, 0, BW, BH);
   if(!P || !M){ shadeOff(); if(!WORLD_EL) ctx.drawImage(buf, 0, 0, BW*zoom, BH*zoom); return; }
   if(!worldReady(M, P)){ shadeOff(); drawLoading(); return; }   // never show the old placeholder art while the real pictures load
+  // The game stands still behind a menu or a talk: update doesn't run, so nothing ages the little particles the drawing below gives
+  // off (torch sparks, an elite's glow, a buff's motes). Those made in such a frame are not drawn and not kept (2026-12-06: they
+  // piled up for as long as the window stayed open, tens of thousands after a few hours, all drawn every frame).
+  const still = (G.upN || 0) === G.upDrawn, np0 = G.parts.length; G.upDrawn = G.upN || 0;
   // camera
   const PF = partyFocus(); let tx = PF.x - BW/2, ty = PF.y - 10 - BH/2 + (isTouch ? 18 : 0);   // co-op: the camera sits between the heroes
   if(M.isTown){ const mw = M.w*TS, mh = M.h*TS; tx = BW >= mw ? (mw - BW)/2 : Math.max(0, Math.min(mw - BW, tx)); ty = BH >= mh ? (mh - BH)/2 : Math.max(0, Math.min(mh - BH, ty)); }   // no void past Palli's edge
@@ -7189,7 +7330,7 @@ function render(){
   else if(P.spin){ const S = P.spin; for(let k = 0; k < (S.blades ? 6 : 3); k++){ const a = G.time*(S.blades ? 18 : 14) + k/(S.blades ? 6 : 3)*Math.PI*2; const rr = S.r*0.8; b.fillStyle = S.color; b.fillRect(Math.round(P.x + Math.cos(a)*rr) - 1, Math.round(P.y - 6 + Math.sin(a)*rr*0.7) - 1, 3, 3); } b.globalAlpha = 0.25; pring(b, P.x, P.y - 4, S.r*0.85, S.color, 2); b.globalAlpha = 1; }
   if(scl) b.restore(); }
   // particles
-  for(const p of G.parts){ const a = p.dust ? Math.sin(p.life/p.max*Math.PI)*0.45 : Math.min(1, p.life/p.max*1.5); b.globalAlpha = a; b.fillStyle = p.c; if(RES > 1){ const s = Math.max(1/3, p.s*0.4); b.fillRect(p.x, p.y, s, s); } else b.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s); }
+  for(let i = 0, n = still ? Math.min(np0, G.parts.length) : G.parts.length; i < n; i++){ const p = G.parts[i], a = p.dust ? Math.sin(p.life/p.max*Math.PI)*0.45 : Math.min(1, p.life/p.max*1.5); b.globalAlpha = a; b.fillStyle = p.c; if(RES > 1){ const s = Math.max(1/3, p.s*0.4); b.fillRect(p.x, p.y, s, s); } else b.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s); }
   b.globalAlpha = 1;
   b.restore();
   drawLighting(cx, cy);
@@ -7197,7 +7338,7 @@ function render(){
   const lowLife = P.hp/P.d.maxhp < 0.3 && G.state === 'play';
   if(LOWHP_EL){ if(LOWHP_EL._on !== lowLife){ LOWHP_EL._on = lowLife; LOWHP_EL.classList.toggle('on', lowLife); } }   // a red pulse at low life (CSS: the screen animates it)
   else if(lowLife){ b.fillStyle = `rgba(160,10,20,${0.1 + 0.07*Math.sin(G.time*6)})`; b.fillRect(0, 0, BW, BH); }
-  if(G.fade > 0){ b.fillStyle = `rgba(5,4,10,${G.fade})`; b.fillRect(0, 0, BW, BH); }
+  if(G.fade > 0){ b.fillStyle = `rgba(5,4,10,${G.fade})`; b.fillRect(0, 0, BW, BH); if(G.fade >= 1) G.fadeDrawn = true; }   // (fadeDrawn: hud.js fadeTo changes the place only behind a fully black picture)
   shadeDraw();   // shader lighting, from the world as it now stands
   if(WORLD_EL){ ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); }   // the top layer: only what is drawn on it this frame
   else { ctx.imageSmoothingEnabled = RES < zoom; ctx.drawImage(buf, 0, 0, BW*zoom, BH*zoom); }   // a lower sharpness is scaled up smoothly
@@ -7209,6 +7350,7 @@ function render(){
       if(!(f.shower && drawFx('shower_sc', G.time*FX_SCLOOP.shower_sc, f.x - (1 - k)*90, f.y - 6 - (1 - k)*220, 34, 1.18, 1, null, false, ctx))) drawFx('meteor_sc', Math.floor(G.time*12) % 8, f.x - (1 - k)*90, f.y - 6 - (1 - k)*220, w, 1.18, 1, null, false, ctx); } ctx.restore(); }   // twist: Meteor Shower, falling stars
   if(M.out){ vdEyes(cx, cy); vdFlash(cx, cy); }   // the Void Demon's white eyes burn through the dark (below)
   drawHiRes(cx, cy);
+  if(still && G.parts.length > np0) G.parts.length = np0;   // (see the top: nothing new is kept while the game stands still)
 }
 function drawFlameHD(X, Y, seed){
   const f = G.time*9 + seed*3.1, h = 2.6 + Math.sin(f)*0.35 + Math.sin(f*2.3)*0.2, sway = Math.sin(f*1.7)*0.25;
@@ -7422,12 +7564,12 @@ function drawSnow(cx, cy, amt){
 // glowing kinds added on ('lighter'), the rest dimmed by the light where they are. No new files. Graphics Low (Battery saver): only the
 // hit sparks and a few embers, a smaller pool; the old pixel mode (RES 1): off.
 const GP = {list:[], spr:{}, acc:{}, sparkN:0, on:true,
-  max(){ return GFX.low ? 60 : GFX.q === 1 ? 240 : 420; }};
+  max(){ return GFX.low ? 40 : GFX.q === 1 ? 110 : 180; }};
 // the process materials. life [min,max] s; sp initial speed [min,max]; dir (rad) + spread; g gravity (px/s2, + is down); damp per s;
 // turb: turbulence strength; wind: how much the wind carries it; ramp: colours over its life; sz: size [start,end] (px at zoom 1);
 // a: alpha [in, hold, out] as fractions of life; glow: added light; streak: drawn as a line along its velocity (its length in s of travel)
 const GP_K = {
-  ember: {life:[0.9, 2.0], sp:[8, 22], dir:-1.5708, spread:0.55, g:-14, damp:0.9, turb:16, wind:0.9, ramp:['#fff3c4', '#ffcd75', '#ef7d57', '#b13e2a'], sz:[2.0, 0.5], a:[0.05, 0.55, 0.4], glow:1},
+  ember: {life:[0.9, 2.0], sp:[8, 22], dir:-1.5708, spread:0.55, g:-14, damp:0.9, turb:16, wind:0.9, ramp:['#ffd98a', '#ffb860', '#ef7d57', '#b13e2a'], sz:[1.3, 0.4], a:[0.15, 0.5, 0.35], glow:0.75},
   spark: {life:[0.16, 0.42], sp:[70, 170], spread:0.9, g:260, damp:3.2, turb:0, wind:0, ramp:['#ffffff', '#fff3c4', '#ffcd75', '#ef7d57'], sz:[1.3, 0.5], a:[0, 0.6, 0.4], glow:1, streak:0.045},
   dust:  {life:[4, 8], sp:[0.5, 2.5], spread:3.14, g:-0.6, damp:0.2, turb:3, wind:0.5, ramp:['#e8dcc8', '#d6c8b0'], sz:[0.9, 0.9], a:[0.3, 0.4, 0.3], lit:1},
   spore: {life:[5, 9], sp:[1, 4], dir:-1.5708, spread:1.2, g:-1.6, damp:0.25, turb:6, wind:0.4, ramp:['#c8ffd8', '#7df9c8'], sz:[1.1, 1.6], a:[0.3, 0.4, 0.3], glow:0.45, lit:0.5},
@@ -7450,7 +7592,7 @@ function gpEmit(kind, x, y, n, o = {}){
   for(let i = 0; i < n && L.length < cap; i++){
     const a = (o.dir ?? K.dir ?? 0) + (rnd()*2 - 1)*(o.spread ?? K.spread), v = (K.sp[0] + rnd()*(K.sp[1] - K.sp[0]))*(o.sp || 1), life = K.life[0] + rnd()*(K.life[1] - K.life[0]);
     const bx = o.box ? (rnd() - 0.5)*o.box[0] : 0, by = o.box ? (rnd() - 0.5)*o.box[1] : 0;
-    L.push({k:K, x:x + bx, y:y + by, vx:Math.cos(a)*v, vy:Math.sin(a)*v, t:0, life, ph:rnd()*6.283, sz:(o.sz || 1)*(0.75 + rnd()*0.5), ramp:o.ramp || K.ramp, lifeK:o.lifeK || 1}); } }
+    L.push({k:K, x:x + bx, y:y + by, vx:Math.cos(a)*v, vy:Math.sin(a)*v, t:0, life, ph:rnd()*6.283, sz:(o.sz || 1)*(0.75 + rnd()*0.5), ramp:o.ramp || K.ramp, lifeK:o.lifeK || 1, nv:o.nv}); } }
 function gpWind(M){ if(M.isTown && !M.out) return townWind()*26; if(M.out) return (typeof wxWind === 'function' ? wxWind() : 0)*16 + 5*Math.sin(G.time*0.17); return 3*Math.sin(G.time*0.11); }
 // the emitters near the view, each at its own rate a second (Godot's amount / lifetime)
 function gpEmitters(dt){
@@ -7458,20 +7600,20 @@ function gpEmitters(dt){
   const lowK = GFX.low ? 0.25 : GFX.q === 1 ? 0.6 : 1, wet = M.isTown && !M.out ? Math.max(townRain(), townSnow()) : 0;
   const rate = (key, r) => { const a = (GP.acc[key] || 0) + r*dt*lowK; const n = Math.floor(a); GP.acc[key] = a - n; return n; };
   // fire: the depths' torches, the Outskirts' campfires, Palli's lamps at night (rain and snow put most out)
-  if(!M.isTown) for(const t of M.torches){ const x = t.x*TS + 8, y = t.y*TS + 1; if(!inView(x, y, 30) || !M.explored[t.y*M.w + t.x]) continue; const n = rate('t' + t.x + ',' + t.y, 3.5); if(n) gpEmit('ember', x, y, n, {box:[2, 1]}); }
-  if(M.out && typeof OUTSK !== 'undefined'){ for(const [x, y] of OUTSK.fires) if(inView(x, y, 60)){ const n = rate('f' + x, 9); if(n) gpEmit('ember', x, y - 4, n, {box:[14, 4], sp:1.6, sz:1.2}); }
-    if(!GFX.low) for(const [x, y] of OUTSK.scarGlow) if(inView(x, y, 40)){ const n = rate('s' + x + ',' + y, 0.5); if(n) gpEmit('cinder', x, y, n, {box:[24, 8]}); } }
-  if(M.isTown && !M.out && TOWN_MAN.lamps && townNight() > 0.3 && wet < 0.5) for(const L of TOWN_MAN.lamps){ if(!inView(L[0], L[1], 20)) continue; const n = rate('l' + L[0], 0.35); if(n) gpEmit('ember', L[0], L[1] - 2, n, {sp:0.6, sz:0.7, lifeK:0.7}); }
+  if(!M.isTown) for(const t of M.torches){ const x = t.x*TS + 8, y = t.y*TS + 1; if(!inView(x, y, 30) || !M.explored[t.y*M.w + t.x]) continue; const n = rate('t' + t.x + ',' + t.y, 1.1); if(n) gpEmit('ember', x, y, n, {box:[2, 1], nv:1}); }   // nv: the wall tile above isn't 'seen', and culling there blinked each ember off as it rose (2026-12-06)
+  if(M.out && typeof OUTSK !== 'undefined'){ for(const [x, y] of OUTSK.fires) if(inView(x, y, 60)){ const n = rate('f' + x, 3.5); if(n) gpEmit('ember', x, y - 4, n, {box:[14, 4], sp:1.6, sz:1.2}); }
+    if(!GFX.low) for(const [x, y] of OUTSK.scarGlow) if(inView(x, y, 40)){ const n = rate('s' + x + ',' + y, 0.25); if(n) gpEmit('cinder', x, y, n, {box:[24, 8]}); } }
+  if(M.isTown && !M.out && TOWN_MAN.lamps && townNight() > 0.3 && wet < 0.5) for(const L of TOWN_MAN.lamps){ if(!inView(L[0], L[1], 20)) continue; const n = rate('l' + L[0], 0.2); if(n) gpEmit('ember', L[0], L[1] - 2, n, {sp:0.6, sz:0.7, lifeK:0.7}); }
   if(GFX.low) return;   // Battery saver: no ambient dust, spores or ash
   // the Rift in Palli: ash and violet cinders lifting off it
-  for(const o of M.objects) if(o.type === 'rift' && inView(o.x, o.y, 80)){ let n = rate('ra', 4); if(n) gpEmit('ash', o.x, o.y - 10, n, {box:[60, 30], dir:-1.5708, sp:0.8});
-    n = rate('rc', 2.5); if(n) gpEmit('cinder', o.x, o.y - 6, n, {box:[40, 16]}); }
+  for(const o of M.objects) if(o.type === 'rift' && inView(o.x, o.y, 80)){ let n = rate('ra', 1.6); if(n) gpEmit('ash', o.x, o.y - 10, n, {box:[60, 30], dir:-1.5708, sp:0.8});
+    n = rate('rc', 1); if(n) gpEmit('cinder', o.x, o.y - 6, n, {box:[40, 16]}); }
   // the view's own: across the whole screen, a little above it (falling kinds) or anywhere in it
   const area = BW*BH/(384*176), th = M.theme, spot = (kind, key, r, o = {}) => { const n = rate(key, r*area); if(n) for(let i = 0; i < n; i++) gpEmit(kind, cx + Math.random()*BW, cy + (o.top ? -10 : Math.random()*BH), 1, o); };
-  if(M.scar || th === 'scar'){ spot('ash', 'va', 6, {top:1}); spot('ash', 'vb', 2); spot('cinder', 'vc', 1.2); }
-  else if(th === 'flesh' || th === 'void') spot('spore', 'vs', 2.4, th === 'flesh' ? {ramp:['#ffd0dc', '#d77a8a']} : {});
-  else if(!M.isTown && !M.out) spot('dust', 'vd', 9);
-  else if(M.out) spot('ash', 'vo', 1.6, {top:1});
+  if(M.scar || th === 'scar'){ spot('ash', 'va', 2.4, {top:1}); spot('ash', 'vb', 0.8); spot('cinder', 'vc', 0.5); }
+  else if(th === 'flesh' || th === 'void') spot('spore', 'vs', 0.9, th === 'flesh' ? {ramp:['#ffd0dc', '#d77a8a']} : {});
+  else if(!M.isTown && !M.out) spot('dust', 'vd', 3.2);
+  else if(M.out) spot('ash', 'vo', 0.7, {top:1});
 }
 // hit sparks (core.js hitMonster): a cone thrown away from the blow; a skill hit (knockback, stun or its own colour) throws more and bigger,
 // a critical more still, in the skill's or the element's colours
@@ -7504,7 +7646,7 @@ function gpDraw(cx, cy){
   for(let pass = 0; pass < 2; pass++){ ctx.globalCompositeOperation = pass ? 'lighter' : 'source-over';
     for(const p of L){ const K = p.k; if(!!K.glow !== !!pass) continue;
       const X = (p.x - cx)*z, Y = (p.y - cy)*z; if(X < -12 || Y < -12 || X > cv.width + 12 || Y > cv.height + 12) continue;
-      if(vis){ const tx = Math.floor(p.x/TS), ty = Math.floor(p.y/TS); if(tx < 0 || ty < 0 || tx >= M.w || ty >= M.h || !vis[ty*M.w + tx]) continue; }
+      if(vis && !p.nv){ const tx = Math.floor(p.x/TS), ty = Math.floor(p.y/TS); if(tx < 0 || ty < 0 || tx >= M.w || ty >= M.h || !vis[ty*M.w + tx]) continue; }
       const k = p.t/p.life, A = K.a, al = k < A[0] ? k/A[0] : k > 1 - A[2] ? (1 - k)/A[2] : 1;
       let a = al*(K.glow ? Math.min(1, K.glow + 0.1) : 0.85); if(K.lit) a *= 1 - K.lit + K.lit*Math.min(1, lightAt(p.x, p.y)*1.3); if(a < 0.02) continue;
       const c = gpRamp(p.ramp, k), s = (K.sz[0] + (K.sz[1] - K.sz[0])*k)*p.sz*z;
@@ -7941,9 +8083,9 @@ function drawLighting(cx, cy){
   for(const h of party()) lights.push({x:h.x/TS, y:(h.y - 8)/TS, r:(M.isTown && !M.out ? 5 : 6.8)*pf, c:clsLight, i:1.15*tn});
   if(M.out) outLights(M, P, lights);
   else if(M.scar && typeof scarLights === 'function') scarLights(M, lights);   // the Rift scar's own lights (scar.js)
-  if(NEW) TOWN_MAN.lamps.forEach(L => { if(tn > 0.02) lights.push({x:L[0]/TS, y:L[1]/TS + 0.5, r:4.2*flick(L[0]), c:[1, 0.6, 0.28], i:1.2*tn, gd:0.55}); });   // gd: casts Godot-style shadows (its height, for the normal light)
+  if(NEW) TOWN_MAN.lamps.forEach(L => { if(tn > 0.02) lights.push({x:L[0]/TS, y:L[1]/TS + 0.5, r:4.2*flick(L[0]), c:flickC(L[0], [1, 0.6, 0.28]), i:1.2*tn*flickI(L[0]), gd:0.55}); });   // gd: casts Godot-style shadows (its height, for the normal light)
   if(NEW && tn > 0.02 && G._forgeHit !== undefined){ const k = G._forgeHit; lights.push({x:FORGE.x/TS, y:(FORGE.y + 0.8)/TS, r:(1.7 + 0.9*k)*flick(7), c:[1, 0.5, 0.18], i:(0.75 + 0.6*k)*tn}); }   // the hot bar
-  else for(const t of M.torches){ if(Math.abs(t.x - P.x/TS) > 20 || Math.abs(t.y - P.y/TS) > 16) continue; lights.push({x:t.x + 0.5, y:t.y + (M.isTown ? 0 : 0.6), r:(M.isTown ? 4.2 : 5.2)*flick(t.seed || t.x), c:[1, 0.6, 0.28], i:1.2, h:!M.isTown, gd:M.isTown ? 0 : 0.6}); }
+  else for(const t of M.torches){ if(Math.abs(t.x - P.x/TS) > 20 || Math.abs(t.y - P.y/TS) > 16) continue; lights.push({x:t.x + 0.5, y:t.y + (M.isTown ? 0 : 0.6), r:(M.isTown ? 4.2 : 5.2)*flick(t.seed || t.x), c:flickC(t.seed || t.x, [1, 0.6, 0.28]), i:1.2*flickI(t.seed || t.x), h:!M.isTown, gd:M.isTown ? 0 : 0.6}); }
   for(const p of G.projs){ if(p.kind === 'fire' || p.kind === 'orb' || p.kind === 'bolt') lights.push({x:p.x/TS, y:p.y/TS, r:p.kind === 'fire' ? 3.5 : 2.2, c: p.kind === 'fire' ? [1, 0.55, 0.2] : hexRGB(p.color), i:0.9, h:p.kind === 'fire', gd:0.3}); }
   for(const f of G.fx){ if(f.kind === 'vdflash'){ const k = f.t/f.dur, I = k < 0.12 ? k/0.12 : Math.pow(1 - (k - 0.12)/0.88, 2.2), o = f.follow || f; lights.push({x:o.x/TS, y:(o.y - 40)/TS, r:7, c:[0.8, 0.72, 1], i:1.8*I, gd:0.5}); }
     if(f.kind === 'boom') lights.push({x:f.x/TS, y:f.y/TS, r:f.r/TS*2.2, c:hexRGB(f.color), i:1.4*(1 - f.t/f.dur), gd:0.4}); if(f.kind === 'burn') lights.push({x:f.x/TS, y:f.y/TS, r:3.2, c:[1, 0.45, 0.15], i:0.8, h:1, gd:0.25}); if(f.kind === 'meteor'){ lights.push({x:f.x/TS, y:f.y/TS, r:3, c:[1, 0.6, 0.2], i:0.6*f.t}); const k = Math.min(1, f.t/f.dur); lights.push({x:(f.x - (1 - k)*90)/TS, y:(f.y - 6 - (1 - k)*220)/TS, r:2.6, c:[1, 0.62, 0.3], i:1.2}); } if(f.kind === 'spr' && f.n === 'lvlup') lights.push({x:(f.follow.x ?? G.P.x)/TS, y:((f.follow.y ?? G.P.y) - 12)/TS, r:3.5, c:[1, 0.85, 0.45], i:1.2*(1 - f.t/f.dur)}); }
@@ -7959,8 +8101,8 @@ function drawLighting(cx, cy){
   if(NEW && M.v2 && M.dome){ const [X, Y, R] = M.dome, n = Math.round(6.2832*R/40);   // the dome's wall of light glows cool where it is near
     for(let q = 0; q < n; q++){ const a = q/n*6.2832, x = X + Math.cos(a)*R, y = Y + Math.sin(a)*R; if(x < X - 250 && Math.abs(x - P.x) < 260 && Math.abs(y - P.y) < 200) lights.push({x:x/TS, y:y/TS, r:3.4, c:[0.45, 0.8, 1], i:0.5 + 0.35*tn}); } }
   if(NEW && M.v2){ M.houses.forEach(h => { if(Math.abs(h.x + h.w/2 - P.x/TS) < 24 && Math.abs(h.y + h.h - P.y/TS) < 18) lights.push({x:h.x + h.w/2, y:h.y + h.h - 0.6, r:2.4, c:[1, 0.7, 0.35], i:0.8*tn}); }); }   // its lit windows
-  else if(NEW){ lights.push({x:33.9, y:11.4, r:4.2*flick(3), c:[1, 0.45, 0.15], i:0.55 + 0.55*tn, h:1}); [[29.2, 10.2], [11.8, 10.7], [11.7, 25.1]].forEach(w => lights.push({x:w[0], y:w[1], r:2.4, c:[1, 0.7, 0.35], i:0.8*tn})); }
-  else if(M.isTown && !M.out){ lights.push({x:M.forge.x + 2, y:M.forge.y, r:4.5*flick(3), c:[1, 0.45, 0.15], i:1.1}); M.houses.forEach(h => lights.push({x:h.x + 0.8, y:h.y + h.h - 0.8, r:2.4, c:[1, 0.7, 0.35], i:0.8})); }
+  else if(NEW){ lights.push({x:33.9, y:11.4, r:4.2*flick(3), c:flickC(3, [1, 0.45, 0.15]), i:(0.55 + 0.55*tn)*flickI(3), h:1}); [[29.2, 10.2], [11.8, 10.7], [11.7, 25.1]].forEach(w => lights.push({x:w[0], y:w[1], r:2.4, c:[1, 0.7, 0.35], i:0.8*tn})); }
+  else if(M.isTown && !M.out){ lights.push({x:M.forge.x + 2, y:M.forge.y, r:4.5*flick(3), c:flickC(3, [1, 0.45, 0.15]), i:1.1*flickI(3)}); M.houses.forEach(h => lights.push({x:h.x + 0.8, y:h.y + h.h - 0.8, r:2.4, c:[1, 0.7, 0.35], i:0.8})); }
   if(!M.isTown && M.exit && M.explored[M.exit.y*M.w + M.exit.x] && tAt(M, M.exit.x, M.exit.y) === T_EXIT) lights.push({x:M.exit.x + 0.5, y:M.exit.y + 0.5, r:3, c:[1, 0.8, 0.4], i:0.7});
   if(!M.isTown) for(const o of M.objects) if(o.type === 'stairsup') lights.push({x:o.x/TS, y:o.y/TS, r:2.6, c:[0.75, 0.85, 1], i:0.6});   // the way up glows cool
   gdLights(M, lights, cx, cy);   // Godot-style light sources: spell effects, glowing creatures, the Void Demon's eyes
@@ -8000,8 +8142,8 @@ function drawLighting(cx, cy){
 const OUT_AMB = [0.36, 0.34, 0.47];
 function outLights(M, P, lights){
   const O = OUTSK, near = (x, y, d) => Math.abs(x - P.x) < d && Math.abs(y - P.y) < d*0.8, t = G.time;
-  for(const [x, y] of O.fires) if(near(x, y, 440)) lights.push({x:x/TS, y:y/TS, r:7*flick(x), c:[1, 0.55, 0.22], i:1.35, h:1, gd:0.45});
-  for(const [x, y] of O.lanterns) if(near(x, y, 380)) lights.push({x:x/TS, y:(y + 4)/TS, r:3.8*flick(y), c:[1, 0.7, 0.35], i:1.0, gd:0.55});
+  for(const [x, y] of O.fires) if(near(x, y, 440)) lights.push({x:x/TS, y:y/TS, r:7*flick(x), c:flickC(x, [1, 0.55, 0.22]), i:1.35*flickI(x), h:1, gd:0.45});
+  for(const [x, y] of O.lanterns) if(near(x, y, 380)) lights.push({x:x/TS, y:(y + 4)/TS, r:3.8*flick(y), c:flickC(y, [1, 0.7, 0.35]), i:flickI(y), gd:0.55});
   for(const [x, y] of O.scarGlow) if(near(x, y, 300)) lights.push({x:x/TS, y:y/TS, r:3.4, c:[0.82, 0.26, 0.95], i:0.5 + 0.14*Math.sin(t*1.3 + x*0.02)});
   if(!P.shrineGift){ const [sx, sy] = O.spots.shrine; if(near(sx, sy, 420)) lights.push({x:sx/TS, y:(sy - 22)/TS, r:4.4, c:[1, 0.86, 0.52], i:0.9 + 0.2*Math.sin(t*2), gd:0.7}); }
 }
@@ -8586,6 +8728,7 @@ function questText(){
   if(greyNews()) return 'Mr. Greystone would like to talk with you.';
   for(const q in QUESTS) if(questAvailable(q)) return `${QUESTS[q].giverName} wants to speak with you${QUESTS[q].where ? ' in ' + QUESTS[q].where : ''}.`;
   const d = UI.riftDiff && P.unlocked[UI.riftDiff] ? UI.riftDiff : 'breeze';
+  if(DEMO && P.done > 0 && P.prog[d] >= DEMO_LAST) return 'You have reached the end of the free demo.';   // (2026-12-06: it said "Depth 4 awaits", which the demo doesn't have)
   return P.done === 0 ? 'Enter the Rift, north of the village.' : `Return to the Rift. Depth ${Math.min(10, P.prog[d] + 1)} awaits.`;
 }
 function npcHasNews(id){
@@ -8634,6 +8777,7 @@ function mapMarks(M){
 }
 
 // Palli, painted: the village's ground and everything standing on it, drawn small once, for the middle map and the map panel
+// (kept only while one of the two shows it, mapArtTidy below: it is 24 MB, and after one look at the map it stayed for the whole sitting)
 const TOWNMAP = {c:null};
 function townMapArt(M){
   if(M && M.out) return outMapArt(M);
@@ -8650,7 +8794,7 @@ function townMapArt(M){
   if(M.dome){ const [X, Y, R] = M.dome, g = (rgb, a) => { const q = x.createLinearGradient((X - 380)*S, 0, (X - 170)*S, 0); q.addColorStop(0, `rgba(${rgb},${a})`); q.addColorStop(1, `rgba(${rgb},0)`); return q; };
     x.save(); x.beginPath(); x.rect(0, 0, c.width, c.height); x.arc(X*S, Y*S, R*S, 0, 6.2832, true); x.fillStyle = g('8,8,20', 0.38); x.fill('evenodd');
     x.strokeStyle = g('120,210,255', 0.8); x.lineWidth = 3*S; x.beginPath(); x.arc(X*S, Y*S, R*S, 0, 6.2832); x.stroke(); x.restore(); }   // Ganesh's dome, on the west as in the game
-  return TOWNMAP.c = c;
+  TOWNMAP.t = performance.now(); return TOWNMAP.c = c;
 }
 // the Outskirts' map: their ground small (1 px per world px), the ruins, the camp and the rest drawn on it, and the Camp of Fortitude named
 const OUTMAP = {c:null};
@@ -8662,8 +8806,18 @@ function outMapArt(M){
     if(flip){ x.save(); x.translate(px*S, py*S); x.scale(-1, 1); x.drawImage(im, r[0], r[1], r[2], r[3], -r[4]*f, -r[5]*f, w, h); x.restore(); }
     else x.drawImage(im, r[0], r[1], r[2], r[3], px*S - r[4]*f, py*S - r[5]*f, w, h); }
   x.fillStyle = 'rgba(255,170,80,0.16)'; for(const [fx, fy] of OUTSK.fires){ const g = x.createRadialGradient(fx, fy, 0, fx, fy, 90); g.addColorStop(0, 'rgba(255,170,80,0.35)'); g.addColorStop(1, 'rgba(255,170,80,0)'); x.fillStyle = g; x.fillRect(fx - 90, fy - 90, 180, 180); }
-  return OUTMAP.c = c;
+  OUTMAP.t = performance.now(); return OUTMAP.c = c;
 }
+// the two painted maps are let go once nothing has shown them for 20 s (a second look soon after the first is still instant), and
+// at once at the title screen. Looked at later, a map is painted again, as it was the first time. With the map in the middle of the
+// screen turned on (a PC's) they stay, as before: it may show either of them again at any moment. (Every frame, from drawMapOver.)
+const MAPART_KEEP = 20000;
+function mapArtKeep(o, shown, now){ if(!o.c) return; if(shown) o.t = now; else if(!(now - o.t <= MAPART_KEEP)){ cvFree(o.c); o.c = null; } }
+function mapArtTidy(){
+  const M = G.state !== 'menu' ? G.M : null, now = M ? performance.now() : Infinity, over = !!M && UI.mapOver && !isTouch, win = !!M && !!M.isTown && UI.panel === 'map';
+  mapArtKeep(TOWNMAP, over || (win && !M.out), now); mapArtKeep(OUTMAP, over || (win && !!M.out), now);
+}
+function mapPanelFree(){ cvFree($('fullmap')); }   // the map window's own canvas (14 MB for Palli), before the window's page is thrown away
 // ---- the map in the middle of the screen (PC): the explored map centred on the hero, see-through, fading out toward the edges ----
 const MAPO = {cache:null, map:null, t:0};
 function mapOverCache(M){
@@ -8682,7 +8836,7 @@ function mapOverCache(M){
   x.putImageData(id, 0, 0); MAPO.map = M;
 }
 function drawMapOver(dt){
-  const c = $('mapover'); if(!c) return;
+  mapArtTidy(); const c = $('mapover'); if(!c) return;
   const on = UI.mapOver && !isTouch && G.state === 'play' && G.M && G.P && !UI.panel && !UI.dialog && !CUT.on;
   if(!on){ if(!c.classList.contains('hide')) c.classList.add('hide'); return; }
   c.classList.remove('hide');
@@ -8785,7 +8939,7 @@ function openPanel(name){ if(G.state !== 'play') return; auInit(); if(talkOpen()
     for(const h of G.heroes) if(h.inp){ h.inp.attack = false; h.inp.padAtk = false; if(h !== host()) h.inp.mx = h.inp.my = 0; }
   } else { if(UI.duo){ duoSave(); UI.duo = null; } UI.panel = name; UI.sel = null; UI.armSlot = null; UI.sortBy = G.P.sortBy || null; UI.sortDir = G.P.sortDir || null; }
   G.lastUp = null; refreshPanel(); $('modal').classList.remove('hide'); INPUT.attack = false; INPUT.mx = INPUT.my = 0; }
-function closePanel(){ if(UI.duo){ duoSave(); UI.duo.sides.forEach((sd, i) => { const h = G.heroes && G.heroes[i]; if(h){ h.sortBy = sd.sortBy; h.sortDir = sd.sortDir; } }); UI.duo = null; } UI.panel = null; UI.sel = null; UI.armSlot = null; UI.shopOpen = false; UI.pop = null; popPlace(); $('modal').classList.add('hide'); $('modal').innerHTML = ''; sfx('click'); }
+function closePanel(){ if(UI.duo){ duoSave(); UI.duo.sides.forEach((sd, i) => { const h = G.heroes && G.heroes[i]; if(h){ h.sortBy = sd.sortBy; h.sortDir = sd.sortDir; } }); UI.duo = null; } UI.panel = null; UI.sel = null; UI.armSlot = null; UI.shopOpen = false; UI.pop = null; popPlace(); $('modal').classList.add('hide'); mapPanelFree(); $('modal').innerHTML = ''; sfx('click'); }
 $('modal').addEventListener('pointerdown', e => { if(e.target.id === 'modal') closePanel(); });
 // one player on a wide screen: item details open in their own window to the left of the bag, so they never cover it
 function sideDetails(wide){ if(coop()) return false; const z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui')) || 1; return innerWidth/z >= (wide ? 760 : 960) && innerHeight/z >= (wide ? 300 : 420); }   // wide: the chest, which is side by side already, puts the details beside it on a phone held sideways too
@@ -8796,7 +8950,7 @@ function panelShell(title, body, foot, side){
 }
 const PANEL_FN = {get help(){ return renderHelp; }, get report(){ return renderReport; }, get inv(){ return renderInv; }, get char(){ return renderChar; }, get skills(){ return renderSkills; }, get journal(){ return renderJournal; }, get menu(){ return renderMenu; }, get shop(){ return renderShop; }, get healer(){ return renderHealer; }, get oils(){ return renderOils; }, get rift(){ return renderRift; }, get settings(){ return renderSettings; }, get saves(){ return renderSaves; }, get stash(){ return renderStash; }, get map(){ return renderMapPanel; }, get mapset(){ return renderMapSet; }, get keys(){ return renderKeys; }, get cheats(){ return renderCheats; }, get imbue(){ return renderImbue; }, get artificer(){ return renderArtificer; }};
 function refreshPanel(){
-  const p = UI.panel; if(!p) return; const m = $('modal');
+  const p = UI.panel; if(!p) return; const m = $('modal'); mapPanelFree();
   if(UI.duo && coop()){   // both heroes' pages side by side, each drawn as its own hero
     const D = UI.duo, a = D.active, keep = [...m.querySelectorAll('.side')].map(e => { const pb = e.querySelector('.pb'); return [e.dataset.page, pb ? pb.scrollTop : 0]; }); duoSave();
     const html = D.sides.map((sd, i) => { duoLoad(i); const f = PANEL_FN[sd.panel]; return `<div class="side" data-hero="${i}" data-page="${sd.panel}">${f ? f() : ''}</div>`; });
@@ -9385,9 +9539,9 @@ function talkTo(id){
     const qo = questOption('aldren'); if(qo) opts.unshift(qo);
     const nq = niruOption('karmara'); if(nq) opts.splice(qo ? 1 : 0, 0, nq);
     opts.push({label:'Farewell', fn:closeDialog});
-    // first meeting (2026-11-18, Mathis): her speech, then a second page for the potions, where her manner changes; both voiced
+    // first meeting (2026-11-18, Mathis): her speech (split at "Bring me yo broken gear" into two pages, 2026-12-06), then a page for the potions, where her manner changes; both voiced
     if(first){ P.talked.karmara = true; P.pots.hp = Math.min(10, P.pots.hp + 2); saveGame(); npcSay('karmara_intro1', {duck:true, vol:0.9});
-      showDialog('Karmara', KARMARA_INTRO, [{label:'Next', fn:() => { npcSay('karmara_intro2', {duck:true, vol:0.9}); showDialog('Karmara', KARMARA_INTRO2 + '\n\n(Received 2 Health Potions)', opts, 'karmara'); }}], 'karmara'); }
+      showDialog('Karmara', KARMARA_INTRO, [{label:'Next', fn:() => { npcSay('karmara_intro1b', {duck:true, vol:0.9}); showDialog('Karmara', KARMARA_INTRO_B, [{label:'Next', fn:() => { npcSay('karmara_intro2', {duck:true, vol:0.9}); showDialog('Karmara', KARMARA_INTRO2 + '\n\n(Received 2 Health Potions)', opts, 'karmara'); }}], 'karmara'); }}], 'karmara'); }
     else showDialog('Karmara', rpick(KARMARA_LINES), opts, 'karmara');
   } else if(id === 'greystone'){   // Mr. Greystone on his stool: his first words, then what the hero can ask him (data.js GREY_ASK)
     if(first){ P.talked.greystone = true; saveGame(); greyAsk(GREY_INTRO); }
@@ -9789,17 +9943,30 @@ function showNote(note, fresh){
   w.innerHTML = `<div class="modal" style="background:rgba(3,2,6,.75)"><div class="note fadein${note.burnt ? ' burnt' : ''}"><h3>${esc(note.t)}</h3><div class="who">${esc(note.who)}</div><div class="tx">${esc(note.s)}</div><div class="row" style="margin-top:14px;justify-content:space-between"><span style="font-size:16px;color:#6a4a2a">${fresh ? 'Added to your journal.' : ''}</span><span class="row" style="gap:8px">${voHas(note) && VO.vol > 0 ? `<button class="btn vobtn" data-num="${note.num}" onclick="voToggle(${note.num})">\u25B6 Listen</button>` : ''}<button class="btn" onclick="closeDialog()">Close</button></span></div></div></div>`;
   voPlay(note);
 }
+// Going somewhere: the picture fades to black, fn() changes the place, it fades back in. The fade runs on the clock (FADE_MS each
+// way), not by counting timer ticks: a device drawing 7 pictures a second starved the ticks, and every change of area took 7 to 10 s
+// of black (2026-12-06). The place changes behind a fully black picture (one is drawn first, render sets G.fadeDrawn; 250 ms at most),
+// and whatever fn() does the picture comes back: an error in it used to leave the screen black, and every later change of place
+// refused (G.fading stuck on), until the page was reloaded. A hero who is gone by then (Quit to Main Menu mid-fade) goes nowhere.
+const FADE_MS = 450;
 function fadeTo(fn){
-  if(G.fading) return; G.fading = true; let f = 0;
-  const iv = setInterval(() => { f += 0.07; G.fade = Math.min(1, f); if(f >= 1){ clearInterval(iv); fn(); const iv2 = setInterval(() => { G.fade -= 0.07; if(G.fade <= 0){ G.fade = 0; clearInterval(iv2); G.fading = false; } }, 30); } }, 30);
+  if(G.fading) return; G.fading = true; const H = host(); let ph = 0, t0 = performance.now();   // ph 0: to black, 1: black, the place changes, 2: the new place drawn once, 3: back in
+  const iv = setInterval(() => { const now = performance.now();
+    if(ph === 0){ G.fade = Math.min(1, (now - t0)/FADE_MS); if(G.fade >= 1){ ph = 1; t0 = now; G.fadeDrawn = false; } }
+    else if(ph === 1){ if(!G.fadeDrawn && now - t0 < 250) return;
+      ph = 2; try{ if(H && host() === H && G.state !== 'menu') fn(); } finally{ t0 = performance.now(); G.fadeDrawn = false; } }
+    else if(ph === 2){ if(!G.fadeDrawn && now - t0 < 250) return; ph = 3; t0 = now; }
+    else { G.fade = Math.max(0, 1 - (now - t0)/FADE_MS); if(G.fade <= 0){ clearInterval(iv); G.fading = false; } }
+  }, 30);
 }
 
 // ---------------- screens ----------------
 function hideAllScreens(){ $('screens').innerHTML = ''; menuScene('off'); }
-function screen(html, cls){ $('screens').innerHTML = `<div class="screen fadein${cls ? ' ' + cls : ''}">${html}</div>`; }
+function screen(html, cls){ pendingConfirm.k = null; $('screens').innerHTML = `<div class="screen fadein${cls ? ' ' + cls : ''}">${html}</div>`; }   // (a new screen: a half-given "tap again to erase" is off)
 function showMainMenu(){
   if(CUT.on){ CUT.done = null; cutEnd(false); }
   G.state = 'menu'; voStop(); showHUD(false); closeDialog(); $('modal').classList.add('hide'); UI.panel = null;
+  mapPanelFree(); mapArtTidy(); placeTidy(null);   // nothing of the game is drawn behind the title screen: its maps and its ground are let go (phones)
   if(!STORE.ready){ screen(`<div id="logoSlot"${MV.failed ? ' class="fail"' : ''}><h1 class="logo txtlogo">Malformed<span>Depths</span></h1></div><div id="stLoading" class="tag" style="margin-top:28px">Loading your heroes…</div>`, 'title'); menuScene('title'); return; }   // store.js calls back when the saves are in
   const anySave = Array.from({length:HERO_SLOTS}, (_, s) => loadSlot(s)).some(Boolean);
   const intro = MV.firstMenu; MV.firstMenu = false;
@@ -9820,9 +9987,16 @@ function showSlots(mode){
   }
   screen(h + `</div><div class="row" style="margin-top:14px"><button class="btn" onclick="showMainMenu()">Back</button></div>`);
 }
-const pendingConfirm = {};
-function confirmOverwrite(s){ if(pendingConfirm['o' + s]) return true; pendingConfirm['o' + s] = true; toastScreen('Tap Overwrite again to erase this hero.'); return false; }
-function confirmDelete(s){ if(pendingConfirm['d' + s]){ delete pendingConfirm['d' + s]; return true; } pendingConfirm['d' + s] = true; toastScreen('Tap Delete again to erase this hero.'); return false; }
+// "Tap again to erase this hero": the second tap has to follow on the same button, on the same screen, within a few seconds.
+// (2026-12-06: the first tap's mark stayed for the whole sitting. Backing out after one tap on Delete, or ever having tapped
+// Overwrite on a slot, meant a single tap erased that hero later with no warning.)
+const pendingConfirm = {k:null, t:0};
+function confirmTwice(k, msg){
+  const now = performance.now(); if(pendingConfirm.k === k && now - pendingConfirm.t < 5000){ pendingConfirm.k = null; return true; }
+  pendingConfirm.k = k; pendingConfirm.t = now; toastScreen(msg); return false;
+}
+function confirmOverwrite(s){ return confirmTwice('o' + s, 'Tap Overwrite again to erase this hero.'); }
+function confirmDelete(s){ return confirmTwice('d' + s, 'Tap Delete again to erase this hero.'); }
 function toastScreen(msg){ const t = document.createElement('div'); t.className = 'toast'; t.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:20px;color:#ffb0b0;z-index:9'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2500); }
 const CREATE = {cls:'knight', name:'', coop:0};
 function createBack(){ if(CREATE.coop){ const n = CREATE.coop; CREATE.coop = 0; coopPick(n); } else showSlots('new'); }
@@ -11523,7 +11697,7 @@ initHUD();
 stat('open');
 bootIntro();   // the trailer, then the title screen
 requestAnimationFrame(loop);
-window.__md = {G, startNew, goDungeon, goTown, makeItem, makeMonster, gainXP, openPanel, closePanel, talkTo, useSkill, useSlot, setSlot, interact, derive};
+if(CHEAT) window.__md = {G, startNew, goDungeon, goTown, makeItem, makeMonster, gainXP, openPanel, closePanel, talkTo, useSkill, useSlot, setSlot, interact, derive};   // a handle for our own testing: only where the cheats are (never in the demo or a build for players, 2026-12-06)
 // the site (the free demo) keeps the game's files on the player's device between visits (sw.js, 0.1.64)
 if(typeof DEMO_BUILD !== 'undefined' && location.protocol === 'https:' && 'serviceWorker' in navigator) try{ navigator.serviceWorker.register('sw.js').catch(() => {}); }catch(e){}
 
