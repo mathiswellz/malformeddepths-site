@@ -128,15 +128,6 @@ body:has(#modal:not(.hide)) #touch{pointer-events:none}   /* a menu is open: the
 #dodgeb{position:absolute;right:calc(110px + var(--sr));bottom:calc(112px + var(--sb));width:62px;height:62px;border-radius:50%;border:2px solid rgba(125,249,255,.55);background:radial-gradient(circle at 40% 35%,rgba(36,52,84,.8),rgba(10,10,22,.9));pointer-events:auto;color:#d8f4ff;font-size:19px;padding:0;overflow:hidden}
 #dodgeb::after{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(0,0,0,.6) calc(var(--cd,0)*360deg),transparent 0);pointer-events:none}
 #dodgeb.cd{color:#8aa0b0}
-/* phone: a health and a mana potion of their own, above the skills on the right (placed by layoutTouch) */
-.potb{position:absolute;width:54px;height:54px;border-radius:50%;border:2px solid rgba(255,205,117,.5);background:radial-gradient(circle at 40% 35%,rgba(54,47,38,.88),rgba(15,12,9,.92));pointer-events:auto;touch-action:none;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 #000,inset 0 0 0 1px #564d42}
-#potH{border-color:rgba(228,59,68,.7)} #potM{border-color:rgba(74,140,255,.7)}
-.potb img{width:40px;height:40px;image-rendering:auto;pointer-events:none}
-.potb b{position:absolute;right:-4px;bottom:-4px;min-width:20px;font-size:15px;font-weight:normal;line-height:18px;padding:0 3px;text-align:center;color:#fff;background:#0f0c09;border:1px solid var(--edge);border-radius:9px;pointer-events:none}
-.potb::after{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(0,0,0,.62) calc(var(--cd,0)*360deg),transparent 0);pointer-events:none}
-.potb.none img{filter:grayscale(1) brightness(.55)} .potb.none b{color:#948d84}
-.potb.poison{border-color:#7fe04a;box-shadow:0 2px 0 #000,0 0 10px rgba(120,230,70,.5)}
-@media (pointer:fine){.potb{display:none}}
 #oilb{position:absolute;right:calc(34px + var(--sr));bottom:calc(98px + var(--sb));width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,205,117,.55);background:rgba(22,19,16,.88);pointer-events:auto;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 #000}
 #oilb img{width:32px;height:32px;image-rendering:pixelated}
 #oilb.dim img{filter:saturate(.5) brightness(.75)}
@@ -206,9 +197,6 @@ body.touchui #skills .sk .mn{font-size:calc(12px*var(--uis,1))}
 body.touchui #skills .sk .ct{font-size:calc(22px*var(--uis,1))}
 body.touchui #skills .sk .plus{font-size:calc(24px*var(--uis,1))}
 body.touchui #dodgeb{width:calc(62px*var(--uis,1));height:calc(62px*var(--uis,1));font-size:calc(19px*var(--uis,1))}
-body.touchui .potb{width:calc(54px*var(--uis,1));height:calc(54px*var(--uis,1))}
-body.touchui .potb img{width:calc(40px*var(--uis,1));height:calc(40px*var(--uis,1))}
-body.touchui .potb b{font-size:calc(15px*var(--uis,1));line-height:calc(18px*var(--uis,1));min-width:calc(20px*var(--uis,1))}
 body.touchui #oilb{width:calc(46px*var(--uis,1));height:calc(46px*var(--uis,1))}
 body.touchui #oilb img{width:calc(32px*var(--uis,1));height:calc(32px*var(--uis,1))}
 body.touchui #oilb .t{font-size:calc(14px*var(--uis,1))}
@@ -224,7 +212,13 @@ body.touchui #minimap{transform:scale(var(--uis,1));transform-origin:100% 0}
 body.touchui #belt{gap:6px}
 body.touchui #xp{width:calc(min(300px,34vw)*var(--uis,1))}
 body.touchui.upright #bottom,body.touchui.beltleft #bottom{align-items:flex-start}
-body.touchui.upright #xp{width:calc(min(140px,32vw)*var(--uis,1))}
+/* held upright (Mathis 2026-12-07): the flasks stand one above the other over the skill arc on the right, the experience bar upright beside them (layoutTouch places all three) */
+body.touchui.upright .flask{position:fixed;z-index:2}
+body.touchui.upright #xp{position:fixed;margin:0;display:flex;align-items:flex-end;border-radius:5px}
+body.touchui.upright #xp i{width:100%;border-radius:2px 2px 4px 4px;
+  background:repeating-linear-gradient(25deg,rgba(255,250,220,.22) 0 1px,rgba(0,0,0,0) 1px 3px,rgba(90,50,10,.18) 3px 4px,rgba(0,0,0,0) 4px 6px),
+    linear-gradient(90deg,#fff2bf 0%,#ffd468 28%,#e7a83c 58%,#a8691e 85%,#6e4212 100%);
+  box-shadow:inset 1px 0 0 rgba(255,255,240,.7),inset -1px 0 0 rgba(70,38,8,.7),inset 0 1px 0 rgba(255,236,170,.9)}
 /* ---------- panels ---------- */
 .modal{position:fixed;inset:0;background:rgba(3,2,6,.7);display:flex;align-items:center;justify-content:center;pointer-events:auto;padding:calc(8px + var(--st)) 8px calc(8px + var(--sb))}
 .panel{background:linear-gradient(#1c1814,#110e0b);border:2px solid var(--edge);box-shadow:0 0 0 2px #000,0 10px 40px #000;width:min(560px,100%);max-height:100%;display:flex;flex-direction:column;border-radius:6px}
@@ -596,7 +590,6 @@ body.padguide [data-pg]::before{content:attr(data-pg);position:absolute;left:50%
 body.padguide #dodgeb{overflow:visible}
 body.padguide #act[data-pg]::before{bottom:auto;top:50%;left:auto;right:calc(100% + 4px);transform:translateY(-50%)}
 body.padguide #oilb .k,body.padguide #joyhint{display:none}
-body.touchui.padguide .flask[data-pg]::before{display:none}   /* a phone has the round potion buttons for that */
 body.touchui.padguide #skills .sk .key{display:block;left:50%;top:2px;transform:translateX(-50%);font-size:12px;line-height:13px;padding:0 3px;color:#ffe3a0;background:rgba(15,12,9,.94);border:1px solid rgba(255,205,117,.75);border-radius:7px;white-space:nowrap;text-shadow:none;z-index:3}
 body.nohud #topbar,body.nohud #minimap,body.nohud #bossbar,body.nohud #toasts,body.nohud #banner,body.nohud #p2hud,body.nohud #oilb,body.nohud #mapover,body.nohud #xp,body.nohud .flask{visibility:hidden}
 body.nohud:not(.touchui) #bottom{visibility:hidden}
@@ -671,8 +664,6 @@ body.nohud.touchui #hudeye{display:block;position:fixed;top:calc(8px + var(--st)
     <button id="act" class="hide">Talk</button>
     <button id="atk"></button>
     <button id="dodgeb">Roll</button>
-    <button id="potH" class="potb" aria-label="Drink a health potion"><img src="assets/icons/hpot.webp" alt="" draggable="false"><b></b></button>
-    <button id="potM" class="potb" aria-label="Drink a mana potion"><img src="assets/icons/mpot.webp" alt="" draggable="false"><b></b></button>
   </div>
   <div id="bottom">
     <div id="xp"><i></i></div>
@@ -782,7 +773,7 @@ setTimeout(stInit, 0);
 // ---- Report a bug / share an idea. Each report is posted to Mathis's Google Form (its answers fill a Google Sheet that Claude reads).
 // REPORT.form: the form's /formResponse address; REPORT.f: the entry ids of its questions. Empty = not wired yet: reports wait on the device.
 const REPORT = {form:'https://docs.google.com/forms/d/e/1FAIpQLScxkx9EH5JrIl3sv-kmJCeBhfmK7VFl6_9q2C7KEp91dp3fpg/formResponse', f:{kind:'entry.1266972860', text:'entry.559001655', contact:'entry.927686679', info:'entry.1743785591'}};
-const GAME_VER = '0.1.80';
+const GAME_VER = '0.1.81';
 const ERRLOG = [];
 window.addEventListener('error', e => { ERRLOG.push(String(e.message || e).slice(0, 160) + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '')); if(ERRLOG.length > 5) ERRLOG.shift(); });
 // A picture that isn't there (undefined/null) is skipped instead of stopping the whole frame, and where it was asked for goes to ERRLOG
@@ -3937,7 +3928,7 @@ function swapSlots(a, b){ const P = G.P; P.slots = cleanSlots(P); [P.slots[a], P
 function useSlot(n){
   const P = G.P; if(G.state !== 'play') return;
   const id = (P.slots || [])[n];
-  if(!id){ const pad = (coop() && G.heroes.indexOf(P) === 1) || p1PadMode(); toast(`Skill slot ${n + 1} is empty. Set a skill there from the skill tree${isTouch && !pad ? '' : pad ? ` (${padG('OPT')}, then ${padG('L1')}/${padG('R1')} to Skills)` : ' (K)'}.`, '#94b0c2'); sfx('error'); return; }
+  if(!id) return;   // an empty slot does nothing (key, pad or tap): no toast, no sound, no skill tree (Mathis 2026-12-07)
   if(id === 'ult') return useUltimate();
   const i = CLASSES[P.cls].skills.findIndex(s => s.id === id); if(i >= 0) useSkill(i);
 }
@@ -8454,7 +8445,6 @@ function initHUD(){
   onTap($('bSkill'), () => openPanel('skills'), true); onTap($('bJournal'), () => openPanel('journal'), true); onTap($('bPortal'), () => castTownPortal(), true);
   onTap($('hpf'), () => drinkPotion('hp')); onTap($('mpf'), () => drinkPotion('mp'));
   onTap($('hudeye'), () => setNoHud(false), true);
-  onTap($('potH'), () => drinkPotion('hp'), true); onTap($('potM'), () => drinkPotion('mp'), true);
   onTap($('oilb'), () => { UI.panel === 'oils' ? closePanel() : openPanel('oils'); }, true);
   onTap($('bMap'), () => openPanel('map'), true); onTap($('minimap'), () => openPanel('map'), true);
   onTap($('wxclock'), () => clockSay());
@@ -8479,13 +8469,26 @@ function layoutTouch(){
   [...$('skills').children].forEach((el, i) => {
     const a = a0*Math.PI/180 + i*step; el.style.left = Math.round(cx + R*Math.cos(a) - sk/2) + 'px'; el.style.top = Math.round(cy + R*Math.sin(a) - sk/2) + 'px';
   });
-  const upright = H > W, put = (el, x, y) => { const w = el.offsetWidth || parseFloat(getComputedStyle(el).width) || 50; el.style.left = Math.round(x - w/2) + 'px'; el.style.top = Math.round(y - w/2) + 'px'; el.style.right = el.style.bottom = 'auto'; };
-  // the potions: a health and a mana potion side by side right above the top of the arc, over its last two skills
-  { const els = [...$('skills').children], pb = 54*z, tops = els.map(el => parseFloat(el.style.top) || 0), arcTop = Math.min(...tops), n = els.length;
-    const xs = n >= 2 ? [parseFloat(els[n - 2].style.left) + sk/2, parseFloat(els[n - 1].style.left) + sk/2] : [W - 90*z, W - 34*z];
-    const py = arcTop - 10*z - pb/2;
-    put($('potH'), Math.min(xs[0], W - pb*1.5 - 14), py); put($('potM'), Math.min(xs[1], W - pb/2 - 10), py);
-    TOUCH.potTop = py - pb/2; TOUCH.potLeft = Math.min(xs[0], W - pb*1.5 - 14) - pb/2;
+  const upright = H > W; document.body.classList.toggle('upright', upright);
+  const put = (el, x, y) => { const w = el.offsetWidth || parseFloat(getComputedStyle(el).width) || 50; el.style.left = Math.round(x - w/2) + 'px'; el.style.top = Math.round(y - w/2) + 'px'; el.style.right = el.style.bottom = 'auto'; };
+  // the potions (Mathis 2026-12-07): no round potion buttons any more; held upright the health and mana flasks themselves stand one above
+  // the other right above the top of the arc, over its last skill, with the experience bar standing upright beside them. Held sideways
+  // the flasks stay in the bottom belt (they are tapped to drink either way)
+  { const els = [...$('skills').children], tops = els.map(el => parseFloat(el.style.top) || 0), arcTop = Math.min(...tops), n = els.length;
+    const hf = $('hpf'), mf = $('mpf'), xp = $('xp'), fw = hf.offsetWidth || 56*z, fh = hf.offsetHeight || fw*82/64, gap = 6*z, xw = Math.round(9*z);
+    if(upright){
+      const lx = n ? parseFloat(els[n - 1].style.left) + sk/2 : W - 34*z, x = Math.min(lx, W - fw/2 - 10), yb = arcTop - 10*z;   // the flasks' centre line; the mana flask's foot
+      // a small screen at a big interface size has no room for the two under the top buttons and the Talk button: then they stand side by side
+      const room = yb - ($('btns').getBoundingClientRect().bottom + 8) - 50*z, stack = room >= 2*fh + gap;
+      const at = stack ? [[mf, x, yb - fh/2], [hf, x, yb - fh - gap - fh/2]] : [[mf, x, yb - fh/2], [hf, x - fw - gap, yb - fh/2]];
+      for(const [el, ex, ey] of at){ el.style.left = Math.round(ex - fw/2) + 'px'; el.style.top = Math.round(ey - fh/2) + 'px'; }
+      const top = stack ? yb - 2*fh - gap : yb - fh, left = (stack ? x : x - fw - gap) - fw/2 - 6*z - xw;
+      xp.style.left = Math.round(left) + 'px'; xp.style.top = Math.round(top + 4*z) + 'px'; xp.style.height = Math.round(yb - top - 8*z) + 'px'; xp.style.width = xw + 'px';
+      TOUCH.potTop = top; TOUCH.potLeft = left;
+    } else {
+      for(const el of [hf, mf, xp]) el.style.left = el.style.top = el.style.height = el.style.width = '';
+      TOUCH.potTop = arcTop - 10*z; TOUCH.potLeft = n >= 2 ? parseFloat(els[n - 2].style.left) : W - 120*z;
+    }
     // the corner map keeps out of their way: up under the top buttons, or else to their left
     const mm = $('minimap'), bt = $('btns').getBoundingClientRect(), mh = (mm.offsetHeight || 96)*z;   // the map is scaled from its top-right corner
     let top = Math.max(bt.bottom + 6, 8), right = 8;
@@ -8512,7 +8515,7 @@ function layoutTouch(){
 // shrink to PAD_SHRINK and each shows the controller button that does the same thing (PlayStation names, or Xbox / Nintendo ones
 // when the controller says it is one: coop.js padKind). Settings > Controller guide turns the labels and the shrinking off.
 const PAD_SHRINK = 0.72;
-const PG_MAP = [['atk', 'R2'], ['dodgeb', 'O'], ['act', 'X'], ['potH', 'DOWN'], ['potM', 'UP'], ['hpf', 'DOWN'], ['mpf', 'UP'], ['oilb', 'RIGHT'], ['bMap', 'LEFT'], ['bInv', 'OPT'], ['bMenu', 'CREATE'], ['bPortal', 'PORTAL']];
+const PG_MAP = [['atk', 'R2'], ['dodgeb', 'O'], ['act', 'X'], ['hpf', 'DOWN'], ['mpf', 'UP'], ['oilb', 'RIGHT'], ['bMap', 'LEFT'], ['bInv', 'OPT'], ['bMenu', 'CREATE'], ['bPortal', 'PORTAL']];
 function padGuideOn(){ return UI.padGuide !== false && typeof p1PadMode === 'function' && p1PadMode(); }
 function padGuide(){
   const on = padGuideOn(), k = on ? PAD.kind || 'ps' : ''; if(UI.pgKey === k) return; UI.pgKey = k;
@@ -8539,12 +8542,12 @@ function buildSkillBar(){
   for(let n = 0; n < SLOT_COUNT; n++){
     const id = P.slots[n], sk = slotSkill(P, id), el = document.createElement('button'); el.dataset.slot = n; el.dataset.id = sk ? id : '';
     const kn = bindKey('s' + (n + 1));
-    if(!sk){ el.className = 'sk empty'; el.title = 'Empty slot: set a skill here from the skill tree'; el.innerHTML = `<span class="plus">+</span><span class="key">${kn}</span>`; }
+    if(!sk){ el.className = 'sk empty'; el.title = ''; el.innerHTML = `<span class="plus">+</span><span class="key">${kn}</span>`; }
     else if(id === 'ult'){ const open = P.lvl >= sk.req; el.className = 'sk ult' + (open ? '' : ' ultlocked'); el.innerHTML = `<img src="${skillIconURL(sk)}" draggable="false"><div class="cd"></div><div class="ct"></div><span class="key">${n + 1}</span><span class="mn">${manaCost(sk, P)}</span>${open ? '' : `<span class="lk">Lv ${sk.req}</span>`}`; }
     else { el.className = 'sk' + (P.skills[sk.id] ? '' : ' locked'); el.innerHTML = `<img src="${skillIconURL(sk)}" draggable="false"><div class="cd"></div><div class="ct"></div><span class="key">${n + 1}</span><span class="mn">${manaCost(sk, P)}</span>`; }
     if(sk && !isTouch){ el.title = ''; el.addEventListener('mouseenter', () => { UI.tipSlot = n; skillTip(el, sk, id); }); el.addEventListener('mouseleave', () => { UI.tipSlot = null; hideSkillTip(); }); }
     el.addEventListener('pointerdown', e => { if(e.pointerType === 'mouse' && e.button !== 0) return; e.stopPropagation(); e.preventDefault(); auInit();
-      if(!sk){ UI.clickBlock = performance.now() + 3000; if(G.state === 'play' && !uiBlocking()) openPanel('skills'); } else useSlot(n); });
+      if(sk) useSlot(n); });   // an empty slot does nothing: no skill tree mid-fight (Mathis 2026-12-07)
     box.appendChild(el);
   }
   const w = P.eq.weapon;
@@ -8677,11 +8680,8 @@ function updateHUD(dt){
   flaskUpd('mpf', clamp(P.mp/P.d.maxmp, 0, 1), 'mp', false);
   setTxt($('hpf').querySelector('.v'), Math.ceil(Math.max(0, P.hp))); setTxt($('mpf').querySelector('.v'), Math.floor(P.mp));
   setTxt($('hpf').querySelector('.c'), '×' + P.pots.hp); setTxt($('mpf').querySelector('.c'), '×' + P.pots.mp);
-  if(isTouch) for(const [id, k] of [['potH', 'hp'], ['potM', 'mp']]){ const el = $(id), n = P.pots[k], cd = Math.max(0, (P.potCd && P.potCd[k]) || 0)/(k === 'hp' ? 3 : 0.8);
-    setTxt(el.lastElementChild, n); el.classList.toggle('none', n <= 0); setSty(el, '--cd', Math.min(1, cd).toFixed(2));
-    if(k === 'hp') el.classList.toggle('poison', P.poisoned > 0); }
   updateOilButton(P);
-  setSty($('xp').firstElementChild, 'width', (P.lvl >= LEVEL_CAP ? 100 : 100*P.xp/xpNeed(P.lvl)).toFixed(1) + '%');
+  { const f = (P.lvl >= LEVEL_CAP ? 100 : 100*P.xp/xpNeed(P.lvl)).toFixed(1) + '%', up = isTouch && document.body.classList.contains('upright'); setSty($('xp').firstElementChild, 'width', up ? '100%' : f); setSty($('xp').firstElementChild, 'height', up ? f : '100%'); }   // held upright the bar stands up and fills from the foot
   const C = CLASSES[P.cls];
   if(UI.glyph !== (p1PadMode() ? PAD.kind || 'ps' : '')){ UI.glyph = p1PadMode() ? PAD.kind || 'ps' : ''; [...$('skills').children].forEach((el, i) => { const k = el.querySelector('.key'); if(k) k.textContent = UI.glyph ? PAD_GLYPH[i] : bindKey('s' + (i + 1)); }); }   // controller buttons on the belt once a pad is in use
   [...$('skills').children].forEach((el, n) => {
@@ -11659,7 +11659,7 @@ const atkBtn = $('atk');
 atkBtn.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); auInit(); if(G.M && G.M.isTown && !inTraining()){ toast(noFightMsg() || 'You cannot fight in Palli.', '#94b0c2', 1.4); return; } INPUT.attack = true; INPUT.mouseAim = false; try{ atkBtn.setPointerCapture && atkBtn.setPointerCapture(e.pointerId); }catch(err){} });
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => atkBtn.addEventListener(ev, () => { INPUT.attack = false; }));
 // iOS: a long press on a HUD button would open the save-image menu and cancel the hold; stop it at touchstart (pointer events still fire)
-$('hud').addEventListener('touchstart', e => { const b = e.target.closest && e.target.closest('#atk,#dodgeb,.potb,#skills .sk'); if(b && e.cancelable) e.preventDefault(); }, {passive:false});
+$('hud').addEventListener('touchstart', e => { const b = e.target.closest && e.target.closest('#atk,#dodgeb,.flask,#skills .sk'); if(b && e.cancelable) e.preventDefault(); }, {passive:false});
 document.addEventListener('pointerdown', () => auInit(), {once:false});
 function screenToWorld(sx, sy){ const c = G.camR || G.cam; return {x:c.x + sx*DPR/zoom, y:c.y + sy*DPR/zoom}; }
 
