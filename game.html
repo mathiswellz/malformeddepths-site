@@ -426,6 +426,9 @@ body.touchui.upright #xp i{width:100%;border-radius:2px 2px 4px 4px;
 .note h3{margin:0 0 6px;font-family:"Pirata One",serif;font-size:30px;font-weight:normal;color:#4a1a10}
 .note .who{font-style:italic;color:#6a4a2a;margin-bottom:10px;font-size:18px}
 .note .tx{font-size:22px;line-height:1.2;white-space:pre-wrap}
+.note .sig{text-align:right;font-family:"Pirata One",serif;font-size:27px;color:#4a1a10;margin-top:6px}   /* the name signed under a book's last page (hud.js noteBody, notePage) */
+.note .pg{font-size:16px;color:#6a4a2a}
+.note.book .tx{min-height:8.5em}   /* a book's pages keep one height as they turn, so its buttons stay put */
 .vobtn.on{border-color:var(--gold);color:var(--gold)}
 .cut{position:fixed;inset:0;z-index:60;background:#000;pointer-events:auto;overflow:hidden;opacity:0;transition:opacity .6s;cursor:pointer;user-select:none;-webkit-user-select:none}
 .cut.on{opacity:1}
@@ -434,10 +437,14 @@ body.touchui.upright #xp i{width:100%;border-radius:2px 2px 4px 4px;
 .cut .cshot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:cutin 1s ease-out both,cutzoom 14s ease-out both}
 @keyframes cutin{from{opacity:0}to{opacity:1}}
 @keyframes cutzoom{from{transform:scale(1)}to{transform:scale(1.08)}}
+@keyframes clin{from{opacity:0}to{opacity:1}}
 .cut .cvig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 58%,rgba(0,0,0,.55)),linear-gradient(transparent 62%,rgba(7,6,4,.82))}
 .cut .ctx{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--sb));width:min(1040px,94%);display:flex;align-items:flex-end;gap:14px}
 .cut .cline{flex:1;white-space:pre-wrap;font-size:clamp(18px,4.2vh,31px);line-height:1.18;color:#efe6d4;text-shadow:0 2px 3px #000,0 0 12px #000;opacity:0;transition:opacity 1.2s .6s}
 .cut .cline.show{opacity:1}
+.cut .cline.quick.show{animation:clin .4s ease-out}
+.cut .cline.narr{font-style:italic;color:#ddd3c2}
+.cut .cwho{display:block;font-size:.72em;letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px;line-height:1.1}
 .cut .row{flex:none;display:flex;flex-direction:column;gap:6px}
 .cut .btn{font-size:19px;padding:6px 14px;min-width:84px}
 .cut .cshot video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
@@ -773,7 +780,7 @@ setTimeout(stInit, 0);
 // ---- Report a bug / share an idea. Each report is posted to Mathis's Google Form (its answers fill a Google Sheet that Claude reads).
 // REPORT.form: the form's /formResponse address; REPORT.f: the entry ids of its questions. Empty = not wired yet: reports wait on the device.
 const REPORT = {form:'https://docs.google.com/forms/d/e/1FAIpQLScxkx9EH5JrIl3sv-kmJCeBhfmK7VFl6_9q2C7KEp91dp3fpg/formResponse', f:{kind:'entry.1266972860', text:'entry.559001655', contact:'entry.927686679', info:'entry.1743785591'}};
-const GAME_VER = '0.1.81';
+const GAME_VER = '0.1.82';
 const ERRLOG = [];
 window.addEventListener('error', e => { ERRLOG.push(String(e.message || e).slice(0, 160) + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '')); if(ERRLOG.length > 5) ERRLOG.shift(); });
 // A picture that isn't there (undefined/null) is skipped instead of stopping the whole frame, and where it was asked for goes to ERRLOG
@@ -810,7 +817,7 @@ function stat(name, data, last){
 }
 function statOnce(key, name, data){ if(STATS.seen[key]) return; STATS.seen[key] = true; stat(name, data); }
 function statHero(){ const P = G && G.P; return P ? {cls:P.cls, lvl:P.lvl} : {}; }
-function statArea(M){ return !M ? '' : M.out ? 'Outskirts' : M.isTown ? 'Palli' : M.scar ? `Rift scar ${M.scar} (${M.diff})` : `Depth ${M.level} (${M.diff})`; }
+function statArea(M){ return !M ? '' : M.out ? 'Outskirts' : M.isTown ? 'Palli' : M.lib ? 'Buried Library' : M.scar ? `Rift scar ${M.scar} (${M.diff})` : `Depth ${M.level} (${M.diff})`; }
 // a visit ends: how long it lasted and where the hero was
 function statEnd(){ if(STATS.ended) return; STATS.ended = true; stat('session_end', Object.assign({mins:Math.round((Date.now() - STATS.t0)/60000), area:statArea(G && G.M)}, statHero()), true); }
 addEventListener('pagehide', statEnd);
@@ -884,6 +891,32 @@ let TRAILER = 'assets/trailer2.mp4';
 const OPENING = [
   {shot:'riverbank', text:"Cold water laps at your fingers.\n\nOnly the sound of the water, and a voice humming a song you almost know..."},
   {shot:'waking', text:"You awaken in a house of reeds and lantern light. You don't remember your name, or how you came to be here.\n\nAn old man watches over you."}];
+// The story cutscenes (Mathis's scripts: Google Doc "Malformed Depths - Story Cutscene Scripts"). Stills by ChatGPT (batch 50) in
+// assets/cutscenes/story/<img>.webp (web and phone builds: WebP). Arjun, Ana and Al are in every scene whichever hero is played, and the scenes always use their story
+// names (the name a player types is theirs alone). Lines show one at a time: [who, text], who a STORY_WHO key or null for narration.
+// The script's stage directions (mouth full, a beat...) are in the pictures, not the text; Al's "(a beat)" is the step between two lines.
+const STORY_WHO = {arjun:{n:'Arjun', c:'#ec7a62'}, ana:{n:'Ana', c:'#bba3ff'}, al:{n:'Al', c:'#8fd394'}, ganesh:{n:'Ganesh', c:'#ecc074'}};
+const STORY = {
+  prologue:{name:"Ganesh's House", sub:'The Prologue', btn:'Begin', shots:[   // after the opening (New Game): the three meet
+    {img:'prologue_1_strangers', lines:[['arjun', "So... does anybody else not know who the hell they are? Or is it just me?"], ['al', "Just you."], ['al', "...And me. Shit."],
+      ['ana', "Three strangers, found by the same river on three different mornings. That's not luck."]]},
+    {img:'prologue_2_names', lines:[['ganesh', "Arjun. Anakati. Albedon. A name is the first thing anyone is given. Let these be yours."],
+      ['arjun', "Ana-what? Al-who? Okay. Ana and Al. Damn, that's way easier."], ['ana', "It's Anakati."], ['al', "Al works. Short, sharp. Like me."]]},
+    {img:'prologue_3_portal', lines:[['ganesh', "Listen, Wardens. Three moons ago, a portal opened in our town."],
+      ['ganesh', "There's a lot you may not understand right now, but in due time, you will. I just need you to trust me."],
+      ['ganesh', "The portal I speak of enters into a world called the Malformed. It is a place of great evil and uncertainty."]]},
+    {img:'prologue_4_argument', lines:[['ana', 'Three strangers with no memories, walking into a hole full of evil, because you said "trust me"? Hell no.'],
+      ['al', "She's right. Shit, don't tell her I said that."], ['arjun', "I'm in."], ['ana', "...Why?"], ['arjun', "He sat with each of us until we woke up. That counts for something."]]},
+    {img:'prologue_5_door', lines:[['ana', "Fine. But when this all goes to shit, I'm saying I told you so."], ['al', "You were gonna say that shit either way."], ['ganesh', "Go carefully, children."]]}]},
+  d1:{name:'The Weeping Rift', sub:'Depth 1', btn:'Fight', shots:[   // the first step through the Rift into Depth 1 (core.js goDungeon)
+    {img:'d1_1_shrine', lines:[['arjun', "So we just... walk into the big glowing hole. Cool. Cool cool cool. Shit."],
+      ['ana', 'Ganesh said "trust me." For the record, I don\'t trust a damn thing about this.'], ['al', "Noted. Can we go now?"]]},
+    {img:'d1_2_through', lines:[[null, "The river runs backwards. For a moment, so do they."]]},
+    {img:'d1_3_rift', lines:[['ana', '"Seven stood here. Seven held." It\'s older than Palli.'], ['al', "Reading walls now? Shit, next you'll be reading my mind."], ['ana', "I tried. Not a damn thing in there."]]},
+    {img:'d1_4_camp', lines:[['arjun', "Guys... the walls are crying."], ['ana', "Walls don't cry, dumbass."], ['arjun', "Then why the hell are they wet?"],
+      ['al', "A whole damn company came down here. Nobody packed up to leave."]]},
+    {img:'d1_5_fisherman', lines:[['ana', "He's humming... that's a Palli song."], ['arjun', "Ana. Al. Get behind me."], ['al', "Ahh fuck. That stopped being a man a while ago."]]},
+    {img:'d1_6_backtoback', lines:[['ana', "There are more of them."], ['al', "Good. I brought two fuckin' daggers."], ['arjun', "By the seven... we make it quick."]]}]}};
 const INTRO_TEXT = "You awaken on the bank of a river. Cold water laps at your fingers.\n\nYou don't remember your name, or how you came to be here. Only the sound of the water, and a voice humming a song you almost know...\n\nAn old man waits beneath a tree by the river.";
 // Mathis's script (2026-11-18), recorded by her voice actress: the potions are their own page, where her manner changes
 const KARMARA_INTRO = "Hah! The river spits out anybody these days. I'm Karmara. For twenty years I been doin' this shit. Forging weapons for anybody wanna go down The Rift. Ever since that hole opened, everyone want blades.";
@@ -1056,7 +1089,6 @@ const MONS = {
   ilvaroth: {name:'Ilvaroth, God of Malformity', hp:46, dmg:2.4, speed:20, r:22, range:40, atkCd:2.0, xp:60, boss:true, final:true, spr:'ilvaroth', unshaped:true},
 
 };
-
 const THEME_MONS = {
   crypt:['skeleton','skeleton','archer','bat','ghoul'],
   flesh:['fleshling','fleshling','spitter','bloated','ghoul','bat'],
@@ -1258,7 +1290,9 @@ const AFFIXES = [
   {id:'rlit', label:'% Lightning Resistance', roll:l => 8 + Math.round(Math.random()*10 + l*0.4), res:true, w:0.4},
   {id:'rpoi', label:'% Poison Resistance',    roll:l => 8 + Math.round(Math.random()*10 + l*0.4), res:true, w:0.4},
   {id:'rmal', label:'% Malformed Resistance', roll:l => 8 + Math.round(Math.random()*10 + l*0.4), res:true, w:0.4},
-  {id:'rall', label:'% to All Resistances',   roll:l => 6 + Math.round(Math.random()*4 + l*0.2), res:true, w:0.4}
+  {id:'rall', label:'% to All Resistances',   roll:l => 6 + Math.round(Math.random()*4 + l*0.2), res:true, w:0.4},
+  // pet gear only (pet: never on the hero's own gear; mounts.js makePetGear): a pet's skills, heals included, hit harder
+  {id:'psk',  label:'% Pet Skill Strength',   roll:l => 5 + Math.round(Math.random()*8 + l*0.2), pet:true}
 ];
 const RES_CAP = 60;   // was 75 (2026-11-19 rebalance: elemental hits now skip armor, so resistance is their only defense)
 // the elements a monster can hurt with (each has its resistance); physical blows meet armor instead (2026-12-01: fire, cold, lightning)
@@ -1719,7 +1753,7 @@ function getWalk(name, over, frame, mode){
 }
 const ICON_CACHE = {};
 // ChatGPT icons (batches 09/10, hd/icons.py): items, potions, oils, Carbon, gold, notes, skills, menu buttons, flasks
-const HD_ICONS = new Set(["u_eye_malformity", "u_aldren_breastplate", "u_last_hour", "u_hands_hundred", "u_healers_lullaby", "u_shapers_rod", "a_cloth_boots_0", "a_cloth_boots_1", "a_cloth_boots_2", "a_cloth_boots_h", "a_cloth_chest_0", "a_cloth_chest_1", "a_cloth_chest_2", "a_cloth_chest_3", "a_cloth_chest_h", "a_cloth_gloves_0", "a_cloth_gloves_1", "a_cloth_gloves_2", "a_cloth_gloves_h", "a_cloth_helm_0", "a_cloth_helm_1", "a_cloth_helm_2", "a_cloth_helm_3", "a_cloth_helm_h", "a_heavy_boots_0", "a_heavy_boots_1", "a_heavy_boots_2", "a_heavy_boots_h", "a_heavy_chest_0", "a_heavy_chest_1", "a_heavy_chest_2", "a_heavy_chest_3", "a_heavy_chest_h", "a_heavy_gloves_0", "a_heavy_gloves_1", "a_heavy_gloves_2", "a_heavy_gloves_h", "a_heavy_helm_0", "a_heavy_helm_1", "a_heavy_helm_2", "a_heavy_helm_3", "a_heavy_helm_h", "a_leather_boots_0", "a_leather_boots_1", "a_leather_boots_2", "a_leather_boots_h", "a_leather_chest_0", "a_leather_chest_1", "a_leather_chest_2", "a_leather_chest_3", "a_leather_chest_h", "a_leather_gloves_0", "a_leather_gloves_1", "a_leather_gloves_2", "a_leather_gloves_h", "a_leather_helm_0", "a_leather_helm_1", "a_leather_helm_2", "a_leather_helm_3", "a_leather_helm_h", "btn_bag", "btn_char", "btn_journal", "btn_map", "btn_menu", "btn_portal", "btn_ritual", "btn_skill", "carbon", "flask_hp_empty", "flask_hp_full", "flask_mp_empty", "flask_mp_full", "gold_0", "gold_1", "gold_2", "hpot", "j_amulet_0", "j_amulet_1", "j_amulet_2", "j_amulet_3", "j_amulet_h", "j_ring_0", "j_ring_1", "j_ring_2", "j_ring_3", "j_ring_h", "mpot", "note", "oil_bleed", "oil_cold", "oil_fire", "oil_lightning", "oil_malformed", "oil_poison", "oil_slime", "skill_bash", "skill_blink", "skill_blossom", "skill_charge", "skill_cry", "skill_cuts", "skill_fan", "skill_fireball", "skill_meteor", "skill_nova", "skill_singularity", "skill_step", "skill_venom", "skill_whirl", "skill_wrath", "w_axe_0", "w_axe_1", "w_axe_2", "w_axe_3", "w_axe_4", "w_axe_h", "w_dagger_0", "w_dagger_1", "w_dagger_2", "w_dagger_3", "w_dagger_4", "w_dagger_h", "w_mace_0", "w_mace_1", "w_mace_2", "w_mace_3", "w_mace_4", "w_mace_h", "w_staff_0", "w_staff_1", "w_staff_2", "w_staff_3", "w_staff_4", "w_staff_h", "w_sword_0", "w_sword_1", "w_sword_2", "w_sword_3", "w_sword_4", "w_sword_h", "w_wand_0", "w_wand_1", "w_wand_2", "w_wand_3", "w_wand_4", "w_wand_h", "stone_prithvi_0", "stone_jala_0", "stone_agni_0", "stone_vayu_0", "stone_prithvi_1", "stone_jala_1", "stone_agni_1", "stone_vayu_1", "stone_prithvi_h", "stone_jala_h", "stone_agni_h", "stone_vayu_h", "notch"]);
+const HD_ICONS = new Set(["u_eye_malformity", "u_aldren_breastplate", "u_last_hour", "u_hands_hundred", "u_healers_lullaby", "u_shapers_rod", "a_cloth_boots_0", "a_cloth_boots_1", "a_cloth_boots_2", "a_cloth_boots_h", "a_cloth_chest_0", "a_cloth_chest_1", "a_cloth_chest_2", "a_cloth_chest_3", "a_cloth_chest_h", "a_cloth_gloves_0", "a_cloth_gloves_1", "a_cloth_gloves_2", "a_cloth_gloves_h", "a_cloth_helm_0", "a_cloth_helm_1", "a_cloth_helm_2", "a_cloth_helm_3", "a_cloth_helm_h", "a_heavy_boots_0", "a_heavy_boots_1", "a_heavy_boots_2", "a_heavy_boots_h", "a_heavy_chest_0", "a_heavy_chest_1", "a_heavy_chest_2", "a_heavy_chest_3", "a_heavy_chest_h", "a_heavy_gloves_0", "a_heavy_gloves_1", "a_heavy_gloves_2", "a_heavy_gloves_h", "a_heavy_helm_0", "a_heavy_helm_1", "a_heavy_helm_2", "a_heavy_helm_3", "a_heavy_helm_h", "a_leather_boots_0", "a_leather_boots_1", "a_leather_boots_2", "a_leather_boots_h", "a_leather_chest_0", "a_leather_chest_1", "a_leather_chest_2", "a_leather_chest_3", "a_leather_chest_h", "a_leather_gloves_0", "a_leather_gloves_1", "a_leather_gloves_2", "a_leather_gloves_h", "a_leather_helm_0", "a_leather_helm_1", "a_leather_helm_2", "a_leather_helm_3", "a_leather_helm_h", "btn_bag", "btn_char", "btn_journal", "btn_map", "btn_menu", "btn_portal", "btn_ritual", "btn_skill", "carbon", "flask_hp_empty", "flask_hp_full", "flask_mp_empty", "flask_mp_full", "gold_0", "gold_1", "gold_2", "hpot", "j_amulet_0", "j_amulet_1", "j_amulet_2", "j_amulet_3", "j_amulet_h", "j_ring_0", "j_ring_1", "j_ring_2", "j_ring_3", "j_ring_h", "mpot", "note", "oil_bleed", "oil_cold", "oil_fire", "oil_lightning", "oil_malformed", "oil_poison", "oil_slime", "skill_bash", "skill_blink", "skill_blossom", "skill_charge", "skill_cry", "skill_cuts", "skill_fan", "skill_fireball", "skill_meteor", "skill_nova", "skill_singularity", "skill_step", "skill_venom", "skill_whirl", "skill_wrath", "w_axe_0", "w_axe_1", "w_axe_2", "w_axe_3", "w_axe_4", "w_axe_h", "w_dagger_0", "w_dagger_1", "w_dagger_2", "w_dagger_3", "w_dagger_4", "w_dagger_h", "w_mace_0", "w_mace_1", "w_mace_2", "w_mace_3", "w_mace_4", "w_mace_h", "w_staff_0", "w_staff_1", "w_staff_2", "w_staff_3", "w_staff_4", "w_staff_h", "w_sword_0", "w_sword_1", "w_sword_2", "w_sword_3", "w_sword_4", "w_sword_h", "w_wand_0", "w_wand_1", "w_wand_2", "w_wand_3", "w_wand_4", "w_wand_h", "stone_prithvi_0", "stone_jala_0", "stone_agni_0", "stone_vayu_0", "stone_prithvi_1", "stone_jala_1", "stone_agni_1", "stone_vayu_1", "stone_prithvi_h", "stone_jala_h", "stone_agni_h", "stone_vayu_h", "notch", "pet_barding_0", "pet_barding_1", "pet_barding_2", "pet_barding_3", "pet_barding_h", "pet_talisman_0", "pet_talisman_1", "pet_talisman_2", "pet_talisman_3", "pet_talisman_h"]);
 const HDI = {};
 // how much empty space (fraction of the icon) lies under the picture in each item icon, so things on the ground sit on their shadow
 const HD_ICON_FOOT = {"a_cloth_boots_0":0.164,"a_cloth_boots_1":0.156,"a_cloth_boots_2":0.094,"a_cloth_boots_h":0.031,"a_cloth_gloves_0":0.086,"a_cloth_gloves_1":0.094,"a_cloth_gloves_2":0.094,"a_cloth_gloves_h":0.086,"a_cloth_helm_1":0.297,"a_cloth_helm_3":0.125,"a_heavy_boots_0":0.07,"a_heavy_boots_1":0.086,"a_heavy_boots_2":0.094,"a_heavy_boots_h":0.062,"a_heavy_gloves_0":0.109,"a_heavy_gloves_1":0.117,"a_heavy_gloves_2":0.117,"a_heavy_gloves_h":0.109,"a_heavy_helm_0":0.117,"a_leather_boots_0":0.133,"a_leather_boots_1":0.094,"a_leather_gloves_0":0.078,"a_leather_gloves_1":0.078,"a_leather_gloves_2":0.078,"a_leather_gloves_h":0.07,"btn_bag":0.039,"btn_map":0.102,"carbon":0.039,"gold_0":0.141,"gold_1":0.156,"gold_2":0.109,"note":0.141,"stone_prithvi_0":0.131,"stone_jala_0":0.1,"stone_agni_0":0.1,"stone_vayu_0":0.109,"stone_prithvi_1":0.098,"stone_jala_1":0.05,"stone_agni_1":0.05,"stone_vayu_1":0.087,"stone_prithvi_h":0.026};
@@ -1744,10 +1778,32 @@ function icoLoad(){
     t.src = u0; };
   x.onerror = fail; x.send(); }
 if(typeof ICON_PACK !== 'undefined') icoLoad();
+// The same for a whole folder of pictures (2026-12-10, the mounts: their pictures and their 12 effect strips would have taken 17 of the
+// phone's last files): ASSET_PACK = {f, o:{'mounts/riders.webp':[offset, length], ...}}, one file read the first time one of them is asked
+// for. assetImg(p) is the picture at assets/<p>: its own file, or one from the pack, whose src is set once the pack has arrived (whoever
+// draws it waits for naturalWidth as for any picture still loading). The PC and the site keep one file each
+const APK = {url:null, wait:[], busy:false, n:0};
+function assetImg(p){ const im = new Image();
+  if(typeof ASSET_PACK === 'undefined' || !ASSET_PACK.o[p]){ im.src = 'assets/' + p; return im; }
+  if(APK.url) im.src = APK.url[p]; else { APK.wait.push([im, p]); if(!APK.busy) apkLoad(); }
+  return im; }
+function apkLoad(){
+  APK.busy = true; const x = new XMLHttpRequest(); x.open('GET', ASSET_PACK.f, true); x.responseType = 'arraybuffer';
+  const fail = () => { APK.busy = false; if(++APK.n < 5) setTimeout(() => { if(!APK.url && !APK.busy) apkLoad(); }, 1500*APK.n); };
+  x.onload = () => { const buf = x.response; if(!(x.status === 200 || x.status === 0) || !buf || buf.byteLength < 1024) return fail();
+    const part = k => new Uint8Array(buf, ASSET_PACK.o[k][0], ASSET_PACK.o[k][1]), ks = Object.keys(ASSET_PACK.o), url = {};
+    const done = () => { APK.url = url; APK.busy = false; for(const [im, p] of APK.wait) im.src = url[p]; APK.wait = []; };
+    const u0 = URL.createObjectURL(new Blob([part(ks[0])], {type:'image/webp'})), t = new Image();
+    t.onload = () => { url[ks[0]] = u0; for(const k of ks.slice(1)) url[k] = URL.createObjectURL(new Blob([part(k)], {type:'image/webp'})); done(); };
+    t.onerror = () => { URL.revokeObjectURL(u0); for(const k of ks){ const a = part(k); let s = ''; for(let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000));
+      url[k] = 'data:image/webp;base64,' + btoa(s); } done(); };   // (where a blob: URL won't load: data: URLs, as the icons)
+    t.src = u0; };
+  x.onerror = fail; x.send(); }
 function hdIcon(key){ if(!HD_ICONS.has(key) || !ICO.ready) return null; let im = HDI[key]; if(!im){ im = HDI[key] = new Image(); im.src = icoURL(key); } return im.complete && im.naturalWidth ? im : null; }
 function hdIconURL(key, fb){ return HD_ICONS.has(key) ? icoURL(key) : fb(); }
 function itemIconKey(it){
   if(it.kind === 'hpot' || it.kind === 'mpot' || it.kind === 'carbon') return it.kind;
+  if(it.pet && typeof petGearIcon === 'function') return petGearIcon(it);   // pet gear (mounts.js)
   if(it.kind === 'stone') return stoneIconKey(it);   // batch 35 (tools_stones.py): the Aranyan Stones
   if(it.uniq && UNIQUES[it.uniq]){ const U = UNIQUES[it.uniq]; return HD_ICONS.has(U.icon) ? U.icon : U.fallback; }
   const h = it.rarity === 'heroic' || it.rarity === 'godly';
@@ -2361,6 +2417,14 @@ function playMusic(track){
       if(beat % 8 === 4) pad([midi(root + 1), midi(root + 5), midi(root + 8)], 0.05, 3);
       if(beat % 3 === 0) bell(midi(scaleNote(root + 24, Math.floor(Math.random()*7))), 0.03, 2);
     }, 260);
+  } else if(track === 'library'){   // the Buried Library (library.js): no fight down here, only dust and old stone. A low hum, a slow chord, now and then a bell
+    drone([midi(root - 12), midi(root - 5)], 'triangle', 240, 0.09, 0.03);
+    const chords = [[0, 3, 7], [-2, 2, 5], [-4, 0, 3], [-5, -2, 2]];
+    AU.timer = setInterval(() => {
+      if(beat % 20 === 0){ const ch = chords[(beat/20) % 4]; pad(ch.map(n => midi(root + 12 + n)), 0.022, 11); }
+      if(beat % 5 === 3 && Math.random() < 0.45) bell(midi(scaleNote(root + 24, Math.floor(Math.random()*7))), 0.028, 6);
+      beat++;
+    }, 600);
   }
 }
 
@@ -2539,12 +2603,14 @@ function genOut(){
   M.isTown = true; M.out = true; M.name = 'The Outskirts'; M.theme = 'town'; M.v2 = true;
   D.tiles.forEach((row, j) => { for(let i = 0; i < row.length; i++) setT(M, i, j, row[i] === 'x' ? T_ROCK : T_GRASS); });
   M.houses = []; M.torches = []; M.spots = S; M.start = {x:S.entry[0], y:S.entry[1]};
-  M.ground = D.ground; M.gdir = 'out'; M.place = D.place; M.art = {width:M.w*TS, height:M.h*TS};   // (no old pixel art to make)
+  M.ground = D.ground; M.gdir = 'out'; M.art = {width:M.w*TS, height:M.h*TS};   // (no old pixel art to make)
+  M.place = typeof outPlaceShown === 'function' ? D.place.filter(outPlaceShown) : D.place;   // (mounts.js: the Shepherd's stable once the mounts are live, the two tents it replaces until then)
   M.objects = [
     {type:'oshrine', x:S.shrine[0], y:S.shrine[1], name:'The old shrine'},
     {type:'ogate', x:S.gate[0], y:S.gate[1], name:'The great gate'},
     {type:'oscar', x:S.scar[0], y:S.scar[1], name:'The Rift scar'}
   ];
+  if(typeof libMouthObj === 'function'){ const o = libMouthObj(); if(o) M.objects.push(o); }   // the way down into the Buried Library, once its piece stands on the map (library.js)
   // the Camp of Fortitude's people (batch 31): General Hash before his tent, the archer under the lookout, the healer by the fire, and the
   // three knights: knight 2 already on guard at the north gate, knight 1 soon off to the west gap, knight 3 drilling (sim.js campTick)
   const CA = D.camp;
@@ -2562,7 +2628,7 @@ function genOut(){
   const C = 2, gw = Math.ceil(M.w*TS/C), gh = Math.ceil(M.h*TS/C), g = new Uint8Array(gw*gh);
   const fill = (x0, y0, x1, y1) => { const i0 = Math.max(0, Math.floor(x0/C)), i1 = Math.min(gw - 1, Math.ceil(x1/C) - 1), j0 = Math.max(0, Math.floor(y0/C)), j1 = Math.min(gh - 1, Math.ceil(y1/C) - 1);
     for(let j = j0; j <= j1; j++) g.fill(1, j*gw + i0, j*gw + i1 + 1); };
-  for(const [k, x, y, fl, , ws] of D.place){ const T = D.ty[k]; if(!T) continue;
+  for(const [k, x, y, fl, , ws] of M.place){ const T = D.ty[k]; if(!T) continue;
     for(const [rx, ry, rw, rh] of T.col){ const a = fl ? x - (rx + rw)*ws : x + rx*ws; fill(a, y + ry*ws, a + rw*ws, y + (ry + rh)*ws); } }
   for(const [x, y, w, h] of D.barrier) fill(x, y, x + w, y + h);
   M.bgrid = {g, w:gw, h:gh, c:C};
@@ -3077,7 +3143,7 @@ function makeItem(ilvl, rarity, slot, cls){
   if(slot !== 'ring' && slot !== 'amulet'){ it.maxDur = 40 + RRI(0, 25); it.dur = it.maxDur; }
   let n = RRI(rar.affix[0], rar.affix[1]);
   if((slot === 'ring' || slot === 'amulet') && n < 1) n = 1;
-  const pool = AFFIXES.filter(af => !af.res || rarity !== 'typical');
+  const pool = AFFIXES.filter(af => !af.pet && (!af.res || rarity !== 'typical'));   // (af.pet: pet gear's own, mounts.js)
   for(let i = 0; i < n && pool.length; i++){
     const af = pickAffix(pool);
     let v = af.roll(ilvl); if(rarity === 'heroic') v = Math.round(v*1.4); else if(rarity === 'grand') v = Math.round(v*1.15);
@@ -3200,6 +3266,7 @@ function migratePlayer(P){
   P.blink2 = 0; P.critNext = 0;   // (the Second Blink and Vanish timers run on this session's clock)
   if(!P.treeV){ P.treeV = 1; if(P.lvl > 40) P.skillPts = (P.skillPts || 0) + Math.min(P.lvl, TREE_PTS_TO) - 40; }
   delete P.diff; delete P.cleared;
+  if(typeof mountMigrate === 'function') mountMigrate(P);   // the hero's mounts and pets (mounts.js)
   return P;
 }
 function itemActive(it){ return it && (!it.maxDur || it.dur > 0); }
@@ -3244,7 +3311,7 @@ function derive(P){
     if(n >= 2 && n > (P._stoneN[el] || 0)){ const S = STONES[el], k = n === 2 ? 'two' : 'three'; toast(`${S.name}: ${S[k].name} wakes. ${S[k].text(set(el, n))}`, S.color, 5); if(typeof sfx === 'function') sfx('set_complete'); } }
   P._stoneN = {}; for(const el in ss) P._stoneN[el] = ss[el].length;
   let bDmg = 0, bArm = 0, bAs = 0, bMs = 0;
-  for(const b of P.buffs){ if(b.id === 'cry'){ bDmg += b.dmg; bArm += b.arm; } if(b.id === 'venom') bAs += 0.25; if(b.id === 'power') bDmg += 0.25; if(b.id === 'speed'){ bMs += 0.3; bAs += 0.2; } if(b.id === 'rush'){ bMs += b.k || 0.2; bAs += b.k || 0.2; } }
+  for(const b of P.buffs){ if(b.id === 'cry'){ bDmg += b.dmg; bArm += b.arm; } if(b.id === 'venom') bAs += 0.25; if(b.id === 'power') bDmg += 0.25; if(b.id === 'speed'){ bMs += 0.3; bAs += 0.2; } if(b.id === 'rush'){ bMs += b.k || 0.2; bAs += b.k || 0.2; } if(b.dmgK) bDmg += b.dmgK; if(b.asK) bAs += b.asK; }   // (dmgK, asK: a pet's Blood Howl, mounts.js)
   const d = P.d = {};
   d.stats = s; d.dupPow = dupPow; d.setTier = setTier; d.setKey = setKey;
   d.stone = {sets:ss, life:one('prithvi')/100, mreg:one('jala')/100, armor:set('prithvi', 2)/100, heart:set('prithvi', 3)/100, tide:set('jala', 2)/100, wave:set('jala', 3)/100,
@@ -3509,13 +3576,14 @@ function hitMonster(m, amt, o = {}){
   const P = G.P, im = o.imbue && P.imbue;
   if(im && P.imbue.k === 'malformed') amt *= 1.4;
   const holy = o.holy ? holyMult(m) : 0; if(holy) amt *= holy;                     // the Knight's holy damage sears the undead and the Malformed
-  if(P.d.powers.executioner && m.hp < m.maxhp*0.3) amt *= 1 + P.d.powers.executioner;   // heroic: Executioner
-  if(P.d.powers.giantsbane && (m.boss || m.elite)) amt *= 1 + P.d.powers.giantsbane;     // heroic: Giantsbane
-  if(P.d.powers.permafrost && m.freeze > 0) amt *= 1 + P.d.powers.permafrost;           // heroic: Permafrost (mage)
+  if(o.pet){ m._petBy = o.pet; m._petT = G.time; } else { P._hitM = m; P._hitT = G.time; }   // o.pet: a hero's pet bit it (mounts.js); the hero's own powers stay out of it
+  if(!o.pet && P.d.powers.executioner && m.hp < m.maxhp*0.3) amt *= 1 + P.d.powers.executioner;   // heroic: Executioner
+  if(!o.pet && P.d.powers.giantsbane && (m.boss || m.elite)) amt *= 1 + P.d.powers.giantsbane;     // heroic: Giantsbane
+  if(!o.pet && P.d.powers.permafrost && m.freeze > 0) amt *= 1 + P.d.powers.permafrost;           // heroic: Permafrost (mage)
   if(m.mark > 0) amt *= 1.3;                                                             // twist: Death Mark (Shadow Step)
   let crit = o.crit !== undefined ? o.crit : R() < P.d.crit;
   if(o.crit === undefined && !o.noProc && P.critNext > G.time){ crit = true; P.critNext = 0; }   // twist: Vanish, the next hit is a critical
-  if(crit) amt *= P.d.critMult;
+  if(crit) amt *= o.critMult || P.d.critMult;
   if(m.elite && m.elite.id === 'warded') amt *= 0.7;
   if(m.shield > 0) amt *= 0.3;
   amt = Math.max(1, Math.round(amt*(0.92 + R()*0.16)));
@@ -3611,7 +3679,9 @@ function hurtPlayer(amt, src, melee, elem, how){
     ring(P.x, P.y - 6, 34, '#b8a07a', 0.5); burst(P.x, P.y - 8, 18, ['#8fc45a', '#b8a07a', '#6a5a3a'], 60, 60, 0.7); sfx('bash'); toast('Stoneheart!', '#8fc45a', 2); }
   if(P.stoneSkin > 0 && G.time < (P.stoneSkinT || 0)){ const w = Math.min(P.stoneSkin, amt); P.stoneSkin -= w; amt -= w; soak += w; P.hurtAt = G.time;
     ftext(P.x - 10, P.y - 24, w, '#b8a07a'); if(amt <= 0){ P.flash = 0.06; log(); return; } } else P.stoneSkin = 0;
+  if(typeof petGuard === 'function'){ const a0 = amt; amt = petGuard(P, amt); soak += a0 - amt; if(amt <= 0){ P.flash = 0.06; P.hurtAt = G.time; log(); return; } }   // a pet's Verdant Sanctuary and Stonehide (mounts.js)
   P.hp -= amt; P.flash = 0.12; P.hurtAt = G.time; G.shake = Math.max(G.shake, 2.5); log();
+  if(P._ride && typeof rideHit === 'function') rideHit(P, src);   // a boss's blow throws a rider from the saddle
   if(src && src.elite && src.elite.id === 'vampiric') src.hp = Math.min(src.maxhp, src.hp + amt*0.6);
   if(src && src.elite && src.elite.id === 'frostbound' && elem === 'cold' && P.hp > 0) P.chillAt = G.time + 1.5;   // a Frostbound elite's hits chill: 70% speed (sim.js)
   if(src && src.d && src.d.snare && melee && P.hp > 0) P.snareAt = G.time + src.d.snare;   // a Scar Thrall's grip: 55% speed for a moment (sim.js)
@@ -3745,6 +3815,7 @@ function killMonster(m){
   if(m.type === 'egg'){ burst(m.x, m.y - 4, 14, ['#d77a8a', '#8f3b55', '#a7f070'], 60, 140, 0.6); sfx('mdeath', m); return; }
   P.kills++;
   for(const h of party()) asHero(h, () => gainXP(m.xp));   // co-op: both heroes earn the full experience
+  if(typeof petKillXP === 'function') petKillXP(m);   // and their pets (mounts.js)
   sfx('mdeath', m);
   const col = m.type === 'skeleton' || m.type === 'archer' || m.type === 'khala' ? ['#e8e4d8', '#a8a090', '#566c86'] : m.type === 'wraith' ? ['#b98cff', '#5d275d', '#7df9ff'] : ['#e43b44', '#b13e53', '#5d275d', '#8f3b55'];
   burst(m.x, m.y - 4, m.boss ? 80 : 22, col, m.boss ? 140 : 80, 140, m.boss ? 1.6 : 0.9, m.boss ? 2 : 1);
@@ -3772,6 +3843,7 @@ function killMonster(m){
   else if(R() < 0.02) cn = 1;
   if(cn) dropLoot({carbon:Math.max(1, Math.round(cn*carbonMult()))}, m.x, m.y);
   stoneDrop(boss ? STONE_DROP.boss : elite ? STONE_DROP.elite : STONE_DROP.monster, m.x, m.y);   // Aranyan Stones, depth 5 and deeper
+  if(typeof petGearDrop === 'function') petGearDrop(m);   // pet gear (mounts.js)
   if(m.type === 'ilvaroth') dropItem(makeUnique('eye'), m.x, m.y);
   { const gk = BOSS_GODLY[m.type], ch = GODLY_DROP[curDiff()] || 0; if(gk && ch && R() < ch) dropItem(makeUnique(gk), m.x + 14, m.y); }   // a boss's own Godly piece, Nightmare and Malformed only   // Godly: The Eye of Malformity, every time he falls (2026-11-18, Mathis)
   if(m.isBoss) bossDefeated(m);
@@ -3889,6 +3961,7 @@ function aimAngle(){
 function basicAttack(){
   const P = G.P, C = CLASSES[P.cls], B = C.basic;
   if(P.atkT > 0 || P.spin || P.dash || P.cast) return;
+  if(P._ride && typeof rideOff === 'function') rideOff(P);   // in the saddle: down at once, and the blow goes ahead (mounts.js)
   const ang = aimAngle(); P.aim = ang; P.face = Math.cos(ang) >= 0 ? 1 : -1;
   P.atkT = B.cd/P.d.as;
   const w = P.eq.offhand && DUAL_WIELD[P.cls] && R() < 0.5 ? P.eq.offhand : P.eq.weapon; if(w && w.dur > 0 && !G.M.isTown && R() < 0.12){ w.dur--; if(w.dur === 0){ toast(`${itemName(w)} has broken! Visit Karmara.`, '#e43b44'); derive(P); } }
@@ -3941,6 +4014,7 @@ function useSkill(i){
   if((P.cds[sk.id] || 0) > 0){ sfx('error'); return; }
   const cost = manaCost(sk); if(P.mp < cost){ toast('Not enough mana.', '#5fa8ff'); sfx('error'); return; }
   if(P.dash || P.cast) return;
+  if(P._ride && typeof rideOff === 'function') rideOff(P);
   if(P.d.powers.wellspring && R() < P.d.powers.wellspring) ftext(P.x, P.y - 30, 'Free cast', '#7da8ff', 1.1); else P.mp -= cost;   // heroic: Wellspring
   P.cds[sk.id] = skillCd(sk);
   const s = skillMult(sk.id), ang = aimAngle(); P.aim = ang; P.face = Math.cos(ang) >= 0 ? 1 : -1;
@@ -4040,6 +4114,7 @@ function useUltimate(){
   if((P.cds.ult || 0) > 0){ sfx('error'); return; }
   if(P.mp < manaCost(U)){ toast('Not enough mana.', '#5fa8ff'); sfx('error'); return; }
   if(P.dash || P.cast || P.ult) return;
+  if(P._ride && typeof rideOff === 'function') rideOff(P);
   const sc = ultScale(), M = G.M;
   const near = range => M.monsters.filter(m => !m.dead && m.type !== 'egg' && dist(m, P) < range && M.vis[Math.floor(m.y/TS)*M.w + Math.floor(m.x/TS)] && losClear(M, P.x, P.y - 4, m.x, m.y)).sort((a, b) => dist(a, P) - dist(b, P));
   if(P.cls === 'rogue'){
@@ -4076,6 +4151,7 @@ const DODGE = {knight:{name:'Roll', dur:0.42, dist:50, iframe:0.34}, rogue:{name
 function dodge(){
   const P = G.P; if(G.state !== 'play' || uiBlocking() || !P || P.down > 0 || P.lying > 0) return false;
   if(P.dodge || P.ult || P.cast || P.dash || (P.dodgeCd || 0) > 0) return false;
+  if(P._ride && typeof rideOff === 'function') rideOff(P);
   const D = DODGE[P.cls] || DODGE.knight, m = Math.hypot(INPUT.mx, INPUT.my), ang = m > 0.2 ? Math.atan2(INPUT.my, INPUT.mx) : (P.face >= 0 ? 0 : Math.PI);
   const ease = P.cls === 'knight', v = D.dist/D.dur/(ease ? 0.7 : 1);   // the roll slows as it ends (average speed x0.7)
   P.dodge = {t:0, dur:D.dur, vx:Math.cos(ang)*v, vy:Math.sin(ang)*v, ang, kind:P.cls, ease, x0:P.x, y0:P.y, trail:[]};
@@ -4104,6 +4180,7 @@ function castTownPortal(){
   const P = G.P; if(G.state !== 'play') return;
   if(G.M.isTown && !G.M.out){ toast('You are already in Palli.', '#94b0c2'); return; }
   if(P.cast) return;
+  if(P._ride && typeof rideOff === 'function') rideOff(P);   // down from the saddle to cast it (mounts.js)
   P.cast = {t:0, dur:1.3, kind:'portal'}; sfx('portal');
 }
 function finishPortal(){
@@ -4169,7 +4246,7 @@ function footPrint(h, sf){
 function enterMap(M, x, y){
   const prev = G.M; G.M = M; const P = G.P; P.x = x; P.y = y; placeParty(P, M);
   if(P.ult){ P.ult = null; P.invuln = Math.min(P.invuln, 0.5); }
-  const keep = new Set([M, ...(G.depthMaps || []), G.portal && G.portal.map]);   // loot stays on the depths you can climb back to
+  const keep = new Set([M, ...(G.depthMaps || []), G.portal && G.portal.map, M.lib && G.outMap]);   // loot stays on the depths you can climb back to (and on the Outskirts while you look round the cave under them, library.js)
   G.projs = []; G.fx = []; G.prints = []; for(const h of party()) h.bloody = null; G.loot = G.loot.filter(l => keep.has(l.map)); G.decals = M.decals || (M.decals = []);
   if(!M.isTown){
     M.sealOpen = !!(M.quest && P.quests[M.quest] !== 'none');
@@ -4178,13 +4255,14 @@ function enterMap(M, x, y){
     if(M.stoneSpot && !M.stoneLaid && party().some(h => !h.aranya)){ M.stoneLaid = true; G.loot.push({item:makeStone(null, 'typical'), x:M.stoneSpot.x, y:M.stoneSpot.y, sx:M.stoneSpot.x, sy:M.stoneSpot.y, t:1, map:M, first:true}); }
   }
   if(M.out && typeof outEnter === 'function') outEnter(M, prev);   // the Outskirts' packs come back (core.js outRefill)
+  if(typeof mountEnter === 'function') mountEnter(M, prev);   // the mount stays or goes, the pet comes along (mounts.js)
   if(!M.art) M.art = {width:M.w*TS, height:M.h*TS};   // a floor's size, as Palli and the Outskirts have it. (The old pixel picture of the whole floor was still made here, 3 to 7 MB for each floor kept, and again when a boss fell: it has not been shown since 2026-11-26.)
   placeTidy(M);   // the place left behind lets go of its ground (render.js)
   { const a = statArea(M); statOnce('area:' + a, 'area', Object.assign({area:a}, statHero())); }
   computeFOV(M, P.x, P.y, 10);
   G.cam.x = P.x; G.cam.y = P.y; G.bossSeen = false; G.questSeen = false; G.activeBoss = null;
-  playMusic(M.isTown && !M.out ? 'town' : 'dungeon');
-  G.banner = M.out ? {text:'The Outskirts', sub:'Beyond Ganesh\'s dome, under the Malformed sky', t:0} : {text:M.isTown ? 'Palli' : M.name, sub: M.isTown ? 'A village beside the river Sarai' : M.scar ? `The Rift scar · Floor ${M.scar} of ${M.scarOf} · ${DIFFS[M.diff].name}` : `Depth ${M.level} of 10 · ${DIFFS[M.diff].name}`, t:0};
+  playMusic(M.music || (M.isTown && !M.out ? 'town' : 'dungeon'));   // (M.music: a place with its own, the Buried Library, library.js)
+  G.banner = M.out ? {text:'The Outskirts', sub:'Beyond Ganesh\'s dome, under the Malformed sky', t:0} : {text:M.isTown ? 'Palli' : M.name, sub: M.isTown ? 'A village beside the river Sarai' : M.sub ? M.sub : M.scar ? `The Rift scar · Floor ${M.scar} of ${M.scarOf} · ${DIFFS[M.diff].name}` : `Depth ${M.level} of 10 · ${DIFFS[M.diff].name}`, t:0};
   uiDirty();
 }
 const GANESH_DOOR = {x:192, y:427};
@@ -4224,6 +4302,7 @@ function goDungeon(L, diff){
   G.portal = null;
   enterMap(M, M.start.x, M.start.y);
   saveGame();
+  if(M.level === 1) storyOnce('d1');   // the first step through the Rift: Scene 1, The Weeping Rift (hud.js), once for each hero
 }
 function usePortalBack(){
   const p = G.portal; if(!p) return;
@@ -4263,6 +4342,7 @@ function descend(){
 }
 function ascend(){
   if(G.M.scar && typeof scarAscend === 'function') return scarAscend();
+  if(G.M.lib && typeof libAscend === 'function') return libAscend();   // the Buried Library's steps: up into the Outskirts (library.js)
   const M0 = G.M, L = M0.level, diff = curDiff();
   sfx('portal'); keepDepth(M0);
   fadeTo(() => {
@@ -4282,7 +4362,7 @@ function nearestInteract(){
     if(o.type === 'bossbody' || o.type === 'camp' || o.type === 'tod' || (o.used && (o.type === 'chest' || o.type === 'shrine' || o.type === 'sarc'))) continue;   // (the camp's knights, archer and healer have nothing to say yet)
     if(o.type === 'seal' && M.sealOpen) continue;
     if((o.type === 'papyrus' || o.type === 'corpse') && (lore === undefined ? (lore = !lootNear() && !fightNear(P, M)) : lore) === false) continue;   // items and fights come first
-    const d = Math.hypot(o.x - P.x, o.y - P.y); const rr = o.type === 'rift' || o.type === 'oscar' ? 34 : o.type === 'ogate' ? 46 : o.type === 'npc' || o.type === 'oshrine' || o.type === 'seal' || o.type === 'stairsup' || o.type === 'stairsdown' || o.type === 'sarc' ? 30 : 24;
+    const d = Math.hypot(o.x - P.x, o.y - P.y); const rr = o.type === 'rift' || o.type === 'oscar' || o.type === 'olib' ? 34 : o.type === 'ogate' ? 46 : o.type === 'libbook' ? 30 : o.type === 'npc' || o.type === 'oshrine' || o.type === 'seal' || o.type === 'stairsup' || o.type === 'stairsdown' || o.type === 'sarc' ? 30 : 24;
     if(d < rr && d < bd){ bd = d; best = o; }
   }
   const l = lootNear(); if(l && (!best || Math.hypot(l.x - P.x, l.y - (P.y - 2)) < bd)) best = lootObj(l);
@@ -4290,10 +4370,12 @@ function nearestInteract(){
 }
 function interactLabel(o){
   if(o.type === 'loot') return 'Pick up';
-  if(o.type === 'stairsup') return G.M.scar ? (G.M.scar <= 1 ? 'Climb to the Outskirts' : `Climb to Floor ${G.M.scar - 1}`) : G.M.level <= 1 ? 'Climb to Palli' : `Climb to Depth ${G.M.level - 1}`;
+  if(o.type === 'stairsup') return G.M.lib ? 'Climb to the Outskirts' : G.M.scar ? (G.M.scar <= 1 ? 'Climb to the Outskirts' : `Climb to Floor ${G.M.scar - 1}`) : G.M.level <= 1 ? 'Climb to Palli' : `Climb to Depth ${G.M.level - 1}`;
   if(o.type === 'stairsdown') return G.M.scar ? `Descend to Floor ${G.M.scar + 1}` : `Descend to Depth ${G.M.level + 1}`;
   if(o.type === 'homeportal' && o.to === 'out') return 'Return to the Outskirts';
   if(o.type === 'oscar' && typeof scarOpen === 'function' && scarOpen()) return 'Enter the scar';
+  if(o.type === 'olib') return 'Enter the cave';
+  if(o.type === 'libbook') return 'Read the book';
   return {npc:'Talk', papyrus:'Read', corpse:'Search', chest:'Open', rift:'Enter Rift', tp:'Enter Portal', stone:'Portal Stone', homeportal:'Return to Palli', shrine:'Touch Shrine', stash:'Open Chest', seal:'Inspect Seal', sarc:'Open Sarcophagus', oshrine:'Touch the shrine', ogate:'Inspect the gate', oscar:'Inspect the scar'}[o.type] || 'Use';
 }
 function interact(o){
@@ -4313,6 +4395,8 @@ function interact(o){
     case 'stash': G.stash = loadStash(); UI.tab = 'stash'; openPanel('stash'); break;
     case 'oshrine': useOutShrine(o); break;
     case 'ogate': toast(P.chainHope ? 'The great gate of Aranya. The link of the Chain of Hope stirs in your pack, and the chains on the doors hum back. One chain of seven. The way is not open yet.' : 'The great gate of Aranya is sealed. Chains hold its doors fast. The way beyond is not open yet.', '#ef7d57', 6); break;
+    case 'olib': if(typeof libEnter === 'function') libEnter(); break;   // the Buried Library (library.js)
+    case 'libbook': if(typeof libRead === 'function') libRead(o); break;
     case 'oscar': if(typeof scarMouth === 'function') scarMouth(o); else toast('The scar\'s mouth is clenched shut. Something stirs deep beneath it. It cannot be entered yet.', '#d77aff', 5); break;
     case 'seal': toast(QUESTS[G.M.quest].seal, '#b98cff', 6); break;
     case 'shrine': {
@@ -4408,6 +4492,7 @@ function equipBlock(it){
 function canEquip(it){ return !equipBlock(it); }
 function equipItem(idx, place){   // place: where on the body (a ring into ring or ring2); left out, eqTarget picks
   const P = G.P, it = P.inv[idx]; if(!it || !it.slot) return null;
+  if(it.pet){ if(typeof petEquip === 'function') petEquip(idx); return null; }   // pet gear goes on the pet (mounts.js)
   const why = equipBlock(it); if(why){ toast(why, '#e43b44'); sfx('error'); return null; }
   const s = place && eqPlaces(it, P).includes(place) ? place : eqTarget(it, P); if(!s) return null;
   const prev = P.eq[s] || null; P.eq[s] = it; P.inv[idx] = prev;
@@ -4477,6 +4562,7 @@ const ASCEND_CARBON = {typical:15, grand:30};
 function ascendCost(it){ if(!ASCEND_CARBON[it.rarity]) return null; return {carbon:ASCEND_CARBON[it.rarity], gold:Math.round((60 + it.ilvl*20)*TIER_MULT[it.rarity]), to: it.rarity === 'typical' ? 'grand' : 'heroic'}; }
 function ascendBlock(it){
   if(!it || !it.slot) return 'Choose a piece of gear.';
+  if(it.pet) return 'Karmara forges gear for heroes. Pet gear keeps its tier.';   // (mounts.js: a Barding or Talisman)
   if(it.rarity === 'heroic') return 'Heroic is the highest tier Karmara can forge.';
   if(it.rarity === 'godly') return 'Godly is beyond any forge.';
   if(!G.P.unlocked.malformed) return 'Karmara can raise an item\'s tier once you have unlocked Malformed.';
@@ -4496,7 +4582,7 @@ function ascendItem(ref){
   const am = c.to === 'heroic' ? 1.4/1.15 : 1.15;
   it.affixes.forEach(a => { if(!a.implicit) a.v = Math.max(a.v + 1, Math.round(a.v*am)); });
   const need = to.affix[0], have = it.affixes.filter(a => !a.implicit).length;
-  const pool = AFFIXES.filter(af => !it.affixes.some(a => a.id === af.id));
+  const pool = AFFIXES.filter(af => !af.pet && !it.affixes.some(a => a.id === af.id));
   for(let i = have; i < need && pool.length; i++){ const af = pickAffix(pool); let v = af.roll(it.ilvl); v = Math.round(v*(c.to === 'heroic' ? 1.4 : 1.15)); it.affixes.push({id:af.id, v}); }
   if(c.to === 'heroic') it.power = rollPower(it);
   it.name = c.to === 'heroic' ? rpick(LEGENDARY_NAMES[it.slot]) : `${rpick(RARE_A)}${rpick(RARE_B)} ${it.base}`;
@@ -4649,7 +4735,8 @@ function update(dt){
   G.fovT -= dt; if(G.fovT <= 0){ computeFOV(M, P.x, P.y - 4, 10); for(const h of party()) if(h !== P) computeFOV(M, h.x, h.y - 4, 10, true); G.fovT = 0.1; }
   G.flowT -= dt; if(G.flowT <= 0 && (!M.isTown || M.out)){ { const ups = heroesUp(), a = ups[0] || P; if(M.out) outFlow(M, ups.length ? ups : [P]); else flowField(M, a.x, a.y, 34, ups.slice(1)); } G.flowT = 0.3; }
   if(M.out) outTick(M, dt);   // the Outskirts: which section the hero is in, the Void Demon's clock
-  if(!M.isTown || M.out) for(const m of M.monsters.slice()){ const h = monTarget(m); if(h && h !== G.P) asHero(h, () => updateMonster(m, dt)); else updateMonster(m, dt); }   // each monster acts against its own target
+  if(!M.isTown || M.out) for(const m of M.monsters.slice()){ const h = monTarget(m), pt = typeof petAggro === 'function' ? petAggro(m, h) : null;   // each monster acts against its own target
+    if(pt) asHero(pt.owner, () => updateMonster(m, dt, pt)); else if(h && h !== G.P) asHero(h, () => updateMonster(m, dt)); else updateMonster(m, dt); }   // (or a hero's pet, mounts.js petAggro: it acts as its hero did, so a kill is theirs)
   if(M.scar && typeof scarTick === 'function') scarTick(M, dt);   // the Rift scar (scar.js): Vanish out of sight, the Shades' blinks
   if(M.isTown) for(const m of M.monsters) if(m.dummy){   // the training dummies: settle, and tick what burns or poisons them
     if(m.flash > 0) m.flash -= dt; if(m.wob > 0) m.wob = Math.max(0, m.wob - dt*2.2); m.kbx = m.kby = 0; m.stun = m.freeze = 0; m.poison = null;
@@ -4660,6 +4747,7 @@ function update(dt){
   if(M.camp) campTick(M, dt);   // the Camp of Fortitude's knights on their rounds
   if(M.tods) todTick(M, dt);   // Palli's toddlers at play
   if(M.crits) critTick(M, dt);   // its birds, and the farm's hen and rooster
+  if(typeof mountTick === 'function') mountTick(dt);   // mounts and pets (mounts.js; full game only)
   updateProjectiles(dt);
   updateFx(dt);
   // loot spawn anim
@@ -5134,22 +5222,24 @@ function updatePlayer(dt){
   if(mag > 1){ mx /= mag; my /= mag; }
   if(mag > 0.12){
     let slow = P.chillAt > G.time ? 0.7 : 1; if(P.snareAt > G.time) slow = Math.min(slow, 0.55); for(const f of G.fx) if(f.kind === 'slowzone' && Math.hypot(P.x - f.x, P.y - f.y) < f.r) slow = 0.4;   // chilled (a Frostbound elite): 70%; held by a Scar Thrall: 55%
-    const sp = P.d.ms*slow*(P.spin ? P.spin.speed : 1)*(P.swing && !P.swing.cast ? 0.6 : 1);
+    const sp = (P._ride && typeof rideSpeed === 'function' ? rideSpeed(P) : P.d.ms)*slow*(P.spin ? P.spin.speed : 1)*(P.swing && !P.swing.cast ? 0.6 : 1);   // in the saddle: the mount's speed (mounts.js)
     { const ox = P.x, oy = P.y; moveEnt(P, mx*sp*dt, my*sp*dt); if(!leashOK(P, ox, oy)){ P.x = ox; P.y = oy; } }
     P.walk += dt*9*Math.min(1, mag);
-    { const sf = Math.floor(P.walk*2) % 8; if(sf !== P.stepF){ P.stepF = sf; if(sf === 0 || sf === 4){ sfx('step'); footPrint(P, sf); } } }   // a footfall on frames 1 and 5 of the walk (and a bloody print, if the boots carry blood)
+    { const sf = Math.floor(P.walk*2) % 8; if(sf !== P.stepF){ P.stepF = sf; if(sf === 0 || sf === 4){ sfx('step'); if(!P._ride) footPrint(P, sf); } } }   // a footfall on frames 1 and 5 of the walk (and a bloody print, if the boots carry blood)
     if(!P.swing && !(INPUT.attack || INPUT.padAtk)) { P.aim = Math.atan2(my, mx); if(Math.abs(mx) > 0.15) P.face = mx > 0 ? 1 : -1; }
   } else { P.walk = 0; P.stepF = -1; }
   if(INPUT.mouseAim && INPUT.mouseWorld && !P.swing){ const a = Math.atan2(INPUT.mouseWorld.y - P.y, INPUT.mouseWorld.x - P.x); P.face = Math.cos(a) >= 0 ? 1 : -1; }
   if((INPUT.attack || INPUT.padAtk) && (!M.isTown || inTraining())) basicAttack();   // in Palli only at the training ground
 }
 
-function updateMonster(m, dt){   // walking monsters move with a body of r 7 at most (core.js monBodyR), so the big ones fit the corridors
-  const r0 = m.r, nr = monBodyR(m); if(nr === r0) return updateMonster0(m, dt);
-  m.r = nr; try{ return updateMonster0(m, dt); } finally{ if(m.r === nr) m.r = r0; }
+// T: a hero's pet it goes for instead of its hero (mounts.js petAggro); it walks to the pet and strikes at it, and a boss holds back its
+// own powers meanwhile (a Bellow turns one for 2 s)
+function updateMonster(m, dt, T){   // walking monsters move with a body of r 7 at most (core.js monBodyR), so the big ones fit the corridors
+  const r0 = m.r, nr = monBodyR(m); if(nr === r0) return updateMonster0(m, dt, T);
+  m.r = nr; try{ return updateMonster0(m, dt, T); } finally{ if(m.r === nr) m.r = r0; }
 }
-function updateMonster0(m, dt){
-  const P = G.P, M = G.M;
+function updateMonster0(m, dt, T){
+  const P = T || G.P, M = G.M; m._tg = T || null;   // (_tg: render.js monSector turns it to the pet)
   if(m.d.fly){ const r0 = m.r; m.r = r0*0.6; unstick(m, M); m.r = r0; } else unstick(m, M);   // flyers collide with a smaller body
   const dx = P.x - m.x, dy = P.y - m.y, d = Math.hypot(dx, dy);
   if(M.out && d > 26*TS && m.alert && !m.d.world){ m.alert = false; m.ret = true; }   // the Outskirts: lost the hero, back to its own ground
@@ -5192,7 +5282,7 @@ function updateMonster0(m, dt){
   }
   if(G.state !== 'play') return;
   if(!m.boss && P.buffs && P.buffs.some(b => b.id === 'vanish')){ m.windup = 0; m.moving = false; if(R() < dt*2) m.face = -m.face; return; }   // twist: Vanish, they have lost the rogue (bosses have not)
-  if(m.boss && updateBoss(m, dt, d, dx, dy)) return;
+  if(m.boss && !P.pet && updateBoss(m, dt, d, dx, dy)) return;
   const D = m.d;
   let speed = m.root > 0 ? 0 : m.speed*(m.slow > 0 ? 0.5 : 1);   // Slime Oil sticks enemies in place
   if(m.fear > 0){ m.fear -= dt; moveEnt(m, -dx/d*speed*dt, -dy/d*speed*dt); m.face = dx > 0 ? -1 : 1; return; }
@@ -5213,7 +5303,7 @@ function updateMonster0(m, dt){
           G.projs.push({x:m.x, y:m.y - 8, vx:Math.cos(a)*D.ranged.spd, vy:Math.sin(a)*D.ranged.spd, r:D.ranged.size, dmg:m.dmg, team:'m', life:2.2, kind:m.type === 'archer' ? 'arrow' : 'orb', color:ek ? ELEMENTS[el].color : D.ranged.color, homing:D.ranged.homing, poison:D.ranged.poison, elem:el, how:ek ? ELEM_ARROW[el] : D.ranged.how || 'Shot', src:m});
         }
         sfx('shoot', m);
-      } else if(d < reach + 10){ hurtPlayer(m.dmg, m, true, m.elem || (m.elite && m.elite.elem) || null, m.boss ? 'Strike' : 'Melee hit'); if(m.boss) G.shake = 4; if(m.kind === 'malformed' && m.type === 'ghoul') poisonHero(P, 3, m, 'Poisoned bite'); if(D.claw && typeof vanishClaw === 'function') vanishClaw(m, P); }   // (D.claw: Vanish's claws rake the hero, scar.js)
+      } else if(d < reach + 10){ const el = m.elem || (m.elite && m.elite.elem) || null, how = m.boss ? 'Strike' : 'Melee hit'; if(P.pet){ if(typeof petHurt === 'function') petHurt(P, m.dmg, m, true, el, how); } else hurtPlayer(m.dmg, m, true, el, how); if(m.boss) G.shake = 4; if(m.kind === 'malformed' && m.type === 'ghoul') poisonHero(P, 3, m, 'Poisoned bite'); if(D.claw && typeof vanishClaw === 'function') vanishClaw(m, P); }   // (D.claw: Vanish's claws rake the hero, scar.js)
     }
     return;
   }
@@ -5363,6 +5453,7 @@ function projOne(p, dt){
         if(p.poison) poisonHero(h, 3, p.src, p.how);
         burst(p.x, p.y, 8, [p.color], 50, 0, 0.4); return false;
       }
+      if(typeof petProj === 'function' && petProj(p)) return false;   // a pet in its way (mounts.js)
     }
     return true;
 }
@@ -5382,6 +5473,7 @@ function fxOne(f, dt){
     f.t += dt;
     if(f.kind === 'tele' && f.t >= f.dur){
       for(const h of heroesUp()) if(Math.hypot(h.x - f.x, h.y - f.y) < f.r + h.r) asHero(h, () => hurtPlayer(f.dmg, f.src, false, f.elem || null, f.how || 'Blast'));
+      if(typeof petArea === 'function') petArea(f);   // and a pet standing in it (mounts.js)
       if(f.elem === 'lightning'){ G.fx.push({kind:'zap', x:f.x + (R() - 0.5)*14, y:f.y - 150, x2:f.x, y2:f.y, t:0, dur:0.22, color:'#ffe14d'}); sfx('zap', f); }   // the bolt from above
       else if(f.elem === 'fire') G.fx.push({kind:'boom', x:f.x, y:f.y - 4, r:f.r, t:0, dur:0.35, color:'#ef7d57', fxn:'boom_fire'});
       burst(f.x, f.y, 18, [f.color, '#14121c', '#f4f4f4'], 90, 80, 0.5); G.shake = Math.max(G.shake, 2.5); sfx('tele', f);
@@ -5993,7 +6085,7 @@ function mdirImg(k){ let im = MDIR_IMG[k]; if(!im && MDIR_MAN[k]){ im = MDIR_IMG
 function monSector(m, st){                       // 0..7 from east, clockwise; where it walks, or at the hero when it stands or strikes
   if(st.px == null){ st.px = m.x; st.py = m.y; st.vx = 0; st.vy = 0; }
   st.vx = st.vx*0.8 + (m.x - st.px)*0.2; st.vy = st.vy*0.8 + (m.y - st.py)*0.2; st.px = m.x; st.py = m.y;
-  let a; const P = G.P, fight = m.windup > 0 || G.time - st.hit < 0.3 || m.flash > 0;
+  let a; const P = m._tg || G.P, fight = m.windup > 0 || G.time - st.hit < 0.3 || m.flash > 0;   // (_tg: the pet it goes for, mounts.js)
   if(m.moving && !fight && Math.hypot(st.vx, st.vy) > 0.05) a = Math.atan2(st.vy, st.vx);
   else if(P && Math.hypot(P.x - m.x, P.y - m.y) < 260) a = Math.atan2(P.y - m.y, P.x - m.x);
   else a = m.face < 0 ? Math.PI : 0;
@@ -6302,16 +6394,17 @@ function depthPrep(M){                           // once per map: wall kinds, sc
   const hash = (x, y) => { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(M.depth || 1, 1013904223); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0)/4294967296; };
   const dets = [], decs = new Map(), ups = [];
   for(let y = 1; y < Hh - 1; y++) for(let x = 1; x < W - 1; x++){
-    if(tAt(M, x, y) === T_FLOOR && hash(x, y) < 0.07) dets.push([1 + Math.floor(hash(y, x)*8), x*TS + 3 + hash(x + 9, y)*10, y*TS + 3 + hash(x, y + 9)*10]);
-    if(k[y*W + x] === 2 && hash(x*3, y*5) < 0.14 && !M.torches.some(o => o.x === x && o.y === y)) decs.set(y*W + x, 1 + Math.floor(hash(x*7, y*3)*4));
+    if(tAt(M, x, y) === T_FLOOR && hash(x, y) < (M.detRate || 0.07)) dets.push([1 + Math.floor(hash(y, x)*8), x*TS + 3 + hash(x + 9, y)*10, y*TS + 3 + hash(x, y + 9)*10]);
+    if(k[y*W + x] === 2 && !M.decFix && hash(x*3, y*5) < 0.14 && !M.torches.some(o => o.x === x && o.y === y)) decs.set(y*W + x, 1 + Math.floor(hash(x*7, y*3)*4));
   }
   { const st = M.objects.filter(o => o.type === 'stairsup' || o.type === 'stairsdown'); if(M.exit) st.push({x:(M.exit.x + 0.5)*TS, y:(M.exit.y + 0.5)*TS});   // no cracks or rubble poking out from under the stairs
     for(let i = dets.length - 1; i >= 0; i--) if(st.some(o => Math.abs(o.x - dets[i][1]) < 20 && Math.abs(o.y - dets[i][2]) < 18)) dets.splice(i, 1); }
+  if(M.decFix) for(const [x, y, n] of M.decFix) if(k[y*W + x] === 2) decs.set(y*W + x, n);   // (a room laid by hand hangs its own: the Buried Library, library.js)
   for(let i = 0; i < W*Hh; i++) if(k[i] === 3) ups.push(['pillar', (i % W + 0.5)*TS, (Math.floor(i/W) + 1)*TS - 1, 0]);
   const A = M.arena;
   if(A && M.theme === 'crypt') ups.push(['land', (A.x + 2.6)*TS, (A.y + 2)*TS, 0], ['land', (A.x + A.w - 2.6)*TS, (A.y + 2)*TS, 1]);   // two Wardens guard the hall
   if(A && M.theme === 'throne') ups.push(['land', (A.x + A.w/2)*TS, (A.y + 3.4)*TS, 0]);
-  for(const p of M.props) if(p.up) ups.push(['prop' + propIdx(M.theme, p), p.x, p.y, 0, p]);   // sarcophagi, urns, columns... stand and block
+  for(const p of M.props) if(p.up) ups.push(['prop' + propIdx(M.theme, p), p.x, p.y, p.flip ? 1 : 0, p]);   // sarcophagi, urns, columns... stand and block (flip: a piece laid mirrored)
   return M.hd = {k, dets, decs, ups};
 }
 function drawDepthHD(M, A, cx, cy, vw = BW, vh = BH){   // the static floor and walls of the area (cx, cy, vw, vh)
@@ -6322,11 +6415,12 @@ function drawDepthHD(M, A, cx, cy, vw = BW, vh = BH){   // the static floor and 
   if(M.arena && DM.flat) depthKey(img, S.land, (M.arena.x + M.arena.w/2)*TS, (M.arena.y + M.arena.h/2)*TS);
   for(const d of H.dets) if(d[1] > cx - 16 && d[1] < cx + vw + 16 && d[2] > cy - 16 && d[2] < cy + vh + 16) depthKey(img, S['det' + d[0]], d[1], d[2]);
   if(M.exit && S.stairs && tAt(M, M.exit.x, M.exit.y) === T_EXIT) depthKey(img, S.stairs, (M.exit.x + 0.5)*TS, (M.exit.y + 0.5)*TS);
-  for(const p of M.props) if(!p.up && p.x > cx - 24 && p.x < cx + vw + 24 && p.y > cy - 4 && p.y < cy + vh + 30) depthKey(img, S['prop' + propIdx(M.theme, p)], p.x, p.y);
-  const tops = new Path2D(), F = S.face, fw = F[2]/6;
+  for(const p of M.props) if(!p.up && p.x > cx - 24 && p.x < cx + vw + 24 && p.y > cy - 4 && p.y < cy + vh + 30) depthKey(img, S['prop' + propIdx(M.theme, p)], p.x, p.y, p.flip);
+  const tops = new Path2D(), F = S.face, fw = F[2]/6, tall = F[3] > fw*1.5;   // tall: a face picture two tiles high (the library's shelves), drawn up over the top tile above it
   for(let y = y0; y <= y1; y++) for(let x = x0; x <= x1; x++){
     const kk = H.k[y*W + x];
-    if(kk === 1) tops.rect(x*TS, y*TS, TS, TS);
+    if(kk === 1){ if(!(tall && y + 1 < M.h && H.k[(y + 1)*W + x] === 2)) tops.rect(x*TS, y*TS, TS, TS); }
+    else if(kk === 2 && tall){ const F2 = M.face2 && M.face2.has(y*W + x) && S.face2 || F; g.drawImage(img, F2[0] + (x % 6)*fw, F2[1], fw, F2[3], x*TS, (y - 1)*TS, TS, 2*TS); const dc = H.decs.get(y*W + x); if(dc) depthKey(img, S['dec' + dc], (x + 0.5)*TS, (y + 1)*TS - 1); }
     else if(kk === 2){ g.drawImage(img, F[0] + (x % 6)*fw, F[1], fw, F[3], x*TS, y*TS, TS, TS); const dc = H.decs.get(y*W + x); if(dc) depthKey(img, S['dec' + dc], (x + 0.5)*TS, (y + 1)*TS - 1); }
   }
   g.fillStyle = A.pt; g.fill(tops); g.fillStyle = 'rgba(6,4,10,.4)'; g.fill(tops);   // darker tops so rooms read clearly against the wall mass
@@ -6373,7 +6467,7 @@ function drawTorchHD(t){ const X = t.x*TS + 8, Y = t.y*TS + 8;
   b.fillStyle = '#121016'; b.fillRect(X - 2.2, Y + 1.5, 4.4, 1.4); b.fillRect(X - 0.8, Y - 1, 1.6, 3);
   b.fillStyle = '#5a3c26'; b.fillRect(X - 0.9, Y - 4.5, 1.8, 4); b.fillStyle = '#2a1c14'; b.fillRect(X - 1.1, Y - 5, 2.2, 1.2);
   drawFlameHD(X, Y - 5, t.seed || t.x); }
-const FX_MAN = {"arcane":[null,160,108,4,0.664,0.5],"fireball":[null,192,125,4,0.673,0.5],"blood":["blood.webp",160,81,4,0.746,0.5],"shadow":["shadow.webp",160,116,4,0.636,0.5],"acidball":["acidball.webp",160,81,4,0.748,0.5],"knife":[null,96,30,1,0.5,0.5],"arrow":["arrow.webp",128,42,1,0.5,0.5],"meteor_sc":["meteor_sc.webp",320,124,8,0.83,0.52,1,8],"boom_fire":[null,256,223,8,0.5,0.5],"boom_acid":["boom_acid.webp",256,247,8,0.5,0.988],"spark":["spark.webp",128,125,4,0.5,0.5],"slash":[null,192,131,4,0.5,0.5],"whirl":[null,288,278,8,0.5,0.5],"nova":[null,345,201,8,0.5,0.5],"sing":[null,320,220,8,0.5,0.5],"cuts":[null,190,192,8,0.5,0.5],"shock":[null,320,165,8,0.5,0.5],"cry":[null,320,214,8,0.5,0.63],"smoke":[null,224,212,8,0.5,0.988],"lvlup":["lvlup.webp",148,256,8,0.5,0.99],"gacid":["gacid.webp",413,247,4,0.5,0.5,1.1971],"gtime":["gtime.webp",414,275,4,0.5,0.5,1.1965],"splat":["splat.webp",121,128,12,0.5,0.5],"bracket":["bracket.webp",66,160,1,0.5,0.5],"flame":["flame.webp",67,96,8,0.5,0.988],"gice":["gice.webp",826,494,1,0.5,0.5,1.1971],"whirl_sc":["whirl_sc.webp",384,252,16,0.502,0.496,1,8],"blossom_sc":["blossom_sc.webp",384,262,16,0.502,0.474,1,8],"fireball_sc":["fireball_sc.webp",256,148,16,0.832,0.512,1.35,8],"boom_fire_sc":["boom_fire_sc.webp",384,384,11,0.498,0.495,0.85,8],"nova_sc":["nova_sc.webp",448,447,9,0.5,0.507,1,8],"shock_sc":["shock_sc.webp",384,275,15,0.499,0.497,1,8],"smoke_sc":["smoke_sc.webp",288,288,12,0.506,0.9,1,8],"vdsmoke_sc":["vdsmoke_sc.webp",180,320,8,0.5,0.97,1,8],"vdburst_sc":["vdburst_sc.webp",384,216,16,0.5,0.5,1,8],"vdtendril_sc":["vdtendril_sc.webp",320,180,16,0.15,0.5,1,8],"lava_sc":["lava_sc.webp",448,318,12,0.499,0.499,1.1,8],"arcane_sc":["arcane_sc.webp",224,96,16,0.749,0.508,1.7,8],"blink_sc":["blink_sc.webp",320,320,10,0.498,0.498,1,8],"sing_sc":["sing_sc.webp",416,270,16,0.498,0.498,1,8],"cry_sc":["cry_sc.webp",448,304,14,0.504,0.513,1,8],"wrath_sc":["wrath_sc.webp",224,398,15,0.485,0.797,1,8],"holy_sc":["holy_sc.webp",320,211,16,0.507,0.51,1,8],"cuts_sc":["cuts_sc.webp",256,252,14,0.492,0.494,1,8],"venom_sc":["venom_sc.webp",320,326,16,0.5,0.9,1,8],"slash_sc":["slash_sc.webp",288,282,5,0.516,0.501,1,5],"knife_sc":["knife_sc.webp",160,21,1,0.553,0.5,1.584,1],"wave_sc":["wave_sc.webp",384,216,13,0.506,0.517,1,8],"wall_sc":["wall_sc.webp",320,282,16,0.494,0.503,1,8],"rally_sc":["rally_sc.webp",256,338,14,0.503,0.9,1,8],"tempest_sc":["tempest_sc.webp",384,264,16,0.5,0.49,1,8],"gale_sc":["gale_sc.webp",448,343,16,0.498,0.499,1,8],"lastcry_sc":["lastcry_sc.webp",448,329,12,0.499,0.492,1,8],"dread_sc":["dread_sc.webp",448,343,13,0.497,0.519,1,8],"inferno_sc":["inferno_sc.webp",384,384,11,0.498,0.498,0.85,8],"seek_sc":["seek_sc.webp",256,114,16,0.891,0.662,1.35,8],"shatter_sc":["shatter_sc.webp",320,321,12,0.498,0.5,1,8],"blink2_sc":["blink2_sc.webp",320,320,16,0.497,0.5,1,8],"shower_sc":["shower_sc.webp",256,82,16,0.889,0.689,1,8],"cataclysm_sc":["cataclysm_sc.webp",448,448,16,0.502,0.498,0.85,8],"vanish_sc":["vanish_sc.webp",288,290,10,0.503,0.494,1,8],"mark_sc":["mark_sc.webp",192,192,16,0.5,0.498,1,8],"lifeblood_sc":["lifeblood_sc.webp",320,402,14,0.508,0.9,1,8],"plague_sc":["plague_sc.webp",288,288,12,0.502,0.505,1,8],"bleedbloom_sc":["bleedbloom_sc.webp",384,281,16,0.5,0.5,1,8],"knifebloom_sc":["knifebloom_sc.webp",384,244,16,0.5,0.502,1,8]};
+const FX_MAN = {"dome_chain_sc":["dome_chain_sc.webp",512,107,16,0.501,0.507,1,8],"arcane":[null,160,108,4,0.664,0.5],"fireball":[null,192,125,4,0.673,0.5],"blood":["blood.webp",160,81,4,0.746,0.5],"shadow":["shadow.webp",160,116,4,0.636,0.5],"acidball":["acidball.webp",160,81,4,0.748,0.5],"knife":[null,96,30,1,0.5,0.5],"arrow":["arrow.webp",128,42,1,0.5,0.5],"meteor_sc":["meteor_sc.webp",320,124,8,0.83,0.52,1,8],"boom_fire":[null,256,223,8,0.5,0.5],"boom_acid":["boom_acid.webp",256,247,8,0.5,0.988],"spark":["spark.webp",128,125,4,0.5,0.5],"slash":[null,192,131,4,0.5,0.5],"whirl":[null,288,278,8,0.5,0.5],"nova":[null,345,201,8,0.5,0.5],"sing":[null,320,220,8,0.5,0.5],"cuts":[null,190,192,8,0.5,0.5],"shock":[null,320,165,8,0.5,0.5],"cry":[null,320,214,8,0.5,0.63],"smoke":[null,224,212,8,0.5,0.988],"lvlup":["lvlup.webp",148,256,8,0.5,0.99],"gacid":["gacid.webp",413,247,4,0.5,0.5,1.1971],"gtime":["gtime.webp",414,275,4,0.5,0.5,1.1965],"splat":["splat.webp",121,128,12,0.5,0.5],"bracket":["bracket.webp",66,160,1,0.5,0.5],"flame":["flame.webp",67,96,8,0.5,0.988],"gice":["gice.webp",826,494,1,0.5,0.5,1.1971],"whirl_sc":["whirl_sc.webp",384,252,16,0.502,0.496,1,8],"blossom_sc":["blossom_sc.webp",384,262,16,0.502,0.474,1,8],"fireball_sc":["fireball_sc.webp",256,148,16,0.832,0.512,1.35,8],"boom_fire_sc":["boom_fire_sc.webp",384,384,11,0.498,0.495,0.85,8],"nova_sc":["nova_sc.webp",448,447,9,0.5,0.507,1,8],"shock_sc":["shock_sc.webp",384,275,15,0.499,0.497,1,8],"smoke_sc":["smoke_sc.webp",288,288,12,0.506,0.9,1,8],"vdsmoke_sc":["vdsmoke_sc.webp",180,320,8,0.5,0.97,1,8],"vdburst_sc":["vdburst_sc.webp",384,216,16,0.5,0.5,1,8],"vdtendril_sc":["vdtendril_sc.webp",320,180,16,0.15,0.5,1,8],"lava_sc":["lava_sc.webp",448,318,12,0.499,0.499,1.1,8],"arcane_sc":["arcane_sc.webp",224,96,16,0.749,0.508,1.7,8],"blink_sc":["blink_sc.webp",320,320,10,0.498,0.498,1,8],"sing_sc":["sing_sc.webp",416,270,16,0.498,0.498,1,8],"cry_sc":["cry_sc.webp",448,304,14,0.504,0.513,1,8],"wrath_sc":["wrath_sc.webp",224,398,15,0.485,0.797,1,8],"holy_sc":["holy_sc.webp",320,211,16,0.507,0.51,1,8],"cuts_sc":["cuts_sc.webp",256,252,14,0.492,0.494,1,8],"venom_sc":["venom_sc.webp",320,326,16,0.5,0.9,1,8],"slash_sc":["slash_sc.webp",288,282,5,0.516,0.501,1,5],"knife_sc":["knife_sc.webp",160,21,1,0.553,0.5,1.584,1],"wave_sc":["wave_sc.webp",384,216,13,0.506,0.517,1,8],"wall_sc":["wall_sc.webp",320,282,16,0.494,0.503,1,8],"rally_sc":["rally_sc.webp",256,338,14,0.503,0.9,1,8],"tempest_sc":["tempest_sc.webp",384,264,16,0.5,0.49,1,8],"gale_sc":["gale_sc.webp",448,343,16,0.498,0.499,1,8],"lastcry_sc":["lastcry_sc.webp",448,329,12,0.499,0.492,1,8],"dread_sc":["dread_sc.webp",448,343,13,0.497,0.519,1,8],"inferno_sc":["inferno_sc.webp",384,384,11,0.498,0.498,0.85,8],"seek_sc":["seek_sc.webp",256,114,16,0.891,0.662,1.35,8],"shatter_sc":["shatter_sc.webp",320,321,12,0.498,0.5,1,8],"blink2_sc":["blink2_sc.webp",320,320,16,0.497,0.5,1,8],"shower_sc":["shower_sc.webp",256,82,16,0.889,0.689,1,8],"cataclysm_sc":["cataclysm_sc.webp",448,448,16,0.502,0.498,0.85,8],"vanish_sc":["vanish_sc.webp",288,290,10,0.503,0.494,1,8],"mark_sc":["mark_sc.webp",192,192,16,0.5,0.498,1,8],"lifeblood_sc":["lifeblood_sc.webp",320,402,14,0.508,0.9,1,8],"plague_sc":["plague_sc.webp",288,288,12,0.502,0.505,1,8],"bleedbloom_sc":["bleedbloom_sc.webp",384,281,16,0.5,0.5,1,8],"knifebloom_sc":["knifebloom_sc.webp",384,244,16,0.5,0.502,1,8]};
 // ---- ChatGPT effects (batch 11, hd/fx.py): FX_MAN[name] = [file, frame w, frame h, frames, anchor x, anchor y] (anchor as a fraction of the frame;
 // w and h are the PC file's frame: drawFx reads the frame size from the picture itself, and only the shape from these). A file named with its
 // folder (scar/vanish_smoke_sc.webp: the Rift scar's own strips, scar.js) is under assets/ itself, not assets/fx/.
@@ -6391,7 +6485,7 @@ const FXI = {};
 // Bleeding Bloom, knifebloom_sc Bloom of Knives; Venom Fan's and Second Fan's knives are the knife tinted green and violet (TWIST_KNIFE)
 const FX_SCN = {whirl:'whirl_sc', shock:'shock_sc', fireball:'fireball_sc', boom_fire:'boom_fire_sc', nova:'nova_sc', smoke:'smoke_sc',
   arcane:'arcane_sc', sing:'sing_sc', cry:'cry_sc', cuts:'cuts_sc', slash:'slash_sc', knife:'knife_sc'};
-const FX_SCLOOP = {whirl_sc:24, blossom_sc:24, fireball_sc:16, arcane_sc:16, sing_sc:12, lava_sc:8, holy_sc:14,
+const FX_SCLOOP = {dome_chain_sc:12, whirl_sc:24, blossom_sc:24, fireball_sc:16, arcane_sc:16, sing_sc:12, lava_sc:8, holy_sc:14,
   wall_sc:12, tempest_sc:24, gale_sc:16, seek_sc:16, shower_sc:16, mark_sc:10, bleedbloom_sc:24, knifebloom_sc:24};   // the twists' loops (2026-12-04)
 const FX_GROW = {vdburst_sc:[0.3, 0.4], shock_sc:[0.35, 0.45], nova_sc:[0.3, 0.45], boom_fire_sc:[0.35, 0.4], smoke_sc:[0.25, 0.45], cry_sc:[0.3, 0.5], blink_sc:[0.3, 0.4],
   lastcry_sc:[0.3, 0.5], dread_sc:[0.3, 0.5], inferno_sc:[0.35, 0.4], cataclysm_sc:[0.35, 0.4], blink2_sc:[0.3, 0.4], shatter_sc:[0.3, 0.4], vanish_sc:[0.3, 0.45], plague_sc:[0.3, 0.45], wave_sc:[0.5, 0.3]};   // (SpriteCook's bursts start at full size)
@@ -6400,8 +6494,10 @@ const FX_GROW = {vdburst_sc:[0.3, 0.4], shock_sc:[0.35, 0.45], nova_sc:[0.3, 0.4
 // and fails if a strip listed here is drawn by another class or by the world: the Mage's bolt is not here because Vessa's lightning
 // is the same strip). A strip in neither list is everyone's and always fetched, so a new strip needs no line here. FX_FULL: the full game's alone (the Void Demon's smoke), which the free demo neither has nor asks for.
 const FX_FULL = ["vdsmoke_sc", "vdburst_sc", "vdtendril_sc"];
+// FX_LAZY: strips never fetched ahead (the mounts' and pets': mounts.js fetches the ones the hero's own mount uses, mntFxWarm)
+const FX_LAZY = new Set();
 const FX_CLS = {knight:["cry_sc", "dread_sc", "gale_sc", "holy_sc", "lastcry_sc", "rally_sc", "tempest_sc", "wall_sc", "wave_sc", "wrath_sc"], mage:["blink2_sc", "blink_sc", "cataclysm_sc", "fireball_sc", "gice", "inferno_sc", "lava_sc", "nova_sc", "seek_sc", "shatter_sc", "shower_sc", "sing_sc"], rogue:["bleedbloom_sc", "blossom_sc", "cuts_sc", "knifebloom_sc", "lifeblood_sc", "plague_sc", "vanish_sc", "venom_sc"]};
-function fxImg(n){ const m = FX_MAN[n]; if(!m || !m[0] || RES <= 1) return null; let im = FXI[n]; if(!im){ im = FXI[n] = new Image(); im.src = 'assets/' + (m[0].includes('/') ? m[0] : 'fx/' + m[0]); } return im.complete && im.naturalWidth ? im : null; }
+function fxImg(n){ const m = FX_MAN[n]; if(!m || !m[0] || RES <= 1) return null; let im = FXI[n]; if(!im) im = FXI[n] = assetImg(m[0].includes('/') ? m[0] : 'fx/' + m[0]); return im.complete && im.naturalWidth ? im : null; }   // (assetImg, gfx.js: from the phone build's pack where the strip is in one)
 // frame i of effect n with its anchor at (x, y), w world px wide (height keeps the frame's shape), turned by ang, faded by alpha
 // a copy of strip n tinted: '#rrggbb' multiplies (the pale slash and whirlwind take the oil or skill color), 'hue:#rrggbb' keeps the art's light and dark but takes the color's hue
 const FXT = {};
@@ -6442,7 +6538,7 @@ function townCover(){ return TOWN_MAN_SNOW && G.M && G.M.isTown && !G.M.out ? Ma
 const townOK = () => RES > 1 && TOWNIMG.naturalWidth > 0;
 // Palli's pieces are painted at 6 px per world px; each is scaled once to the picture's sharpness (RES) and kept, so a frame copies
 // them instead of shrinking the big art again (2026-11-14: Palli cost twice a depth to draw, most of it shrinking the same pictures)
-const PALLI_ANIM = {"round_tree":[4,538,569,261.5,566,8,4],"round_tree_2":[4,538,383,266.8,380,8,4],"round_tree_4":[4,538,421,272.6,418,8,4],"bush":[4,528,260,276.9,257,8,4],"round_tree_3":[4,538,589,279.1,586,8,4],"small_tree":[4,268,310,134.0,307,8,4],"banner_pole":[4,120,248,60.0,245,8,6],"bush_2":[4,528,241,250.0,238,8,4],"scarecrow":[4,202,190,101.0,187,8,5],"rift":[4,237,304,118.5,301,16,12],"round_tree@r":[4,606,585,295.5,582,8,5],"round_tree@l":[4,606,585,295.5,582,8,5],"round_tree_2@r":[4,606,394,300.8,391,8,5],"round_tree_2@l":[4,606,394,300.8,391,8,5],"round_tree_4@r":[4,606,433,306.6,430,8,5],"small_tree@l":[4,304,318,152.0,315,8,5],"round_tree_3@l":[4,606,606,313.1,603,8,5],"round_tree_4@l":[4,606,433,306.6,430,8,5],"bush@l":[4,586,272,305.9,269,8,6],"bush_2@r":[4,586,251,279.0,248,8,6],"banner_pole@r":[4,146,254,73.0,251,8,6],"scarecrow@r":[4,236,195,118.0,192,8,6],"scarecrow@l":[4,236,195,118.0,192,8,6],"small_tree@r":[4,304,318,152.0,315,8,5],"round_tree_3@r":[4,606,606,313.1,603,8,5],"bush@r":[4,586,272,305.9,269,8,6],"bush_2@l":[4,586,251,279.0,248,8,6],"banner_pole@l":[4,146,254,73.0,251,8,6]};
+const PALLI_ANIM = {"round_tree":[4,538,569,261.5,566,8,4],"round_tree_2":[4,538,383,266.8,380,8,4],"round_tree_4":[4,538,421,272.6,418,8,4],"bush":[4,528,260,276.9,257,8,4],"round_tree_3":[4,538,589,279.1,586,8,4],"small_tree":[4,268,310,134.0,307,8,4],"banner_pole":[4,120,248,60.0,245,8,6],"bush_2":[4,528,241,250.0,238,8,4],"scarecrow":[4,202,190,101.0,187,8,5],"rift":[4,241,404,120.5,345,16,12],"round_tree@r":[4,606,585,295.5,582,8,5],"round_tree@l":[4,606,585,295.5,582,8,5],"round_tree_2@r":[4,606,394,300.8,391,8,5],"round_tree_2@l":[4,606,394,300.8,391,8,5],"round_tree_4@r":[4,606,433,306.6,430,8,5],"small_tree@l":[4,304,318,152.0,315,8,5],"round_tree_3@l":[4,606,606,313.1,603,8,5],"round_tree_4@l":[4,606,433,306.6,430,8,5],"bush@l":[4,586,272,305.9,269,8,6],"bush_2@r":[4,586,251,279.0,248,8,6],"banner_pole@r":[4,146,254,73.0,251,8,6],"scarecrow@r":[4,236,195,118.0,192,8,6],"scarecrow@l":[4,236,195,118.0,192,8,6],"small_tree@r":[4,304,318,152.0,315,8,5],"round_tree_3@r":[4,606,606,313.1,603,8,5],"bush@r":[4,586,272,305.9,269,8,6],"bush_2@l":[4,586,251,279.0,248,8,6],"banner_pole@l":[4,146,254,73.0,251,8,6]};
 Object.assign(PALLI_ANIM, {"tree_field_oak":[4,521,405,246.2,386.9,8,4,0.055],"tree_old_pear":[4,365,367,178.4,350.5,8,4,0.055],"tree_river_birch":[4,357,494,186.9,472.8,8,4,0.065],"tree_river_willow":[4,534,518,267.2,495.4,8,4,0.06],"tree_windbent_pine":[4,392,497,200.2,475.3,8,4,0.045],"bush_blackberry":[4,209,103,129.6,99.1,8,4,0.06],"bush_dogwood":[4,256,185,125.1,179.4,8,4,0.06],"bush_hazel":[4,256,158,126.5,152.9,8,4,0.06],"bush_juniper":[4,219,101,93.4,97.1,8,4,0.05],"bush_wild_rose":[4,208,128,101.1,123.5,8,4,0.06],"prop_river_sedge":[4,130,139,65.5,134.4,8,5,0.1],"prop_yarrow":[4,92,87,46.0,83.3,8,5,0.1],"crop0":[4,569,362,0.0,357.0,8,4,0.05,"town2/anim/crops_corn",0,2],"crop0#s":[4,569,362,0.0,357.0,8,4,0.05,"town2/anim/crops_corn_s",0,2],"crop1":[4,580,264,1.0,254.0,8,4,0.05,"town2/anim/crops_corn",0,728],"crop1#s":[4,580,264,1.0,254.0,8,4,0.05,"town2/anim/crops_corn_s",0,728],"crop18":[4,115,174,0.0,135.0,8,3,0.0,"town2/anim/crops_cab0",0,0],"crop18#s":[4,115,174,0.0,135.0,8,3,0.0,"town2/anim/crops_cab0_s",0,0],"crop64":[4,115,107,0.0,82.0,8,3,0.0,"town2/anim/crops_cab0",462,0],"crop64#s":[4,115,107,0.0,82.0,8,3,0.0,"town2/anim/crops_cab0_s",462,0],"crop45":[4,98,104,0.0,81.0,8,3,0.0,"town2/anim/crops_cab0",924,0],"crop45#s":[4,98,104,0.0,81.0,8,3,0.0,"town2/anim/crops_cab0_s",924,0],"crop47":[4,121,102,0.0,78.0,8,3,0.0,"town2/anim/crops_cab0",1318,0],"crop47#s":[4,121,102,0.0,78.0,8,3,0.0,"town2/anim/crops_cab0_s",1318,0],"crop32":[4,103,101,0.0,77.0,8,3,0.0,"town2/anim/crops_cab0",0,350],"crop32#s":[4,103,101,0.0,77.0,8,3,0.0,"town2/anim/crops_cab0_s",0,350],"crop34":[4,116,98,0.0,75.0,8,3,0.0,"town2/anim/crops_cab0",414,350],"crop34#s":[4,116,98,0.0,75.0,8,3,0.0,"town2/anim/crops_cab0_s",414,350],"crop66":[4,124,98,0.0,75.0,8,3,0.0,"town2/anim/crops_cab0",880,350],"crop66#s":[4,124,98,0.0,75.0,8,3,0.0,"town2/anim/crops_cab0_s",880,350],"crop65":[4,113,96,0.0,73.0,8,3,0.0,"town2/anim/crops_cab0",1378,350],"crop65#s":[4,113,96,0.0,73.0,8,3,0.0,"town2/anim/crops_cab0_s",1378,350],"crop62":[4,98,95,0.0,73.0,8,3,0.0,"town2/anim/crops_cab0",0,554],"crop62#s":[4,98,95,0.0,73.0,8,3,0.0,"town2/anim/crops_cab0_s",0,554],"crop20":[4,102,93,0.0,70.0,8,3,0.0,"town2/anim/crops_cab0",394,554],"crop20#s":[4,102,93,0.0,70.0,8,3,0.0,"town2/anim/crops_cab0_s",394,554],"crop30":[4,206,92,0.0,70.0,8,3,0.0,"town2/anim/crops_cab0",1186,554],"crop30#s":[4,206,92,0.0,70.0,8,3,0.0,"town2/anim/crops_cab0_s",1186,554],"crop49":[4,115,92,0.0,70.0,8,3,0.0,"town2/anim/crops_cab0",0,746],"crop49#s":[4,115,92,0.0,70.0,8,3,0.0,"town2/anim/crops_cab0_s",0,746],"crop67":[4,103,92,0.0,70.0,8,3,0.0,"town2/anim/crops_cab0",462,746],"crop67#s":[4,103,92,0.0,70.0,8,3,0.0,"town2/anim/crops_cab0_s",462,746],"crop12":[4,95,92,0.0,70.0,8,3,0.0,"town2/anim/crops_cab0",804,554],"crop12#s":[4,95,92,0.0,70.0,8,3,0.0,"town2/anim/crops_cab0_s",804,554],"crop10":[4,84,91,0.0,70.0,8,3,0.0,"town2/anim/crops_cab0",876,746],"crop10#s":[4,84,91,0.0,70.0,8,3,0.0,"town2/anim/crops_cab0_s",876,746],"crop50":[4,102,90,0.0,69.0,8,3,0.0,"town2/anim/crops_cab0",1214,746],"crop50#s":[4,102,90,0.0,69.0,8,3,0.0,"town2/anim/crops_cab0_s",1214,746],"crop53":[4,92,88,0.0,67.0,8,3,0.0,"town2/anim/crops_cab0",1624,746],"crop53#s":[4,92,88,0.0,67.0,8,3,0.0,"town2/anim/crops_cab0_s",1624,746],"crop22":[4,104,86,0.0,65.0,8,3,0.0,"town2/anim/crops_cab0",0,932],"crop22#s":[4,104,86,0.0,65.0,8,3,0.0,"town2/anim/crops_cab0_s",0,932],"crop51":[4,88,85,0.0,65.0,8,3,0.0,"town2/anim/crops_cab0",856,932],"crop51#s":[4,88,85,0.0,65.0,8,3,0.0,"town2/anim/crops_cab0_s",856,932],"crop52":[4,87,85,0.0,64.0,8,3,0.0,"town2/anim/crops_cab0",1210,932],"crop52#s":[4,87,85,0.0,64.0,8,3,0.0,"town2/anim/crops_cab0_s",1210,932],"crop70":[4,93,85,0.0,64.0,8,3,0.0,"town2/anim/crops_cab0",1560,932],"crop70#s":[4,93,85,0.0,64.0,8,3,0.0,"town2/anim/crops_cab0_s",1560,932],"crop19":[4,109,85,0.0,64.0,8,3,0.0,"town2/anim/crops_cab0",418,932],"crop19#s":[4,109,85,0.0,64.0,8,3,0.0,"town2/anim/crops_cab0_s",418,932],"crop63":[4,112,84,0.0,64.0,8,3,0.0,"town2/anim/crops_cab0",0,1106],"crop63#s":[4,112,84,0.0,64.0,8,3,0.0,"town2/anim/crops_cab0_s",0,1106],"crop69":[4,98,83,0.0,63.0,8,3,0.0,"town2/anim/crops_cab0",888,1106],"crop69#s":[4,98,83,0.0,63.0,8,3,0.0,"town2/anim/crops_cab0_s",888,1106],"crop11":[4,109,83,0.0,63.0,8,3,0.0,"town2/anim/crops_cab0",450,1106],"crop11#s":[4,109,83,0.0,63.0,8,3,0.0,"town2/anim/crops_cab0_s",450,1106],"crop54":[4,82,82,0.0,62.0,8,3,0.0,"town2/anim/crops_cab0",1672,1106],"crop54#s":[4,82,82,0.0,62.0,8,3,0.0,"town2/anim/crops_cab0_s",1672,1106],"crop21":[4,97,82,0.0,62.0,8,3,0.0,"town2/anim/crops_cab0",1282,1106],"crop21#s":[4,97,82,0.0,62.0,8,3,0.0,"town2/anim/crops_cab0_s",1282,1106],"crop33":[4,104,81,0.0,62.0,8,3,0.0,"town2/anim/crops_cab0",1170,1276],"crop33#s":[4,104,81,0.0,62.0,8,3,0.0,"town2/anim/crops_cab0_s",1170,1276],"crop23":[4,99,81,0.0,62.0,8,3,0.0,"town2/anim/crops_cab0",772,1276],"crop23#s":[4,99,81,0.0,62.0,8,3,0.0,"town2/anim/crops_cab0_s",772,1276],"crop15":[4,100,81,3.0,61.0,8,3,0.0,"town2/anim/crops_cab0",370,1276],"crop15#s":[4,100,81,3.0,61.0,8,3,0.0,"town2/anim/crops_cab0_s",370,1276],"crop5":[4,92,81,0.0,61.0,8,3,0.0,"town2/anim/crops_cab0",0,1276],"crop5#s":[4,92,81,0.0,61.0,8,3,0.0,"town2/anim/crops_cab0_s",0,1276],"crop31":[4,112,80,0.0,60.0,8,3,0.0,"town2/anim/crops_cab0",450,1440],"crop31#s":[4,112,80,0.0,60.0,8,3,0.0,"town2/anim/crops_cab0_s",450,1440],"crop14":[4,112,80,0.0,60.0,8,3,0.0,"town2/anim/crops_cab0",0,1440],"crop14#s":[4,112,80,0.0,60.0,8,3,0.0,"town2/anim/crops_cab0_s",0,1440],"crop6":[4,88,80,0.0,61.0,8,3,0.0,"town2/anim/crops_cab0",1588,1276],"crop6#s":[4,88,80,0.0,61.0,8,3,0.0,"town2/anim/crops_cab0_s",1588,1276],"crop46":[4,129,79,0.0,60.0,8,3,0.0,"town2/anim/crops_cab0",1314,1440],"crop46#s":[4,129,79,0.0,60.0,8,3,0.0,"town2/anim/crops_cab0_s",1314,1440],"crop13":[4,103,79,0.0,60.0,8,3,0.0,"town2/anim/crops_cab0",900,1440],"crop13#s":[4,103,79,0.0,60.0,8,3,0.0,"town2/anim/crops_cab0_s",900,1440],"crop4":[4,103,78,0.0,59.0,8,3,0.0,"town2/anim/crops_cab0",0,1602],"crop4#s":[4,103,78,0.0,59.0,8,3,0.0,"town2/anim/crops_cab0_s",0,1602],"crop7":[4,134,78,0.0,59.0,8,3,0.0,"town2/anim/crops_cab0",414,1602],"crop7#s":[4,134,78,0.0,59.0,8,3,0.0,"town2/anim/crops_cab0_s",414,1602],"crop25":[4,83,72,0.0,55.0,8,3,0.0,"town2/anim/crops_cab0",952,1602],"crop25#s":[4,83,72,0.0,55.0,8,3,0.0,"town2/anim/crops_cab0_s",952,1602],"crop38":[4,80,72,1.0,55.0,8,3,0.0,"town2/anim/crops_cab0",1286,1602],"crop38#s":[4,80,72,1.0,55.0,8,3,0.0,"town2/anim/crops_cab0_s",1286,1602],"crop27":[4,84,70,0.0,53.0,8,3,0.0,"town2/anim/crops_cab0",0,1760],"crop27#s":[4,84,70,0.0,53.0,8,3,0.0,"town2/anim/crops_cab0_s",0,1760],"crop8":[4,84,70,0.0,53.0,8,3,0.0,"town2/anim/crops_cab0",1608,1602],"crop8#s":[4,84,70,0.0,53.0,8,3,0.0,"town2/anim/crops_cab0_s",1608,1602],"crop24":[4,69,69,0.0,52.0,8,3,0.0,"town2/anim/crops_cab0",338,1760],"crop24#s":[4,69,69,0.0,52.0,8,3,0.0,"town2/anim/crops_cab0_s",338,1760],"crop28":[4,70,68,0.0,51.0,8,3,0.0,"town2/anim/crops_cab0",616,1760],"crop28#s":[4,70,68,0.0,51.0,8,3,0.0,"town2/anim/crops_cab0_s",616,1760],"crop39":[4,81,68,0.0,52.0,8,3,0.0,"town2/anim/crops_cab0",898,1760],"crop39#s":[4,81,68,0.0,52.0,8,3,0.0,"town2/anim/crops_cab0_s",898,1760],"crop37":[4,78,66,0.0,50.0,8,3,0.0,"town2/anim/crops_cab0",302,1902],"crop37#s":[4,78,66,0.0,50.0,8,3,0.0,"town2/anim/crops_cab0_s",302,1902],"crop26":[4,86,66,0.0,49.0,8,3,0.0,"town2/anim/crops_cab0",1224,1760],"crop26#s":[4,86,66,0.0,49.0,8,3,0.0,"town2/anim/crops_cab0_s",1224,1760],"crop35":[4,81,66,0.0,50.0,8,3,0.0,"town2/anim/crops_cab0",1570,1760],"crop35#s":[4,81,66,0.0,50.0,8,3,0.0,"town2/anim/crops_cab0_s",1570,1760],"crop36":[4,75,66,0.0,50.0,8,3,0.0,"town2/anim/crops_cab0",0,1902],"crop36#s":[4,75,66,0.0,50.0,8,3,0.0,"town2/anim/crops_cab0_s",0,1902],"crop68":[4,122,66,0.0,50.0,8,3,0.0,"town2/anim/crops_cab0",616,1902],"crop68#s":[4,122,66,0.0,50.0,8,3,0.0,"town2/anim/crops_cab0_s",616,1902],"crop29":[4,88,63,0.0,47.0,8,3,0.0,"town2/anim/crops_cab0",1106,1902],"crop29#s":[4,88,63,0.0,47.0,8,3,0.0,"town2/anim/crops_cab0_s",1106,1902],"crop48":[4,116,57,0.0,42.0,8,3,0.0,"town2/anim/crops_cab0",1460,1902],"crop48#s":[4,116,57,0.0,42.0,8,3,0.0,"town2/anim/crops_cab0_s",1460,1902],"crop61":[4,58,57,0.0,42.0,8,3,0.0,"town2/anim/crops_cab1",0,0],"crop61#s":[4,58,57,0.0,42.0,8,3,0.0,"town2/anim/crops_cab1_s",0,0],"crop3":[4,47,44,0.0,32.0,8,3,0.0,"town2/anim/crops_cab1",234,0],"crop3#s":[4,47,44,0.0,32.0,8,3,0.0,"town2/anim/crops_cab1_s",234,0],"crop56":[4,56,43,0.0,32.0,8,3,0.0,"town2/anim/crops_cab1",424,0],"crop56#s":[4,56,43,0.0,32.0,8,3,0.0,"town2/anim/crops_cab1_s",424,0],"crop72":[4,94,42,0.0,31.0,8,3,0.0,"town2/anim/crops_cab1",844,0],"crop72#s":[4,94,42,0.0,31.0,8,3,0.0,"town2/anim/crops_cab1_s",844,0],"crop57":[4,48,42,0.0,31.0,8,3,0.0,"town2/anim/crops_cab1",650,0],"crop57#s":[4,48,42,0.0,31.0,8,3,0.0,"town2/anim/crops_cab1_s",650,0],"crop58":[4,66,41,1.0,30.0,8,3,0.0,"town2/anim/crops_cab1",1222,0],"crop58#s":[4,66,41,1.0,30.0,8,3,0.0,"town2/anim/crops_cab1_s",1222,0],"crop43":[4,37,40,0.0,30.0,8,3,0.0,"town2/anim/crops_cab1",1488,0],"crop43#s":[4,37,40,0.0,30.0,8,3,0.0,"town2/anim/crops_cab1_s",1488,0],"crop55":[4,54,39,0.0,29.0,8,3,0.0,"town2/anim/crops_cab1",1638,0],"crop55#s":[4,54,39,0.0,29.0,8,3,0.0,"town2/anim/crops_cab1_s",1638,0],"crop41":[4,35,38,0.0,28.0,8,3,0.0,"town2/anim/crops_cab1",1856,0],"crop41#s":[4,35,38,0.0,28.0,8,3,0.0,"town2/anim/crops_cab1_s",1856,0],"crop40":[4,40,37,0.0,27.0,8,3,0.0,"town2/anim/crops_cab1",0,116],"crop40#s":[4,40,37,0.0,27.0,8,3,0.0,"town2/anim/crops_cab1_s",0,116],"crop73":[4,54,37,0.0,28.0,8,3,0.0,"town2/anim/crops_cab1",162,116],"crop73#s":[4,54,37,0.0,28.0,8,3,0.0,"town2/anim/crops_cab1_s",162,116],"crop44":[4,35,35,0.0,25.0,8,3,0.0,"town2/anim/crops_cab1",708,116],"crop44#s":[4,35,35,0.0,25.0,8,3,0.0,"town2/anim/crops_cab1_s",708,116],"crop2":[4,42,35,0.0,25.0,8,3,0.0,"town2/anim/crops_cab1",380,116],"crop2#s":[4,42,35,0.0,25.0,8,3,0.0,"town2/anim/crops_cab1_s",380,116],"crop9":[4,39,35,0.0,26.0,8,3,0.0,"town2/anim/crops_cab1",550,116],"crop9#s":[4,39,35,0.0,26.0,8,3,0.0,"town2/anim/crops_cab1_s",550,116],"crop59":[4,40,33,0.0,24.0,8,3,0.0,"town2/anim/crops_cab1",850,116],"crop59#s":[4,40,33,0.0,24.0,8,3,0.0,"town2/anim/crops_cab1_s",850,116],"crop71":[4,32,31,0.0,22.0,8,3,0.0,"town2/anim/crops_cab1",1178,116],"crop71#s":[4,32,31,0.0,22.0,8,3,0.0,"town2/anim/crops_cab1_s",1178,116],"crop60":[4,41,31,0.0,22.0,8,3,0.0,"town2/anim/crops_cab1",1012,116],"crop60#s":[4,41,31,0.0,22.0,8,3,0.0,"town2/anim/crops_cab1_s",1012,116],"crop42":[4,34,30,0.0,22.0,8,3,0.0,"town2/anim/crops_cab1",1308,116],"crop42#s":[4,34,30,0.0,22.0,8,3,0.0,"town2/anim/crops_cab1_s",1308,116],"crop74":[4,38,29,0.0,21.0,8,3,0.0,"town2/anim/crops_cab1",1446,116],"crop74#s":[4,38,29,0.0,21.0,8,3,0.0,"town2/anim/crops_cab1_s",1446,116],"tree_field_oak#s":[4,521,405,246.2,386.9,8,4,0.055],"tree_old_pear#s":[4,365,367,178.4,350.5,8,4,0.055],"tree_river_birch#s":[4,357,494,186.9,472.8,8,4,0.065],"tree_river_willow#s":[4,534,518,267.2,495.4,8,4,0.06],"tree_windbent_pine#s":[4,392,497,200.2,475.3,8,4,0.045],"bush_blackberry#s":[4,209,103,129.6,99.1,8,4,0.06],"bush_dogwood#s":[4,256,185,125.1,179.4,8,4,0.06],"bush_hazel#s":[4,256,158,126.5,152.9,8,4,0.06],"bush_juniper#s":[4,219,101,93.4,97.1,8,4,0.05],"bush_wild_rose#s":[4,208,128,101.1,123.5,8,4,0.06],"prop_river_sedge#s":[4,130,139,65.5,134.4,8,5,0.1],"prop_yarrow#s":[4,92,87,46.0,83.3,8,5,0.1]});   // tools_props.py: the new props' calm sway and their snowy sway (#s), the farm's crops (their sheet and place in it)
 
 const TOWNR = {res:0, c:{}};
@@ -6570,7 +6666,7 @@ function placeTidy(M){
   if(!M){ cvFreeAll(TOWN_T.c); cvFreeAll(TOWN_TS.c); }                               // at the title screen: Palli's too
 }
 // Ganesh's dome (drawn, not painted): the land outside it lies under the Malformed sky, and where it stands a wall of light runs round,
-// two chains of light links drifting along it (the Wardens' chains; batch 25 painted them so)
+// two chains of light links drifting along it (the Wardens' chains; batch 25 painted them so; SpriteCook's links since 2026-12-08)
 function drawDome(M, cx, cy){
   const d = M.dome; if(!d) return; const [X, Y, R] = d, t = G.time;
   const xs = X - 380, xe = X - 170;   // it shows on the west, where the bridge leaves town (as batch 25 painted it); east of Palli the forest hides it
@@ -6578,14 +6674,20 @@ function drawDome(M, cx, cy){
   const grad = (r, g, bl, a) => { const q = b.createLinearGradient(xs, 0, xe, 0); q.addColorStop(0, `rgba(${r},${g},${bl},${a.toFixed(3)})`); q.addColorStop(1, `rgba(${r},${g},${bl},0)`); return q; };
   b.save(); b.beginPath(); b.rect(cx - 30, cy - 30, BW + 60, BH + 60); b.arc(X, Y, R, 0, 6.2832, true); b.fillStyle = grad(8, 8, 20, 0.38); b.fill('evenodd');
   b.globalCompositeOperation = 'lighter'; const pulse = 0.82 + 0.18*Math.sin(t*1.3);
-  for(const [w, a] of [[30, 0.035], [16, 0.06], [7, 0.12], [2.2, 0.42]]){ b.strokeStyle = grad(80, 185, 255, a*pulse); b.lineWidth = w; b.beginPath(); b.arc(X, Y, R, 0, 6.2832); b.stroke(); }
-  for(const [rr, sp, ph, wav] of [[R + 3.5, 0.018, 0, 2.2], [R - 4, -0.014, 1.7, 1.6]]){
-    const n = Math.round(6.2832*rr/5.2), da = 6.2832/n, off = (t*sp) % da;
+  // the wall's glow: one soft band, no edge to it (2026-12-08, Mathis: "I don't want to see lines on the dome"): 24 faint rings, each a little
+  // wider, laid over each other, so it fades smoothly from its middle out to nothing on both sides
+  for(let i = 0; i < 24; i++){ b.strokeStyle = grad(80, 185, 255, 0.024*pulse); b.lineWidth = 1.5 + i*1.9; b.beginPath(); b.arc(X, Y, R, 0, 6.2832); b.stroke(); }
+  // the two chains (2026-12-08, Mathis: "I want the chain dome to look better"): SpriteCook's chain of eight light links (dome_chain_sc,
+  // a pulse running along it) laid end to end round the wall, turned along it, each length at its own point of the pulse; the two drift
+  // opposite ways. Until the strip has loaded nothing is drawn but the wall's glow.
+  const CW = 42, pitch = CW*0.93;
+  for(const [rr, sp, ph, wav, al] of [[R + 4, 0.018, 0, 1.6, 0.85], [R - 5, -0.014, 1.7, 1.2, 0.65]]){
+    const n = Math.round(6.2832*rr/pitch), da = 6.2832/n, off = t*sp;   // (not wrapped: each length keeps its own point of the pulse)
     for(let q = 0; q < n; q++){ const a = q*da + off, ra = rr + Math.sin(a*36 + t*0.8 + ph)*wav, x = X + Math.cos(a)*ra, y = Y + Math.sin(a)*ra;
-      if(x < cx - 6 || x > cx + BW + 6 || y < cy - 6 || y > cy + BH + 6) continue;
+      if(x < cx - CW || x > cx + BW + CW || y < cy - CW || y > cy + BH + CW) continue;
       const fade = Math.max(0, Math.min(1, (xe - x)/(xe - xs))); if(fade <= 0) continue;
-      const glow = (0.3 + 0.55*Math.max(0, Math.sin(a*14 - t*1.6 + ph)))*fade; b.strokeStyle = `rgba(150,230,255,${glow.toFixed(3)})`; b.lineWidth = 0.8;
-      b.beginPath(); b.ellipse(x, y, q % 2 ? 2.6 : 0.9, q % 2 ? 1.1 : 1.6, a + 1.5708, 0, 6.2832); b.stroke(); } }
+      const glow = (0.62 + 0.38*Math.max(0, Math.sin(a*14 - t*1.6 + ph)))*fade*al*pulse;
+      drawFx('dome_chain_sc', t*12 + q*5 + ph*7, x, y, CW, a + 1.5708, glow); } }
   b.restore();
 }
 // the ground of Palli in cached squares at RES (as the depths are): a frame copies a few of them one to one
@@ -6999,7 +7101,7 @@ function gdNormalLight(P){
 const FRONT = {c:null, x:null, used:false, on:false}, B_DRAW = CanvasRenderingContext2D.prototype.drawImage;
 function frontBegin(M){ FRONT.used = false; FRONT.on = false; if(!M.isTown || typeof shadeLevel !== 'function') return; try{ FRONT.on = shadeLevel() === 2; }catch(e){} }
 function frontNear(M, e){ let x0, y0, x1, y1;
-  if(e.p || e.dc){ const q = e.p || e.dc; x0 = q.x - 22; x1 = q.x + 22; y0 = q.y - 38; y1 = q.y + 3; }
+  if(e.p || e.dc || e.pt){ const q = e.p || e.dc || e.pt; x0 = q.x - 22; x1 = q.x + 22; y0 = q.y - 38; y1 = q.y + 3; }
   else if(e.o){ x0 = e.o.x - 26; x1 = e.o.x + 26; y0 = e.o.y - 48; y1 = e.o.y + 3; }
   else if(e.m){ x0 = e.m.x - 40; x1 = e.m.x + 40; y0 = e.m.y - 72; y1 = e.m.y + 4; }
   else if(e.c){ x0 = e.c.x - 30; x1 = e.c.x + 30; y0 = e.c.y - 24; y1 = e.c.y + 4; }
@@ -7108,7 +7210,7 @@ function floorClip(M, cx, cy){
 function airFx(f){
     if(f.kind === 'vdburst' || f.kind === 'vdpuff'){ vdFx(f); return; }   // the Void Demon's smoke (below)
     if(f.kind === 'vdflash') return;   // (drawn on the top layer, vdFlash)
-    if(f.kind === 'spr'){ if(!f.ground) drawFx(f.n, (f.rev ? 1 - f.t/f.dur : f.t/f.dur)*FX_MAN[f.n][3], f.follow ? (f.follow.x ?? G.P.x) : f.x, f.follow ? (f.follow.y ?? G.P.y) + 3 : f.y, f.w, f.ang || 0, sprAlpha(f), f.tint, f.mirror); return; }   // (rev: played backwards; mirror: flipped left to right)
+    if(f.kind === 'spr'){ if(!f.ground && !f.behind) drawFx(f.n, (f.rev ? 1 - f.t/f.dur : f.t/f.dur)*FX_MAN[f.n][3], f.follow ? (f.follow.x ?? G.P.x) : f.x, f.follow ? (f.follow.y ?? G.P.y) + 3 : f.y, f.w, f.ang || 0, sprAlpha(f), f.tint, f.mirror); return; }   // (rev: played backwards; mirror: flipped left to right)
     if(f.kind === 'boom' && f.fxn === 'smoke' && f.color === '#b98cff' && drawFx('blink_sc', f.t/f.dur*FX_MAN.blink_sc[3], f.x, f.y, f.r*1.9)) return;   // Blink, Mirror Image: the Mage's arcane blast
     if((f.kind === 'boom' || f.kind === 'ring') && f.fxn && FX_MAN[f.fxn] && drawFx(f.fxn, f.t/f.dur*FX_MAN[f.fxn][3], f.x, f.y + (FX_MAN[f.fxn][5] > 0.9 ? (f.r || f.r1)*0.35 : 0), f.fw || (f.kind === 'ring' ? f.r1 : f.r)*2.2, 0, 1, f.tint)) return;
     if(f.kind === 'slash' && drawFx('slash', f.t/f.dur*4, f.x + Math.cos(f.ang)*f.r*0.55, f.y + Math.sin(f.ang)*f.r*0.55, f.r*1.25, f.ang, 0.9, /^#(f4f4f4|c3cad8|e8e4d8)$/.test(f.color) ? null : f.color, true)) return;   // mirrored: the arc bulges outward
@@ -7174,7 +7276,7 @@ function artLater(){
   const q = LATER.q, mine = [];
   for(const h of party()) if(!LATER.cls[h.cls]){ LATER.cls[h.cls] = true; for(const n of FX_CLS[h.cls] || []) mine.push(() => fxImg(n) || FXI[n]); }
   if(mine.length) q.unshift(...mine);
-  if(!LATER.on){ LATER.on = true; const skip = new Set([].concat(...Object.values(FX_CLS), DEMO ? FX_FULL : []));
+  if(!LATER.on){ LATER.on = true; const skip = new Set([].concat(...Object.values(FX_CLS), [...FX_LAZY], DEMO ? FX_FULL : []));
     for(const n in FX_MAN) if(!skip.has(n)) q.push(() => fxImg(n) || FXI[n]);
     let mons = Object.keys(MON_MAN);
     if(DEMO){ const ok = new Set(); for(const t of demoWorld().mons) if(MON_ART[t]) for(const k in KIND_MOD) ok.add(MON_ART[t] + '_' + k); mons = mons.filter(k => ok.has(k)); }
@@ -7268,6 +7370,7 @@ function render(){
   for(const l of G.loot){ if(l.map !== M) continue; drawLoot(l); }
   for(const m of M.monsters){ if(m.dummy) continue; if(M.vis[Math.floor(m.y/TS)*M.w + Math.floor(m.x/TS)] || m.boss && G.bossSeen) drawList.push({y:m.y, m}); }   // a training dummy is drawn as its town piece
   for(const h of party()) if(G.state !== 'dead' || (RES > 1 && HDP_MAN[h.cls + '_dth1'])) drawList.push({y:h.y, p:h});
+  if(typeof petDrawList === 'function') petDrawList(drawList, M);   // the heroes' pets, and a Verdant Sanctuary under everyone (mounts.js)
   for(const f of G.fx) if(f.kind === 'decoy') drawList.push({y:f.y, dc:f});   // twist: Mirror Image   // HD heroes play their death
   if(G.corpses){ G.corpses = G.corpses.filter(c => c.map === M && G.time - c.t0 < (c.boss ? 10 : 3.9)); for(const c of G.corpses) drawList.push({y:c.y - 0.5, c}); }
   if(!M.isTown){ const x0 = Math.max(0, Math.floor(cx/TS)), x1 = Math.min(M.w - 1, Math.floor((cx + BW)/TS)), y0 = Math.max(1, Math.floor(cy/TS)), y1 = Math.min(M.h - 2, Math.floor((cy + BH)/TS));
@@ -7278,7 +7381,7 @@ function render(){
   for(const e of drawList){ const fo = FRONT.on && !e.lip && frontNear(M, e); if(fo) frontOn(); const vo = M.out && e.t && vdOccNear(e); if(vo) vdOccOn();   // (vo: a piece in front of the Void Demon's eyes, below)
     try{ if(e.lip){ drawLip(e.lip[0], e.lip[1], e.lip[2]); continue; } if(e.t) drawTownPlaced(e.t, e.sx); else if(e.cr) critDraw(e.cr); else if(e.dk){ const pr = e.dk[4], S = DEPTH_MAN[M.theme].s;   // a broken urn leaves its shards (once ChatGPT's picture is in), an opened coffin shows its open picture
     if(pr && pr.broken){ if(S[e.dk[0] + '_broken']) depthKey(DA.img, S[e.dk[0] + '_broken'], e.dk[1], e.dk[2], e.dk[3]); }
-    else { const ok = pr && pr.opened && S[e.dk[0] + '_open'] ? e.dk[0] + '_open' : e.dk[0]; depthKey(DA.img, S[ok], e.dk[1], e.dk[2], e.dk[3]); if(pr && ok === e.dk[0]) drawPropState(pr); } } else if(e.o) drawObject(e.o); else if(e.m) drawMonster(e.m); else if(e.c) drawCorpse(e.c); else if(e.dc) drawDecoy(e.dc); else if(e.lf) drawLeaf(e.lf); else drawPlayer(e.p); } finally{ if(vo) vdOccOff(); if(fo) frontOff(); } }
+    else { const ok = pr && pr.opened && S[e.dk[0] + '_open'] ? e.dk[0] + '_open' : e.dk[0]; depthKey(DA.img, S[ok], e.dk[1], e.dk[2], e.dk[3]); if(pr && ok === e.dk[0]) drawPropState(pr); } } else if(e.o) drawObject(e.o); else if(e.m) drawMonster(e.m); else if(e.c) drawCorpse(e.c); else if(e.dc) drawDecoy(e.dc); else if(e.lf) drawLeaf(e.lf); else if(e.pt){ if(typeof drawPet === 'function') drawPet(e.pt); } else if(e.pz){ if(typeof drawPetZone === 'function') drawPetZone(e.pz); } else drawPlayer(e.p); } finally{ if(vo) vdOccOff(); if(fo) frontOff(); } }
   // projectiles
   for(const p of G.projs){
     const pa = Math.atan2(p.vy, p.vx), pf = G.time*12 % 4;
@@ -7326,6 +7429,7 @@ function render(){
   b.restore();
   drawLighting(cx, cy);
   drawPortalGlow(cx, cy);
+  if(M.lib && typeof libGlow === 'function') libGlow(cx, cy);   // the shaft of daylight in the Buried Library (library.js)
   const lowLife = P.hp/P.d.maxhp < 0.3 && G.state === 'play';
   if(LOWHP_EL){ if(LOWHP_EL._on !== lowLife){ LOWHP_EL._on = lowLife; LOWHP_EL.classList.toggle('on', lowLife); } }   // a red pulse at low life (CSS: the screen animates it)
   else if(lowLife){ b.fillStyle = `rgba(160,10,20,${0.1 + 0.07*Math.sin(G.time*6)})`; b.fillRect(0, 0, BW, BH); }
@@ -7783,6 +7887,7 @@ function drawPlayer(P){
   const frame = P.walk ? (Math.floor(P.walk) % 4 === 1 ? 1 : Math.floor(P.walk) % 4 === 3 ? 2 : 0) : 0;
   const bob = P.walk ? (Math.floor(P.walk) % 2 ? -1 : 0) : (Math.floor(G.time*1.8) % 2 ? -1 : 0);
   if(P.lying > 0){ drawHero(P, 0); return; }   // (never the old pixel hero)
+  if(P._ride && typeof drawRider === 'function' && drawRider(P)){ b.globalAlpha = 1; return; }   // in the saddle (mounts.js)
   if(false){ // lying by the river
     const img = getSprite(P.cls, over);
     b.save(); b.translate(Math.round(P.x), Math.round(P.y - 4)); b.rotate(-Math.PI/2*Math.min(1, P.lying/1.2)); b.drawImage(img, -8, -22); b.restore(); return;
@@ -7985,9 +8090,11 @@ function drawObject(o){
   switch(o.type){
     case 'tod': { if(o.hide || o.a <= 0) break; drawShadow(o.x, o.y, 7, o.a*(1 - (o.silK || 0))); SIL.ent = o; todDraw(o, t); SIL.ent = null; break; }
     case 'camp': { drawShadow(o.x, o.y, o.id === 'archer' || o.id === 'healer' ? 10 : 12, 1 - (o.silK || 0)); SIL.ent = o; campArt(); campDraw(o, t); SIL.ent = null; break; }
+    case 'pen': { if(typeof drawPenMount === 'function'){ SIL.ent = o; drawPenMount(o, t); SIL.ent = null; } break; }   // the mounts for sale in the stable's pen (mounts.js)
     case 'npc': {
       if(o.id === 'hash'){ drawShadow(o.x, o.y, 14, 1 - (o.silK || 0)); SIL.ent = o; campArt(); campDraw(o, t); SIL.ent = null; break; }
       if(o.id === 'greystone'){ drawShadow(o.x, o.y, 12, 1 - (o.silK || 0)); SIL.ent = o; greyDraw(o, t); SIL.ent = null; break; }
+      if(o.id === 'shepherd' && typeof drawShepherd === 'function'){ SIL.ent = o; drawShepherd(o, t); SIL.ent = null; break; }   // the Shepherd (mounts.js)
       drawShadow(x, y, 12, 1 - (o.silK || 0));
       const bob = Math.floor(t*1.5 + x) % 2 ? -1 : 0;
       SIL.ent = o; const npcHD = RES > 1 && hdNPC(o, x, y, t); SIL.ent = null;
@@ -8004,6 +8111,7 @@ function drawObject(o){
       b.fillStyle = '#05040a'; b.beginPath(); b.ellipse(x, y - 8, 6, 12, 0, 0, 7); b.fill();
       if(R() < 0.6){ const a = R()*Math.PI*2; G.parts.push({x:x + Math.cos(a)*40, y:y - 8 + Math.sin(a)*40, vx:-Math.cos(a)*50, vy:-Math.sin(a)*50, life:0.8, max:0.8, c:rpick(['#b98cff', '#e43b44', '#8e4ba8']), g:0, s:1}); }
       break; }
+    case 'libbook': if(typeof libDrawBook === 'function') libDrawBook(o, x, y, t); break;   // Ganesh's book on its lectern (library.js)
     case 'oshrine': {   // the old shrine glows (motes rising off it) until this hero has taken its gift
       if(G.P && G.P.shrineGift) break;
       const pul = 0.75 + 0.25*Math.sin(t*2.1); b.save(); b.globalCompositeOperation = 'lighter';
@@ -8074,6 +8182,7 @@ function drawLighting(cx, cy){
   for(const h of party()) lights.push({x:h.x/TS, y:(h.y - 8)/TS, r:(M.isTown && !M.out ? 5 : 6.8)*pf, c:clsLight, i:1.15*tn});
   if(M.out) outLights(M, P, lights);
   else if(M.scar && typeof scarLights === 'function') scarLights(M, lights);   // the Rift scar's own lights (scar.js)
+  else if(M.lib && typeof libLights === 'function') libLights(M, lights);   // the Buried Library's daylight from the roof and the book's gold (library.js)
   if(NEW) TOWN_MAN.lamps.forEach(L => { if(tn > 0.02) lights.push({x:L[0]/TS, y:L[1]/TS + 0.5, r:4.2*flick(L[0]), c:flickC(L[0], [1, 0.6, 0.28]), i:1.2*tn*flickI(L[0]), gd:0.55}); });   // gd: casts Godot-style shadows (its height, for the normal light)
   if(NEW && tn > 0.02 && G._forgeHit !== undefined){ const k = G._forgeHit; lights.push({x:FORGE.x/TS, y:(FORGE.y + 0.8)/TS, r:(1.7 + 0.9*k)*flick(7), c:[1, 0.5, 0.18], i:(0.75 + 0.6*k)*tn}); }   // the hot bar
   else for(const t of M.torches){ if(Math.abs(t.x - P.x/TS) > 20 || Math.abs(t.y - P.y/TS) > 16) continue; lights.push({x:t.x + 0.5, y:t.y + (M.isTown ? 0 : 0.6), r:(M.isTown ? 4.2 : 5.2)*flick(t.seed || t.x), c:flickC(t.seed || t.x, [1, 0.6, 0.28]), i:1.2*flickI(t.seed || t.x), h:!M.isTown, gd:M.isTown ? 0 : 0.6}); }
@@ -8135,6 +8244,7 @@ function outLights(M, P, lights){
   const O = OUTSK, near = (x, y, d) => Math.abs(x - P.x) < d && Math.abs(y - P.y) < d*0.8, t = G.time;
   for(const [x, y] of O.fires) if(near(x, y, 440)) lights.push({x:x/TS, y:y/TS, r:7*flick(x), c:flickC(x, [1, 0.55, 0.22]), i:1.35*flickI(x), h:1, gd:0.45});
   for(const [x, y] of O.lanterns) if(near(x, y, 380)) lights.push({x:x/TS, y:(y + 4)/TS, r:3.8*flick(y), c:flickC(y, [1, 0.7, 0.35]), i:flickI(y), gd:0.55});
+  if(typeof stableLights === 'function') stableLights(lights, near);   // the stable's lamp (mounts.js)
   for(const [x, y] of O.scarGlow) if(near(x, y, 300)) lights.push({x:x/TS, y:y/TS, r:3.4, c:[0.82, 0.26, 0.95], i:0.5 + 0.14*Math.sin(t*1.3 + x*0.02)});
   if(!P.shrineGift){ const [sx, sy] = O.spots.shrine; if(near(sx, sy, 420)) lights.push({x:sx/TS, y:(sy - 22)/TS, r:4.4, c:[1, 0.86, 0.52], i:0.9 + 0.2*Math.sin(t*2), gd:0.7}); }
 }
@@ -8199,6 +8309,7 @@ function drawHiRes(cx, cy){
     if(o.type === 'npc'){ ctx.font = `${Math.round(fs*0.85)}px VT323, monospace`; ctx.strokeText(o.role, sx, sy + fs); ctx.fillStyle = '#a8a0b8'; ctx.fillText(o.role, sx, sy + fs); ctx.font = `${Math.round(fs*1.05)}px VT323, monospace`;
       if(npcHasNews(o.id)){ const bob = Math.sin(G.time*4)*Z*1.5; ctx.font = `bold ${fs*2}px VT323, monospace`; ctx.strokeText('!', sx, sy - fs*1.4 + bob); ctx.fillStyle = '#ffcd75'; ctx.fillText('!', sx, sy - fs*1.4 + bob); ctx.font = `${Math.round(fs*1.05)}px VT323, monospace`; } } }
   if(!UI.noHud) for(const m of M.monsters){ if(!m.elite || !M.vis[Math.floor(m.y/TS)*M.w + Math.floor(m.x/TS)]) continue; const [sx, sy] = ws(m.x, m.y - 30); ctx.lineWidth = Z*0.8; ctx.strokeStyle = '#05040a'; ctx.strokeText(m.name, sx, sy); ctx.fillStyle = m.elite.color; ctx.fillText(m.name, sx, sy); ctx.font = `${Math.round(fs*0.8)}px VT323, monospace`; ctx.strokeText(m.elite.name, sx, sy + fs*0.9); ctx.fillStyle = '#d8d0e0'; ctx.fillText(m.elite.name, sx, sy + fs*0.9); ctx.font = `${Math.round(fs*1.05)}px VT323, monospace`; }
+  if(!UI.noHud && typeof petLabels === 'function') petLabels(ctx, ws, fs, Z);   // each pet's name and level (mounts.js)
   if(!UI.noHud && M.isTown) for(const m of M.monsters){ if(!m.dummy) continue; const dps = dummyDps(m); if(!dps) continue;   // a training dummy's damage per second
     const [sx, sy] = ws(m.x, m.y + 13); ctx.font = `${Math.round(fs*0.95)}px VT323, monospace`; const s = `${dps} per second`; ctx.lineWidth = Z*0.8; ctx.strokeStyle = '#05040a'; ctx.strokeText(s, sx, sy); ctx.fillStyle = '#ffcd75'; ctx.fillText(s, sx, sy); }
   // floating combat text
@@ -8362,6 +8473,7 @@ function heroEffects(P){
   if(P.stoneSkin > 0 && G.time < (P.stoneSkinT || 0)) out.push({id:'stoneskin', name:'Stoneheart', desc:`Stone skin absorbs the next ${Math.round(P.stoneSkin)} damage`, t:P.stoneSkinT - G.time, dur:8, col:'#8fc45a', icon:icoURL('stone_prithvi_h')});
   else if(P.d && P.d.stone && P.d.stone.heart && P.earthAt > G.time) out.push({id:'heartcd', bad:true, name:'Stoneheart used', desc:'It can shield you again when this runs out', t:P.earthAt - G.time, dur:40, col:'#8fc45a', icon:icoURL('stone_prithvi_0')});
   if(P.d && P.d.powers && P.d.powers.secondwind && P.swCd > 0) out.push({id:'sw', bad:true, name:'Second Wind used', desc:'It can save you again when this runs out', t:P.swCd, dur:60, col:'#ff8a8a', icon:buffIcon('heart', '#ff4545')});
+  if(typeof petEffects === 'function') petEffects(P, out);   // a pet's Stonehide shield and Verdant Sanctuary (mounts.js)
   return out;
 }
 const BUFFBAR = {t:0, key:''};
@@ -8509,6 +8621,7 @@ function layoutTouch(){
   const act = $('act'); act.style.left = act.style.top = 'auto';
   if(upright){ act.style.right = Math.round(W - r.right) + 'px'; act.style.bottom = Math.round(H - (TOUCH.potTop - 10*z)) + 'px'; }   // above the potions
   else { act.style.right = Math.round(W - (cx - R - sk/2 - 8*z)) + 'px'; act.style.bottom = Math.round(H - (cy - 40*z)) + 'px'; }
+  if(typeof mountLayout === 'function') mountLayout(dx, dy, z, upright, put);   // the Ride button, by the dodge (mounts.js; after the action button: it keeps clear of it)
   document.body.classList.toggle('upright', upright);
 }
 // Controller guide (Mathis 2026-12-05): with a controller in use (an iPad or a phone with a pad, or a PC), the on-screen buttons
@@ -8681,6 +8794,7 @@ function updateHUD(dt){
   setTxt($('hpf').querySelector('.v'), Math.ceil(Math.max(0, P.hp))); setTxt($('mpf').querySelector('.v'), Math.floor(P.mp));
   setTxt($('hpf').querySelector('.c'), '×' + P.pots.hp); setTxt($('mpf').querySelector('.c'), '×' + P.pots.mp);
   updateOilButton(P);
+  if(typeof updateMountButton === 'function') updateMountButton(P);   // the Ride button (mounts.js)
   { const f = (P.lvl >= LEVEL_CAP ? 100 : 100*P.xp/xpNeed(P.lvl)).toFixed(1) + '%', up = isTouch && document.body.classList.contains('upright'); setSty($('xp').firstElementChild, 'width', up ? '100%' : f); setSty($('xp').firstElementChild, 'height', up ? f : '100%'); }   // held upright the bar stands up and fills from the foot
   const C = CLASSES[P.cls];
   if(UI.glyph !== (p1PadMode() ? PAD.kind || 'ps' : '')){ UI.glyph = p1PadMode() ? PAD.kind || 'ps' : ''; [...$('skills').children].forEach((el, i) => { const k = el.querySelector('.key'); if(k) k.textContent = UI.glyph ? PAD_GLYPH[i] : bindKey('s' + (i + 1)); }); }   // controller buttons on the belt once a pad is in use
@@ -8695,7 +8809,7 @@ function updateHUD(dt){
     el.classList.toggle('nomana', P.mp < manaCost(sk, P) && !!P.skills[sk.id]);
   });
   setTxt($('aname'), M.out ? 'The Outskirts' : M.isTown ? 'Palli' : M.name);
-  setHtml($('alv'), (coop() ? `<span style="color:${HERO_COL[0]}">P1</span> ` : '') + `${esc(P.name)} · Lv ${P.lvl} ${C.name}` + (M.isTown ? '' : `<br>${M.scar ? 'Rift scar, floor ' + M.scar : 'Depth ' + M.level} · <span style="color:${DIFFS[M.diff].color}">${DIFFS[M.diff].name}</span>`));
+  setHtml($('alv'), (coop() ? `<span style="color:${HERO_COL[0]}">P1</span> ` : '') + `${esc(P.name)} · Lv ${P.lvl} ${C.name}` + (M.isTown || M.lib ? '' : `<br>${M.scar ? 'Rift scar, floor ' + M.scar : 'Depth ' + M.level} · <span style="color:${DIFFS[M.diff].color}">${DIFFS[M.diff].name}</span>`));
   setTxt($('quest'), questText());
   const bm = G.activeBoss;
   if(bm && !bm.dead){ $('bossbar').classList.remove('hide'); setTxt($('bossname'), bm.name); setSty($('bosshp'), 'width', (100*Math.max(0, bm.hp)/bm.maxhp).toFixed(1) + '%'); } else $('bossbar').classList.add('hide');
@@ -8722,6 +8836,7 @@ function questText(){
     if(M.bossMon && !M.bossMon.dead) return `Find and defeat ${MONS[M.boss].name}.`;
     if(M.questMon && !M.questMon.dead && P.quests[M.quest] === 'active') return `Quest: ${QUESTS[M.quest].name}. Find the sealed chamber.`;
     if(M.scar) return M.scar >= M.scarOf ? 'Return to the Outskirts.' : 'Find the stairs leading deeper.';   // the Rift scar (scar.js)
+    if(M.lib) return P.libBook ? 'Return to the Outskirts.' : 'Read the book on the lectern.';   // the Buried Library (library.js)
     return M.level >= 10 ? 'Return to Palli.' : 'Find the stairs leading deeper.';
   }
   if(npcHasNews('ganesh')) return 'Ganesh has more to tell you.';
@@ -8760,7 +8875,9 @@ function mapMarks(M){
     else if(o.type === 'oshrine') mk = {L:'shrines', col:P.shrineGift ? '#6a7a5a' : '#a7f070', z:6, lab:'Old shrine'};
     else if(o.type === 'ogate') mk = {L:'portals', col:'#ef7d57', z:7, lab:'Sealed gate'};
     else if(o.type === 'oscar') mk = {L:'portals', col:'#d77aff', z:7, lab:'Rift scar'};
-    else if(o.type === 'stairsup') mk = {L:'stairs', lab:M.scar ? (M.scar <= 1 ? 'Up to the Outskirts' : 'Stairs up') : M.level <= 1 ? 'Up to Palli' : 'Stairs up', labCol:'#bcd4ff'};
+    else if(o.type === 'olib') mk = {L:'portals', col:'#e8c860', z:6, lab:'Buried Library'};   // (library.js)
+    else if(o.type === 'libbook') mk = {L:'notes', col:P.libBook ? '#a89a7a' : '#ffcd75', z:6, lab:'Ganesh\'s book', labCol:'#ffe7a0'};
+    else if(o.type === 'stairsup') mk = {L:'stairs', lab:M.lib ? 'Up to the Outskirts' : M.scar ? (M.scar <= 1 ? 'Up to the Outskirts' : 'Stairs up') : M.level <= 1 ? 'Up to Palli' : 'Stairs up', labCol:'#bcd4ff'};
     if(mk){ mk.x = o.x; mk.y = o.y; out.push(mk); }
   }
   if(M.out) out.push({L:'people', x:OUTSK.spots.hash[0], y:OUTSK.spots.hash[1] - 70, col:'#ffcd75', z:6, lab:'Camp of Fortitude'});
@@ -8889,8 +9006,9 @@ function drawMinimap(){
 function renderMapPanel(){
   const M = G.M, P = G.P;
   const title = M.out ? 'Map of the Outskirts' : M.isTown ? 'Map of Palli' : `Map · ${M.name}`;
-  const sub = M.out ? 'Beyond Ganesh\'s dome: the ruined Aranyan quarter, the old road, the Camp of Fortitude.' : M.isTown ? 'The village of Palli, beside the river Sarai.' : `${M.scar ? 'The Rift scar, floor ' + M.scar + ' of ' + M.scarOf : 'Depth ' + M.level} · <span style="color:${DIFFS[M.diff].color}">${DIFFS[M.diff].name}</span> · only places you have seen are shown`;
-  const leg = M.out ? `<span style="color:#a7f070">■</span> The old shrine · <span style="color:#ef7d57">■</span> The sealed gate · <span style="color:#d77aff">■</span> The Rift scar · <span style="color:#ffcd75">■</span> Camp of Fortitude`
+  const sub = M.out ? 'Beyond Ganesh\'s dome: the ruined Aranyan quarter, the old road, the Camp of Fortitude.' : M.isTown ? 'The village of Palli, beside the river Sarai.' : M.lib ? esc(M.sub) + ', under the Outskirts.' : `${M.scar ? 'The Rift scar, floor ' + M.scar + ' of ' + M.scarOf : 'Depth ' + M.level} · <span style="color:${DIFFS[M.diff].color}">${DIFFS[M.diff].name}</span> · only places you have seen are shown`;
+  const leg = M.out ? `<span style="color:#a7f070">■</span> The old shrine · <span style="color:#ef7d57">■</span> The sealed gate · <span style="color:#d77aff">■</span> The Rift scar · <span style="color:#ffcd75">■</span> Camp of Fortitude` + (M.objects.some(o => o.type === 'olib') ? ' · <span style="color:#e8c860">■</span> The Buried Library' : '')
+    : M.lib ? `<span style="color:#fff">■</span> You · <span style="color:#ffcd75">■</span> Ganesh's book · Stairs up to the Outskirts`
     : M.isTown
     ? `<span style="color:#ffcd75">■</span> People · <span style="color:#b98cff">■</span> The Rift · <span style="color:#7df9ff">■</span> Shared chest · <span style="color:#5fa8ff">■</span> Portal stone`
     : `<span style="color:#fff">■</span> You · <span style="color:#ffcd75">■</span> Stairs / chests · <span style="color:#e8dcc0">■</span> Writings · <span style="color:#a7f070">■</span> Shrine · <span style="color:#b98cff">■</span> Sealed door · <span style="color:#e04050">■</span> Monsters you can see`;
@@ -9021,6 +9139,7 @@ function cellHTML(it, sel, onclick, opts = {}){
 function itemCard(it, ctx){
   const P = G.P; if(!it) return '';
   if(isStone(it)) return stoneCard(it);
+  if(it.pet && typeof petGearCard === 'function') return petGearCard(it, ctx);   // pet gear (mounts.js)
   const rar = rarityDef(it.rarity);
   let h = `<div class="card"><div class="nm${it.rarity === 'godly' ? ' godly' : ''}" style="color:${rar.color}">${esc(itemName(it))}</div>${it.uniq && UNIQUES[it.uniq] ? `<div class="sub" style="font-style:italic;color:#c9b3e6">${esc(UNIQUES[it.uniq].lore)}</div>` : ''}<div class="sub">${rar.name} ${SLOT_NAMES[it.slot]}${it.wtype ? ' · ' + it.wtype[0].toUpperCase() + it.wtype.slice(1) : ''} · Item level ${it.ilvl}</div>`;
   if(it.cls) h += `<div class="${it.cls === P.cls ? 'sub' : 'bad'}">${CLASSES[it.cls].name} only</div>`;
@@ -9114,7 +9233,7 @@ function invDetails(){
   if(UI.sel){
     if(UI.sel.eq){ const it = P.eq[UI.sel.eq]; if(it) det = itemCard(it) + stonePick(UI.sel) + `<div class="row" style="margin-top:8px"><button class="btn" onclick="unequip('${UI.sel.eq}');UI.sel=null;refreshPanel()">Unequip</button></div>`; }
     else if(isStone(P.inv[UI.sel.inv])) det = stoneCard(P.inv[UI.sel.inv]) + stoneSetRow(UI.sel.inv) + `<div class="row" style="margin-top:8px"><button class="btn red" onclick="dropInv(${UI.sel.inv});UI.sel=null;refreshPanel()">Drop</button></div>`;
-    else { const it = P.inv[UI.sel.inv]; if(it){ const why = equipBlock(it), tgt = eqTarget(it, P), cur = tgt && P.eq[tgt];
+    else { const it = P.inv[UI.sel.inv]; if(it && it.pet && typeof petGearDet === 'function') det = petGearDet(UI.sel.inv); else if(it){ const why = equipBlock(it), tgt = eqTarget(it, P), cur = tgt && P.eq[tgt];
       det = itemCard(it) + stonePick(UI.sel) + (cur && !why && !fl ? `<div class="sub" style="margin-top:6px">${eqPlaces(it, P).length > 1 ? `Would replace your ${EQ_NAMES[tgt].toLowerCase()} (the weaker one):` : 'Currently equipped:'}</div>` + itemCard(cur) : '') + (why ? `<div class="bad" style="margin-top:6px;color:#ff7a7a">${esc(why)}</div>` : '') + `<div class="row" style="margin-top:8px">${!why ? `<button class="btn gold" onclick="equipItem(${UI.sel.inv});UI.sel=null;refreshPanel()">Equip</button>` : ''}<button class="btn red" onclick="dropInv(${UI.sel.inv});UI.sel=null;refreshPanel()">Drop</button></div>`; } }
   }
   if(UI.dndMsg && !fl){ det = `<div class="bad" style="color:#ff7a7a;margin-bottom:4px">${esc(UI.dndMsg)}</div>` + det; UI.dndMsg = null; }
@@ -9332,6 +9451,7 @@ function dndDrop(src, dst){
 })();
 function selStash(j){ if(floatDet() && UI.sel && UI.sel.stash === j){ popClose(); return; } UI.sel = G.stash.items[j] ? {stash:j} : null; refreshPanel(); }
 function renderChar(){
+  { const pg = typeof charPage === 'function' ? charPage() : null; if(pg) return pg; }   // the Companion tab (mounts.js)
   const P = G.P, d = P.d, C = CLASSES[P.cls];
   const names = {str:'Strength', dex:'Dexterity', int:'Intelligence', vit:'Vitality'};
   // each hero's damage grows with one stat; say which, plainly, so a Rogue knows Strength is armor only for them (report 2026-11-18)
@@ -9346,7 +9466,7 @@ function renderChar(){
   if(pw.bulwark) pws.push('Bulwark'); if(pw.crusader) pws.push('Crusader'); if(pw.pyre) pws.push('Pyre'); if(pw.permafrost) pws.push('Permafrost'); if(pw.venomlord) pws.push('Venom Lord'); if(pw.phantom) pws.push('Phantom');
   h += `<div class="card"><div>Damage: ${Math.round(d.min*d.mult)}–${Math.round(d.max*d.mult)}</div><div>Life: ${d.maxhp} · Mana: ${d.maxmp}</div><div>Armor: ${d.armor} <span class="sub">(${Math.round(100*Math.min(0.75, d.armor/(d.armor + 50 + 10*P.lvl)))}% reduction)</span></div><div>Critical chance: ${(d.crit*100).toFixed(1)}% · Crit damage ×${d.critMult}</div><div>Attack speed: ${d.as.toFixed(2)} · Move speed: ${Math.round(d.ms)}</div><div>Life regen: ${d.hpReg.toFixed(1)}/s · Mana regen: ${d.mpReg.toFixed(1)}/s</div>${d.loh ? `<div>Life per hit: ${d.loh}</div>` : ''}${d.cdr ? `<div>Cooldown reduction: ${Math.round(d.cdr*100)}%</div>` : ''}<div>Resistances: ${Object.entries(ELEMENTS).map(([k, E]) => `<span style="color:${E.color}">${E.name} ${d.res[k]}%</span>`).join(' · ')}<span class="sub"> (${RES_CAP}% max)</span></div>${pws.length ? `<div style="color:#ff4545">Heroic: ${pws.join(' · ')}</div>` : ''}<div style="color:#c3cad8">Carbon: ${P.carbon}</div><div class="sub">Monsters slain: ${P.kills} · Deaths: ${P.deaths}</div></div>`;
   h += stonesHTML(P);
-  return panelShell('Character', h);
+  return panelShell('Character', (typeof charTabsHTML === 'function' ? charTabsHTML('hero') : '') + h);
 }
 function addStat(s){ const P = G.P; if(P.statPts <= 0) return; P.statPts--; P.stats[s]++; const ohp = P.d.maxhp, omp = P.d.maxmp; derive(P); P.hp += P.d.maxhp - ohp; P.mp += P.d.maxmp - omp; sfx('click'); UI.dirty = true; refreshPanel(); }
 // a skill's numbers at rank r (gear's +skills added), with its twist (side 'a' or 'b'; by default the one the hero picked)
@@ -9393,19 +9513,20 @@ function unlockReqHTML(d){
 }
 function renderJournal(){
   const P = G.P;
-  if(UI.journalSel){ const [L, n] = UI.journalSel; const note = NOTES[L - 1][n]; return panelShell('Journal', `<div class="row" style="justify-content:space-between"><button class="btn" onclick="UI.journalSel=null;refreshPanel()">◀ Back</button>${voHas(note) && VO.vol > 0 ? `<button class="btn vobtn${VO.num === note.num ? ' on' : ''}" data-num="${note.num}" onclick="voToggle(${note.num})">${VO.num === note.num ? '\u25A0 Stop' : '\u25B6 Listen'}</button>` : ''}</div><div class="note" style="width:auto;margin-top:10px;box-shadow:none"><h3>${esc(note.t)}</h3><div class="who">${esc(note.who)}</div><div class="tx">${esc(note.s)}</div></div>`); }
+  if(UI.journalSel){ const [L, n] = UI.journalSel; const note = NOTES[L - 1][n]; return panelShell('Journal', `<div class="row" style="justify-content:space-between"><button class="btn" onclick="UI.journalSel=null;refreshPanel()">◀ Back</button>${voHas(note) && VO.vol > 0 ? `<button class="btn vobtn${VO.num === note.num ? ' on' : ''}" data-num="${note.num}" onclick="voToggle(${note.num})">${VO.num === note.num ? '\u25A0 Stop' : '\u25B6 Listen'}</button>` : ''}</div><div class="note" style="width:auto;margin-top:10px;box-shadow:none"><h3>${esc(note.t)}</h3><div class="who">${esc(note.who)}</div>${noteBody(note)}</div>`); }
   let h = `<div class="card"><div style="color:var(--gold);font-size:22px">Quests</div><div><b>The Seal of Palli:</b> ${esc(questText())}</div>`;
   for(const q in QUESTS) h += `<div style="margin-top:4px"><b>${QUESTS[q].name}:</b> ${questStatus(q)}</div>`;
   h += `<div style="color:var(--gold);font-size:22px;margin-top:8px">Difficulties</div>`;
   DIFF_ORDER.forEach(d => { const D = DIFFS[d]; h += `<div style="margin-top:3px"><b style="color:${D.color}">${D.name}:</b> ${P.unlocked[d] ? `Unlocked · best depth ${P.prog[d]}/10${P.wonDiff[d] ? ' · <span style="color:#a7f070">Ilvaroth defeated</span>' : ''}` : 'Locked. Requires ' + unlockReqHTML(d)}</div>`; });
   h += '</div>';
   let any = false, notes = '';
-  for(let L = 1; L <= NOTES.length; L++){   // the Rift's ten depths, then the Rift scar's floors (scar.js: NOTES rows 11 on)
-    const sc = L > 10 ? (typeof SCAR !== 'undefined' && SCAR.floors[L - 11]) : null; if(L > 10 && !sc) continue;
+  for(let L = 1; L <= NOTES.length; L++){   // the Rift's ten depths, then the Rift scar's floors (scar.js: NOTES rows 11 on), then Ganesh's book in the Buried Library (library.js: row 14)
+    const lib = typeof LIB !== 'undefined' && L === LIB.noteL;
+    const sc = L > 10 && !lib ? (typeof SCAR !== 'undefined' && SCAR.floors[L - 11]) : null; if(L > 10 && !sc && !lib) continue;
     const found = [0, 1].filter(n => P.notes[L + '_' + n]);
     const total = NOTES[L - 1].filter(Boolean).length;
-    if((sc || L > P.done + 1) && !found.length) continue;
-    notes += `<div class="sub" style="margin-top:6px">${sc ? `The Rift scar, floor ${L - 10}: ${sc.name}` : `Depth ${L}: ${LEVELS[L - 1].name}`} (${found.length}/${total})</div><div class="list">`;
+    if((sc || lib || L > P.done + 1) && !found.length) continue;
+    notes += `<div class="sub" style="margin-top:6px">${lib ? LIB.name : sc ? `The Rift scar, floor ${L - 10}: ${sc.name}` : `Depth ${L}: ${LEVELS[L - 1].name}`} (${found.length}/${total})</div><div class="list">`;
     found.forEach(n => { any = true; const note = NOTES[L - 1][n]; notes += `<button class="li" onclick="UI.journalSel=[${L},${n}];refreshPanel();voPlay(NOTES[${L - 1}][${n}])"><img src="${iconURL('scroll')}"><div><div>${esc(note.t)}</div><div class="sub" style="font-size:15px">${esc(note.who)}</div></div></button>`; });
     notes += '</div>';
   }
@@ -9546,6 +9667,7 @@ function talkTo(id){
   } else if(id === 'greystone'){   // Mr. Greystone on his stool: his first words, then what the hero can ask him (data.js GREY_ASK)
     if(first){ P.talked.greystone = true; saveGame(); greyAsk(GREY_INTRO); }
     else greyAsk(greyNews() ? GREY_NEWS : GREY_AGAIN);
+  } else if(id === 'shepherd' && typeof shepherdTalk === 'function'){ shepherdTalk(first);   // the Shepherd, at his stable in the camp (mounts.js)
   } else if(id === 'hash'){   // General Hash, at his tent in the Camp of Fortitude: his first words, then his name on the next page
     const opts = [{label:'Farewell', fn:closeDialog}];
     { const qo = QUESTS.vanish && questOption('vanish'); if(qo) opts.unshift(qo); }   // his quest, once the hero has beaten Asura: the Demon Lord Vanish under the Rift scar (scar.js)
@@ -9813,7 +9935,7 @@ function respec(c){
   const P = G.P; if(P.gold < c){ toast('Not enough gold.', '#e43b44'); sfx('error'); return; }
   P.gold -= c; const C = CLASSES[P.cls];
   P.stats = {...C.base}; P.statPts = 4*(Math.min(P.lvl, 40) - 1) + 6*Math.max(0, P.lvl - 40) + (P.shrineGift ? 5 : 0);   // the Outskirts' shrine gift is for good
-  C.skills.forEach(s => P.skills[s.id] = 0); P.skills[C.skills[0].id] = 1; P.skillPts = Math.max(0, Math.min(P.lvl, TREE_PTS_TO) - 1); P.twists = {}; P.roots = ROOTS.map(() => 0); P.slots = cleanSlots(P).map(id => id && slotOpen(P, id) ? id : null);
+  C.skills.forEach(s => P.skills[s.id] = 0); P.skills[C.skills[0].id] = 1; P.skillPts = Math.max(0, Math.min(P.lvl, TREE_PTS_TO) - 1) + (P.libBook ? 1 : 0); P.twists = {}; P.roots = ROOTS.map(() => 0); P.slots = cleanSlots(P).map(id => id && slotOpen(P, id) ? id : null);   // (+ libBook: the point Ganesh's book gave is kept, library.js)
   derive(P); sfx('levelup'); toast('Your points have been refunded.', '#a7f070'); UI.dirty = true; refreshPanel();
 }
 function showRiftMenu(){ const P = G.P; if(!UI.riftDiff || !P.unlocked[UI.riftDiff]) UI.riftDiff = 'breeze'; UI.panel = 'rift'; refreshPanel(); $('modal').classList.remove('hide'); }
@@ -9856,35 +9978,55 @@ function showDialog(who, text, options, kind){
 }
 // ---------------- cutscenes: full-screen stills with a slow push-in and a line of text ----------------
 // tap, click, E, Enter, Space or ✕: next; Esc, ○ or Skip: skip to the end. Lives in the dialog layer, so the hero can't move meanwhile.
-const CUT = {on:false, shots:null, i:0, done:null};
-function playCutscene(shots, done){   // shots: [{img, text}]; done() runs once when it ends or is skipped
-  const imgs = shots.map(s => { if(!s.img) return null; const im = new Image(); im.src = s.img; return im; });
-  voStop(); CUT.on = true; CUT.shots = shots; CUT.imgs = imgs; CUT.i = -1; CUT.done = done;
+// A shot has one text, or lines: [who, text] pairs shown one at a time under the same still (who: a STORY_WHO key, null = narration).
+// btn: the last button's word on the last shot (Rise if none). A picture that fails to load is passed over (only the first one
+// matters: without it there is no cutscene, done(false)).
+const CUT = {on:false, shots:null, i:0, li:0, done:null};
+function playCutscene(shots, done){   // shots: [{img, text | lines, btn, seen}]; done() runs once when it ends or is skipped
+  const imgs = shots.map(s => { if(!s.img) return null; const im = new Image(); im.onerror = () => { im.bad = true; }; im.src = s.img; return im; });
+  voStop(); CUT.on = true; CUT.shots = shots; CUT.imgs = imgs; CUT.i = -1; CUT.li = 0; CUT.done = done;
   UI.dialog = true; INPUT.attack = false;
   const w = $('dlgwrap'); w.classList.remove('hide');
   w.innerHTML = '<div class="cut" id="cut"><div class="cbg" id="cutbg"></div><div class="cshot" id="cutshot"></div><div class="cvig"></div><div class="ctx"><div class="cline" id="cutline"></div><div class="row" id="dlgopts"></div></div></div>';
   $('cut').addEventListener('click', e => { if(!e.target.closest('.btn') && !CUT.vid) cutNext(); });   // a tap on a picture moves on; a video only skips with its button
   let shown = false; const go = () => { if(!shown && CUT.on){ shown = true; cutNext(); } };
   if(shots[0].video) go();   // a video starts at once, still inside the tap that began the game, so it may play with sound
-  else { imgs[0].onload = go; imgs[0].onerror = () => { if(!shown){ shown = true; cutEnd(false); } };   // the picture is missing: no cutscene
+  else { imgs[0].onload = go; imgs[0].onerror = () => { imgs[0].bad = true; if(!shown){ shown = true; cutEnd(false); } };   // the picture is missing: no cutscene
     if(imgs[0].complete && imgs[0].naturalWidth) go(); else setTimeout(go, 3000); }
   requestAnimationFrame(() => { const c = $('cut'); if(c) c.classList.add('on'); });
 }
+function cutBad(j){ const im = CUT.imgs && CUT.imgs[j]; return !!(im && im.bad); }
+function cutNextShot(){ let j = CUT.i + 1; while(j < CUT.shots.length && cutBad(j)) j++; return j < CUT.shots.length ? j : -1; }
 function cutNext(){
   if(!CUT.on || CUT.busy) return;
-  if(CUT.i >= CUT.shots.length - 1){ cutEnd(true); return; }
+  const cur = CUT.shots[CUT.i];
+  if(cur && cur.lines && CUT.li < cur.lines.length - 1){   // the next line under the same still
+    CUT.li++; CUT.busy = true; setTimeout(() => CUT.busy = false, 300); cutLine(); cutButtons(); return; }
+  const j = cutNextShot();
+  if(j < 0){ cutEnd(true); return; }
   cutStopVideo();
-  CUT.i++; const sh = CUT.shots[CUT.i], last = CUT.i === CUT.shots.length - 1;
+  CUT.i = j; CUT.li = 0; const sh = CUT.shots[j];
   CUT.busy = true; setTimeout(() => CUT.busy = false, 450);   // a double tap doesn't skip a shot
+  if(sh.seen) markSeen(sh.seen);
   if(sh.video){ cutVideo(sh); return; }
   $('cut').classList.remove('vid');
   $('cutbg').style.backgroundImage = `url("${sh.img}")`;
-  $('cutshot').innerHTML = `<img src="${sh.img}" alt="" draggable="false" style="transform-origin:${sh.ox || '50%'} ${sh.oy || '45%'}">`;
-  const ln = $('cutline'); ln.classList.remove('show'); ln.textContent = sh.text || ''; void ln.offsetWidth; ln.classList.add('show');
+  const zoom = sh.lines ? Math.max(14, 6 + 4*sh.lines.length) : 14;   // a still with many lines stays up longer: its push-in lasts as long
+  $('cutshot').innerHTML = `<img src="${sh.img}" alt="" draggable="false" style="transform-origin:${sh.ox || '50%'} ${sh.oy || '45%'};animation-duration:1s,${zoom}s">`;
+  cutLine(); cutButtons();
+}
+function cutLine(){   // the current shot's text, or its current line with the speaker's name over it (narration in italics)
+  const sh = CUT.shots[CUT.i], ln = $('cutline'), L = sh.lines && sh.lines[CUT.li], who = L && L[0] && STORY_WHO[L[0]];
+  ln.classList.remove('show'); ln.classList.toggle('quick', !!(sh.lines && CUT.li > 0)); ln.classList.toggle('narr', !!(L && !L[0]));
+  ln.innerHTML = L ? (who ? `<span class="cwho" style="color:${who.c}">${who.n}</span>` : '') + esc(L[1]) : esc(sh.text || '');
+  void ln.offsetWidth; ln.classList.add('show');
+}
+function cutButtons(){
+  const sh = CUT.shots[CUT.i], end = cutNextShot() < 0 && !(sh.lines && CUT.li < sh.lines.length - 1);
   const o = $('dlgopts'); o.innerHTML = '';
   const add = (label, gold, fn) => { const bt = document.createElement('button'); bt.className = 'btn' + (gold ? ' gold' : ''); bt.textContent = label; onTap(bt, () => { sfx('click'); fn(); }); o.appendChild(bt); };
-  add(last ? 'Rise' : 'Next', true, cutNext);
-  if(!last) add('Skip', false, () => cutEnd(true));
+  add(end ? (sh.btn || 'Rise') : 'Next', true, cutNext);
+  if(!end) add('Skip', false, () => cutEnd(true));
 }
 function cutVideo(sh){   // a full-screen video shot (the trailer): plays with its own sound, then the next shot; Skip moves on
   CUT.vid = true; $('cut').classList.add('vid'); $('cutbg').style.backgroundImage = 'none'; $('cutline').textContent = '';
@@ -9904,8 +10046,15 @@ function cutEnd(played){
   if(c && played){ c.classList.remove('on'); setTimeout(fin, 650); } else fin();
 }
 function openingShots(cls){ return OPENING.map(o => ({img:`assets/cutscenes/${cls}_${o.shot}.webp`, text:o.text, oy:o.shot === 'waking' ? '35%' : '45%'})); }
-function playOpening(cls, done){   // New Game: found on the riverbank, then waking in Ganesh's house (the trailer plays when the game loads)
-  markSeen('open_' + cls); playCutscene(openingShots(cls), done);
+function playOpening(cls, done){   // New Game: found on the riverbank, then waking in Ganesh's house (the trailer plays when the game loads),
+  markSeen('open_' + cls); playCutscene(openingShots(cls).concat(storyShots('prologue')), done);   // then the Prologue: the three meet
+}
+// the story cutscenes (data.js STORY): Arjun, Ana and Al in every one, whichever hero is played
+function storyShots(id){ const S = STORY[id]; return S.shots.map((s, i) => ({img:`assets/cutscenes/story/${s.img}.webp`, lines:s.lines, oy:s.oy, seen:'story_' + id, btn:i === S.shots.length - 1 ? S.btn : undefined})); }
+function playStory(id, done){ playCutscene(storyShots(id), done); }
+function storyOnce(id){   // a scene plays once for each hero, the first time they get there (co-op: if either hero hasn't seen it)
+  const hs = party(); if(!STORY[id] || !hs.length || hs.every(h => h.story && h.story[id])) return;
+  playStory(id, played => { if(!played) return; for(const h of hs) (h.story = h.story || {})[id] = 1; saveGame(); });   // no pictures yet: next time
 }
 // ---- the trailer when the game loads (Settings can turn it off), then the title screen ----
 function bootIntro(){
@@ -9919,6 +10068,8 @@ const GALLERY = [
   {id:'open_knight', name:'The River', sub:'The opening, as the Knight', thumb:'assets/cutscenes/knight_riverbank.webp', shots:() => openingShots('knight'), lock:'Start a new game as the Knight'},
   {id:'open_mage', name:'The River', sub:'The opening, as the Mage', thumb:'assets/cutscenes/mage_riverbank.webp', shots:() => openingShots('mage'), lock:'Start a new game as the Mage'},
   {id:'open_rogue', name:'The River', sub:'The opening, as the Rogue', thumb:'assets/cutscenes/rogue_riverbank.webp', shots:() => openingShots('rogue'), lock:'Start a new game as the Rogue'},
+  {id:'story_prologue', name:STORY.prologue.name, sub:STORY.prologue.sub, thumb:'assets/cutscenes/story/prologue_1_strangers.webp', shots:() => storyShots('prologue'), lock:'Start a new game'},
+  {id:'story_d1', name:STORY.d1.name, sub:STORY.d1.sub, thumb:'assets/cutscenes/story/d1_3_rift.webp', shots:() => storyShots('d1'), lock:'Step through the Rift into Depth 1'},
 ];
 function seenGet(){ try{ return JSON.parse(stGet('md_seen')) || {}; }catch(e){ return {}; } }
 function markSeen(id){ const s = seenGet(); if(!s[id]){ s[id] = 1; stSet('md_seen', JSON.stringify(s)); } }
@@ -9937,11 +10088,33 @@ function galPlay(id){
   $('screens').innerHTML = ''; menuScene('off'); sfx('click');
   playCutscene(g.shots(), () => showGallery());
 }
-function closeDialog(){ npcHush(); UI.dialog = false; G.talkId = null; $('dlgwrap').classList.add('hide'); $('dlgwrap').innerHTML = ''; voTab(); }   // a scroll's narration plays on (voTab)
-function showNote(note, fresh){
+let NOTE_BOOK = null;   // a book open now (showNote below): {note, fresh, how, i (its page)}
+function closeDialog(){ npcHush(); UI.dialog = false; G.talkId = null; $('dlgwrap').classList.add('hide'); $('dlgwrap').innerHTML = ''; voTab();   // a scroll's narration plays on (voTab)
+  const B = NOTE_BOOK; NOTE_BOOK = null; if(B && B.how && B.how.close) B.how.close(); }   // a book's own ending (library.js: the gift's banner, once its pages are closed)
+// A writing with pages (a book: Ganesh's in the Buried Library, library.js): a line holding only ~ in its words turns the page. It is read a
+// page at a time; the journal shows it whole. how (optional): {last: run once on reaching the last page, close: run when it is closed}.
+const NOTE_PAGE = /\n[ \t]*~[ \t]*\n/;
+function notePages(note){ return String(note.s || '').split(NOTE_PAGE); }
+function noteBody(note){ return `<div class="tx">${esc(notePages(note).join('\n\n'))}</div>${note.sig ? `<div class="sig">${esc(note.sig)}</div>` : ''}`; }   // all of it (the journal)
+function showNote(note, fresh, how){
   UI.dialog = true; const w = $('dlgwrap'); w.classList.remove('hide');
-  w.innerHTML = `<div class="modal" style="background:rgba(3,2,6,.75)"><div class="note fadein${note.burnt ? ' burnt' : ''}"><h3>${esc(note.t)}</h3><div class="who">${esc(note.who)}</div><div class="tx">${esc(note.s)}</div><div class="row" style="margin-top:14px;justify-content:space-between"><span style="font-size:16px;color:#6a4a2a">${fresh ? 'Added to your journal.' : ''}</span><span class="row" style="gap:8px">${voHas(note) && VO.vol > 0 ? `<button class="btn vobtn" data-num="${note.num}" onclick="voToggle(${note.num})">\u25B6 Listen</button>` : ''}<button class="btn" onclick="closeDialog()">Close</button></span></div></div></div>`;
+  const pages = notePages(note); NOTE_BOOK = pages.length > 1 || how ? {note, fresh, how:how || null, i:0} : null;
+  if(pages.length > 1){ notePage(0); voPlay(note); return; }
+  w.innerHTML = `<div class="modal" style="background:rgba(3,2,6,.75)"><div class="note fadein${note.burnt ? ' burnt' : ''}"><h3>${esc(note.t)}</h3><div class="who">${esc(note.who)}</div>${noteBody(note)}<div class="row" style="margin-top:14px;justify-content:space-between"><span style="font-size:16px;color:#6a4a2a">${fresh ? 'Added to your journal.' : ''}</span><span class="row" style="gap:8px">${voHas(note) && VO.vol > 0 ? `<button class="btn vobtn" data-num="${note.num}" onclick="voToggle(${note.num})">\u25B6 Listen</button>` : ''}<button class="btn" onclick="closeDialog()">Close</button></span></div></div></div>`;
+  if(how && how.last){ const f = how.last; how.last = null; f(); }
   voPlay(note);
+}
+// a book's page i. Enter, Space or the pad's button turns it (data-pmain: main.js, coop.js); Escape or the pad's back button closes it (data-pback)
+function notePage(i){
+  const B = NOTE_BOOK; if(!B || !UI.dialog) return; const note = B.note, pages = notePages(note), n = pages.length;
+  i = Math.max(0, Math.min(n - 1, i)); if(i !== B.i) sfx('page'); B.i = i; const last = i === n - 1;
+  $('dlgwrap').innerHTML = `<div class="modal" style="background:rgba(3,2,6,.75)"><div class="note book fadein"><h3>${esc(note.t)}</h3>${i === 0 ? `<div class="who">${esc(note.who)}</div>` : ''}<div class="tx">${esc(pages[i])}</div>${last && note.sig ? `<div class="sig">${esc(note.sig)}</div>` : ''}`
+    + `<div class="row" style="margin-top:14px;justify-content:space-between"><span class="pg">Page ${i + 1} of ${n}${B.fresh && i === 0 ? ' · Added to your journal.' : ''}</span><span class="row" style="gap:8px">`
+    + (voHas(note) && VO.vol > 0 ? `<button class="btn vobtn${VO.num === note.num ? ' on' : ''}" data-num="${note.num}" onclick="voToggle(${note.num})">${VO.num === note.num ? '\u25A0 Stop' : '\u25B6 Listen'}</button>` : '')
+    + (i > 0 ? `<button class="btn" onclick="notePage(${i - 1})">\u25C0 Back</button>` : '')
+    + (last ? '<button class="btn" data-pmain data-pback onclick="closeDialog()">Close</button>' : `<button class="btn" data-pback onclick="closeDialog()">Close</button><button class="btn" data-pmain onclick="notePage(${i + 1})">Turn the page \u25B6</button>`)
+    + '</span></div></div></div>';
+  if(last && B.how && B.how.last){ const f = B.how.last; B.how.last = null; f(); }
 }
 // Going somewhere: the picture fades to black, fn() changes the place, it fades back in. The fade runs on the clock (FADE_MS each
 // way), not by counting timer ticks: a device drawing 7 pictures a second starved the ticks, and every change of area took 7 to 10 s
@@ -10000,7 +10173,7 @@ function confirmDelete(s){ return confirmTwice('d' + s, 'Tap Delete again to era
 function toastScreen(msg){ const t = document.createElement('div'); t.className = 'toast'; t.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:20px;color:#ffb0b0;z-index:9'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2500); }
 const CREATE = {cls:'knight', name:'', coop:0};
 function createBack(){ if(CREATE.coop){ const n = CREATE.coop; CREATE.coop = 0; coopPick(n); } else showSlots('new'); }
-const DEFAULT_NAMES = {knight:'Aric', mage:'Selene', rogue:'Vex'};
+const DEFAULT_NAMES = {knight:'Arjun', mage:'Anakati', rogue:'Albedon'};
 function showCreate(slot){
   CREATE.slot = slot; sfx('click'); menuScene('dim');
   const C = CLASSES;
@@ -10188,7 +10361,7 @@ const RPT = {kind:'bug', text:'', contact:'', sent:0};
 function openReport(){ if(UI.dialog) closeDialog(); if(!UI.panel && G.state === 'play') openPanel('report'); else { UI.panel = 'report'; refreshPanel(); } reportFlush(); }
 function reportInfo(){
   const P = G.P, M = G.M, n = navigator;
-  return [DEMO ? 'Free demo' : 'Full game', 'v' + GAME_VER, P ? `${CLASSES[P.cls].name} Lv ${P.lvl}` : 'no hero', M ? (M.isTown ? 'Palli' : M.scar ? `Rift scar ${M.scar} (${M.diff})` : `Depth ${M.level} (${M.diff})`) : '',
+  return [DEMO ? 'Free demo' : 'Full game', 'v' + GAME_VER, P ? `${CLASSES[P.cls].name} Lv ${P.lvl}` : 'no hero', M ? (M.isTown ? 'Palli' : M.lib ? 'Buried Library' : M.scar ? `Rift scar ${M.scar} (${M.diff})` : `Depth ${M.level} (${M.diff})`) : '',
     isTouch ? 'touch' : 'mouse/keys', `${innerWidth}x${innerHeight} @${devicePixelRatio || 1}`,
     `graphics ${['low', 'medium', 'high'][GFX.q] ?? GFX.q} light ${typeof SHADE !== 'undefined' ? SHADE.cur : GFX.sh}`, (n.userAgent || '').replace(/\s*\([^)]*\)\s*/, ' ').slice(0, 140),
     ERRLOG.length ? 'errors: ' + ERRLOG.join(' | ') : ''].filter(Boolean).join(' · ');
@@ -10247,15 +10420,15 @@ function helpKeys(){
   const row = (keys, what) => `<div class="hrow"><span class="hk">${keys}</span><span>${what}</span></div>`, k = a => bindKey(a), k2 = a => { const b = BIND[a] || []; return [b[0], b[1]].filter(Boolean).map(keyName).join(' or '); };
   return row(`${k('up')} ${k('left')} ${k('down')} ${k('right')}`, 'Move') + row('Mouse', 'Aim; left click attacks') + row('Right click', 'Skill 1')
     + row(`${k('s1')} – ${k('s5')}`, 'Skills in your five slots') + row(k2('dodge'), 'Dodge') + row(k2('interact'), 'Talk, open, read, pick up')
-    + row(`${k('hp')} / ${k('mp')}`, 'Health / mana potion') + row(k('oils'), 'Weapon oils') + row(k('portal'), 'Town portal')
+    + row(`${k('hp')} / ${k('mp')}`, 'Health / mana potion') + row(k('oils'), 'Weapon oils') + row(k('portal'), 'Town portal') + (BIND.mount ? row(k2('mount'), 'Ride, or get off') : '')
     + row(k2('inv'), 'Bag') + row(k('char'), 'Character') + row(k('skills'), 'Skill tree') + row(k('journal'), 'Journal') + row(k('map'), 'Full map') + row(k('overlay'), 'Map over the screen') + row(`Mouse wheel or ${k('zoom')}`, 'Zoom the camera in and out')
     + row('Esc', 'Pause menu, or close a window') + `<div class="sub" style="margin-top:6px">Change any key in Settings → Controls.</div>`;
 }
-function helpPad(){ return padHelp().replace(/^Controller:\s*/, '').split(' · ').map(s => { const m = /^(.*?)\s+(move|aim|attack|dodge|talk.*|your five skill slots|health potion|mana potion|oils|map|town portal|bag.*|pause|in menus.*)$/.exec(s); return m ? `<div class="hrow"><span class="hk">${m[1]}</span><span>${m[2][0].toUpperCase() + m[2].slice(1)}</span></div>` : `<div class="hrow"><span></span><span>${s}</span></div>`; }).join(''); }
+function helpPad(){ return padHelp().replace(/^Controller:\s*/, '').split(' · ').map(s => { const m = /^(.*?)\s+(move|aim|attack|dodge|talk.*|your five skill slots|health potion|mana potion|oils|map|town portal|bag.*|pause|ride.*|in menus.*)$/.exec(s); return m ? `<div class="hrow"><span class="hk">${m[1]}</span><span>${m[2][0].toUpperCase() + m[2].slice(1)}</span></div>` : `<div class="hrow"><span></span><span>${s}</span></div>`; }).join(''); }
 function helpTouch(){
   const row = (keys, what) => `<div class="hrow"><span class="hk">${keys}</span><span>${what}</span></div>`;
   return row('Drag anywhere on the left', 'Move') + row('Big round button', 'Attack (hold to keep swinging)') + row('Small round buttons', 'Your skills') + row('Roll / Dash / Slide', 'Dodge')
-    + row('Talk / Open', 'Shows up when something is close enough') + row('Red / blue flasks', 'Health / mana potion') + row('Top-right icons', 'Settings, bag, character, skills, journal, map') + row('Settings → Camera zoom', 'Get closer to your hero');
+    + (typeof mountsOn === 'function' && mountsOn() ? row('Ride / Off', 'Call your mount, or get off (where it can go)') : '') + row('Talk / Open', 'Shows up when something is close enough') + row('Red / blue flasks', 'Health / mana potion') + row('Top-right icons', 'Settings, bag, character, skills, journal, map') + row('Settings → Camera zoom', 'Get closer to your hero');
 }
 function renderHelp(){
   const tab = UI.helpTab || (isTouch ? 'touch' : 'keys');
@@ -10280,6 +10453,10 @@ addEventListener('wheel', e => {
   WHEEL.acc += e.deltaMode === 1 ? e.deltaY*33 : e.deltaY;                                     // a mouse wheel click is ~100; trackpads send many small steps
   if(Math.abs(WHEEL.acc) >= 90){ setCamZoom(GFX.cz + (WHEEL.acc < 0 ? 0.25 : -0.25), true); WHEEL.acc = 0; }
 }, {passive:false});
+
+
+
+
 
 
 
@@ -11012,7 +11189,7 @@ function padKindOf(id){ id = String(id || ''); return /xbox|xinput|microsoft|045
 function padKind(){ const k = padKindOf((PAD.ids || {})[PAD.lastPad]); if(k !== PAD.kind){ PAD.kind = k; const g = GLYPHS[k]; PAD_GLYPH.splice(0, 5, g.SQ, g.TRI, g.L1, g.R1, g.L2); } return k; }
 function padG(b){ return GLYPHS[PAD.kind || 'ps'][b] || b; }
 function padHelp(){ const g = GLYPHS[PAD.kind || 'ps'];
-  return `Controller: left stick move · right stick aim · ${g.R2} or ${g.X} attack · ${g.O} dodge · ${g.X} talk, open, pick up · ${PAD_GLYPH.join(' ')} your five skill slots · D-pad ↓ health potion · ↑ mana potion · → oils · ← map · ${g.PORTAL}${PAD.kind === 'ps' || !PAD.kind ? ' or R3' : ''} town portal · ${g.OPT} bag (${g.L1}/${g.R1} switch pages) · ${g.CREATE} pause · in menus: left stick or D-pad move, ${g.X} select, ${g.O} back, right stick scroll`; }
+  return `Controller: left stick move · right stick aim · ${g.R2} or ${g.X} attack · ${g.O} dodge · ${g.X} talk, open, pick up · ${PAD_GLYPH.join(' ')} your five skill slots · D-pad ↓ health potion · ↑ mana potion · → oils · ← map · ${g.PORTAL}${PAD.kind === 'ps' || !PAD.kind ? ' or R3' : ''} town portal · ${g.OPT} bag (${g.L1}/${g.R1} switch pages) · ${g.CREATE} pause${typeof mountsOn === 'function' && mountsOn() ? ' · L3 ride, or get off' : ''} · in menus: left stick or D-pad move, ${g.X} select, ${g.O} back, right stick scroll`; }
 function p2HUD(){
   const el = $('p2hud'); if(!el) return;
   const on = coop() && G.state !== 'menu' && !!G.M; el.classList.toggle('hide', !on); if(!on) return;
@@ -11105,6 +11282,7 @@ function padHero(h, pads, isHost, dt){
   if(dn(BTN.DOWN)) act(() => drinkPotion('hp'));
   if(dn(BTN.UP)) act(() => drinkPotion('mp'));
   if(dn(BTN.TOUCH) || dn(BTN.R3)) act(() => castTownPortal());   // R3 too: Xbox and Nintendo pads have no touchpad
+  if(dn(BTN.L3) && typeof mountToggle === 'function') act(() => mountToggle());   // L3, the left stick pressed in: ride, or get off (mounts.js)
   if(dn(BTN.RIGHT)) act(() => openPanel('oils'));
   if(dn(BTN.LEFT)) act(() => openPanel('map'));
   if(dn(BTN.OPT)) act(() => openPanel('inv'));
@@ -11216,7 +11394,7 @@ function padClick(el, C = PAD.cur){
   el.click(); auInit();
 }
 function padBack(box){
-  if(UI.dialog){ const b = $('dlgwrap').querySelectorAll('.btn'); if(b.length) padClick(b[b.length - 1]); return; }
+  if(UI.dialog){ const b = $('dlgwrap').querySelectorAll('.btn'), k = $('dlgwrap').querySelector('[data-pback]'); if(k || b.length) padClick(k || b[b.length - 1]); return; }   // (data-pback: a book's Close, hud.js notePage)
   if(UI.panel){ if(UI.sel){ UI.sel = null; refreshPanel(); } else closePanel(); return; }
   const back = box.querySelector('[data-pback]') || [...box.querySelectorAll('button, .btn')].find(b => /^\s*back\b/i.test(b.textContent)); if(back) padClick(back);   // data-pback: the death recap's Close
 }
@@ -11596,7 +11774,7 @@ addEventListener('keydown', e => {
   if(G.state !== 'play') return;
   const a = keyAct(k);
   if(k === 'escape'){ if(CUT.on) cutEnd(true); else if(UI.dialog) closeDialog(); else if(UI.panel) closePanel(); else openPanel('menu'); return; }
-  if(UI.dialog){ if(a === 'interact' || k === ' ' || k === 'enter'){ if(CUT.on){ cutNext(); return; } const b = document.querySelector('#dlgopts .btn, .note .btn'); if(b) b.click(); } return; }
+  if(UI.dialog){ if(a === 'interact' || k === ' ' || k === 'enter'){ if(CUT.on){ cutNext(); return; } const b = document.querySelector('.note [data-pmain]') || document.querySelector('#dlgopts .btn, .note .btn'); if(b) b.click(); } return; }   // (data-pmain: a book's Turn the page, hud.js notePage)
   const PANEL_OF = {inv:'inv', char:'char', skills:'skills', journal:'journal', map:'map', oils:'oils'};
   if(PANEL_OF[a]){ UI.panel === PANEL_OF[a] ? closePanel() : openPanel(PANEL_OF[a]); return; }
   if(a === 'hud'){ e.preventDefault(); if(!e.repeat) setNoHud(!UI.noHud); return; }   // hide or show the HUD (clean screenshots and videos)
@@ -11610,6 +11788,7 @@ addEventListener('keydown', e => {
   if(a === 'zoom' && !e.repeat) setCamZoom(GFX.cz >= 2 ? 1 : GFX.cz + 0.25, true);
   if(a === 'interact'){ e.preventDefault(); const o = nearestInteract(); if(o) interact(o); else pickupNearest(); }
   if(a === 'dodge'){ e.preventDefault(); if(!e.repeat) dodge(); }   // the dodge: roll, shadow dash or arcane slide
+  if(a === 'mount'){ e.preventDefault(); if(!e.repeat && typeof mountToggle === 'function') mountToggle(); }   // get on the mount, or off (mounts.js)
 });
 addEventListener('keyup', e => { if(typeof e.key === 'string') KEYS[e.key.toLowerCase()] = false; });
 function typingIn(t){ return !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable); }
