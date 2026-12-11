@@ -35,6 +35,8 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
 #areainfo .q{font-size:15px;color:#dcd3c8;margin-top:2px;max-width:52vw;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #areainfo .lv{font-size:15px;color:var(--dim)}
 #wxclock{display:block;width:182px;height:40px;margin-top:4px;pointer-events:auto;cursor:help}
+#bSet .gs{font-family:"Pirata One",serif;font-size:21px;color:var(--gold);line-height:1;text-shadow:1px 1px 0 #000}#bSet .ga{position:absolute;right:1px;bottom:-1px;font-size:12px;color:#d4cdc4;line-height:1}
+.gsetbar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:4px}.gsetbar .btn{min-width:38px;padding:2px 8px}.gsetbar .btn[disabled]{opacity:1;cursor:default}.gsetbar .gsn{font-size:14px}
 #btns{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;pointer-events:auto;max-width:46vw}
 .hb{width:38px;height:38px;border:2px solid var(--edge);background:rgba(22,19,16,.85);border-radius:6px;display:flex;align-items:center;justify-content:center;position:relative;padding:0;box-shadow:0 2px 0 #000}
 .hb img{width:26px;height:26px;image-rendering:pixelated}
@@ -264,6 +266,16 @@ body.touchui.upright #xp i{width:100%;border-radius:2px 2px 4px 4px;
 .btn:active{transform:translateY(1px)}
 .btn.gold{border-color:#c08a3e;color:var(--gold)}
 .btn.red{border-color:#8f3b55;color:#ffb0b0}
+/* the demo's end (hud.js renderDemoEnd) */
+.demoend{width:100%;display:flex;flex-direction:column;gap:10px}
+.demoend .dein{font-size:19px;color:var(--gold);text-align:center}
+.demoend .deh{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#c9b48f;text-align:center}
+.demoend .del{display:flex;flex-direction:column;gap:7px}
+.demoend .dei{display:flex;flex-direction:column;line-height:1.25}
+.demoend .dei b{font-size:17px;color:#f0d9a8}
+.demoend .dei span{font-size:15px;color:#cfc6b8}
+.demoend .dea{font-size:15px;text-align:center}
+.demoend .deb{width:100%}
 .btn[disabled]{opacity:.4}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
@@ -315,9 +327,13 @@ body.touchui.upright #xp i{width:100%;border-radius:2px 2px 4px 4px;
 .cell.sel{outline:2px solid #fff}
 .cell .lbl{position:absolute;bottom:0;left:0;right:0;font-size:12px;color:#7b7165;text-align:center;line-height:1}
 .cell .brk{position:absolute;top:1px;right:3px;color:var(--blood);font-size:14px}
+.cell .lk{position:absolute;top:2px;right:2px;width:28%;height:32%;pointer-events:none;filter:drop-shadow(0 0 1px #000)}
+.cell .lk~.brk{right:32%}
 .cell .ptn{position:absolute;bottom:-1px;left:2px;font-size:13px;line-height:1;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;pointer-events:none}
 .card .ptnr{font-size:17px}
 .giverow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:-2px 0 6px}.giverow .sub{margin-right:2px}.giverow .btn.sm{padding:2px 7px;font-size:15px}
+.cell .cb{position:absolute;bottom:0;left:3px;font-size:14px;line-height:1.1;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;pointer-events:none;font-family:system-ui,sans-serif}
+.cell .cb~.ptn{left:auto;right:46%}
 .cell .pl{position:absolute;top:0;left:3px;font-size:14px;color:var(--gold);text-shadow:1px 1px 0 #000,-1px 0 0 #000}
 /* a Notch (batch 35): the iron disc in the cell's bottom-right corner, its stone laid in the hollow (tools_stones.py: 48.6%, 46.6%, r 32.6%) */
 .cell .nt,.ntc{position:absolute;right:0;bottom:0;width:46%;height:46%;pointer-events:none}
@@ -405,6 +421,7 @@ body.touchui.upright #xp i{width:100%;border-radius:2px 2px 4px 4px;
 .tcd{color:#ddd2dc;margin:5px 0}
 .tcd.tw{color:#f1dcae}
 .tcn{color:#dcd3c8;margin:4px 0}.tcn.nx{color:#a7f070}
+.skv{color:#fff3d6;font-weight:normal}.tcn.nx .skv{color:#c9ff9a}.skt{color:#a99f94}
 .tcard .g{color:#a7f070}
 .tcs{margin-top:7px;font-size:17px}.tcs.on{color:#ffe39a}.tcs.lock{color:#ff9a8a}
 .tcl{display:flex;align-items:center;gap:10px;margin-top:8px}.tcl .btn{font-size:20px;padding:6px 14px}
@@ -671,6 +688,7 @@ body.coop2 #xp{width:100%;box-sizing:border-box}
       <button class="hb" id="bJournal" title="Journal (J)"></button>
       <button class="hb" id="bMap" title="Map (M)"></button>
       <button class="hb" id="bPortal" title="Town Portal (T)"></button>
+      <button class="hb hide" id="bSet" title="Swap gear set (X)"><span class="gs">I</span><span class="ga">⇄</span></button>
     </div>
   </div>
   <canvas id="minimap" width="128" height="96"></canvas>
@@ -707,6 +725,19 @@ const DEMO_BUILD = true;
 const DEMO = typeof DEMO_BUILD !== 'undefined';   // set by build.py --demo
 let CHEAT = null;   // the testing cheats (cheats.js). Only in our own full builds: build.py leaves cheats.js out of the demo and of --nocheats builds
 const DEMO_TEXT = `You have reached the end of the free demo.\n\nBelow the Hall of the Wardens lie seven more depths, more sealed chambers, Asura, Vessa, and Ilvaroth himself. Beyond Ganesh's dome, the Outskirts wait.\n\nThank you for playing. The full game is coming from Wellz Digitalez.`;
+// the thank-you window at the demo's end (2026-12-11, researcher idea #1, Mathis "do all of them"): what the full game adds, Donate and
+// Share. Plain words for players; keep Imbue, Godly items, Ilvaroth's portal and the Eye out of it (the site's patch-note rule).
+const DEMO_END = {
+  donate:'https://donate.stripe.com/5kQbJ20gVfwd1VW5Ph9Zm00', site:'https://malformeddepths.com',
+  intro:'You have reached the end of the free demo.',
+  full:[['Seven more depths', 'Depths 4 to 10, with Asura, Vessa and Ilvaroth himself waiting at the bottom.'],
+    ['The Outskirts', "Open land beyond Ganesh's dome: monster packs, the Void Demon and a dungeon hidden in the Rift's scar."],
+    ['The Buried Library', "A lost cave with Ganesh's own book, and a skill point for whoever finds it."],
+    ['Nightmare and Malformed', 'Two harder difficulties, with better loot and the strongest gear tiers.'],
+    ['Mounts and pets', "Horses and malformed beasts from the Shepherd's stable. The beasts fight beside you, level up and wear gear."],
+    ['Couch co-op', 'Play the whole game with a friend on one PC.'],
+    ['Level 50 and ultimates', 'Every skill to rank 10, twists in the Tree of Aranya, and an ultimate at level 30.']],
+  ask:'Malformed Depths is made by one small studio, Wellz Digitalez. A donation, or sharing the game with a friend, helps the full game come out sooner.'};
 // ============ STORE: where heroes are saved ============
 // The phone build runs as a claude.ai artifact: there the saves live in the artifact's database, in the player's own
 // private corner (data/users/<id>/), so they survive closing the app. Everywhere else (the PC build, a local file) they
@@ -798,7 +829,7 @@ setTimeout(stInit, 0);
 // ---- Report a bug / share an idea. Each report is posted to Mathis's Google Form (its answers fill a Google Sheet that Claude reads).
 // REPORT.form: the form's /formResponse address; REPORT.f: the entry ids of its questions. Empty = not wired yet: reports wait on the device.
 const REPORT = {form:'https://docs.google.com/forms/d/e/1FAIpQLScxkx9EH5JrIl3sv-kmJCeBhfmK7VFl6_9q2C7KEp91dp3fpg/formResponse', f:{kind:'entry.1266972860', text:'entry.559001655', contact:'entry.927686679', info:'entry.1743785591'}};
-const GAME_VER = '0.1.84';
+const GAME_VER = '0.1.85';
 const ERRLOG = [];
 window.addEventListener('error', e => { ERRLOG.push(String(e.message || e).slice(0, 160) + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '')); if(ERRLOG.length > 5) ERRLOG.shift(); });
 // A picture that isn't there (undefined/null) is skipped instead of stopping the whole frame, and where it was asked for goes to ERRLOG
@@ -3128,7 +3159,7 @@ function godlyGrow(it, lvl){
   if(it.slot === 'weapon' && it.min){ const k = (5 + lvl*2.2)/(5 + from*2.2); it.min = Math.round(it.min*k); it.max = Math.round(it.max*k); }
   it.value = Math.round(it.value*(8 + lvl*4)/(8 + from*4)); it.ilvl = lvl; it.req = Math.min(it.req || lvl, lvl);
 }
-function godlyGrowAll(P){ for(const s in P.eq) godlyGrow(P.eq[s], P.lvl); for(const it of P.inv) godlyGrow(it, P.lvl); }
+function godlyGrowAll(P){ for(const s in P.eq) godlyGrow(P.eq[s], P.lvl); for(const it of P.inv) godlyGrow(it, P.lvl); for(const it of altGear(P)) godlyGrow(it, P.lvl); }   // (and the other gear set)
 // a Godly piece: its fixed bonuses rolled at the hero's level, x1.7 (Heroic is x1.4), and its heroic power
 function makeUnique(key, ilvl){
   const U = UNIQUES[key], P = G.P; ilvl = clamp(Math.round(ilvl || gearLevel()), 1, LEVEL_CAP);
@@ -3278,6 +3309,7 @@ function migratePlayer(P){
   P.notes = P.notes || {}; P.talked = P.talked || {}; P.seeds = P.seeds || {};
   P.inv = (P.inv || []).concat(new Array(INV_SIZE).fill(null)).slice(0, INV_SIZE);
   P.inv.forEach(migrateItem); EQ_SLOTS.forEach(s => migrateItem(P.eq[s]));
+  gearSet(P); altGear(P).forEach(migrateItem);   // two gear sets (2026-12-11): the other set's pieces
   if(P.eq.offhand && !DUAL_WIELD[P.cls]){ const i = P.inv.indexOf(null); if(i >= 0) P.inv[i] = P.eq.offhand; delete P.eq.offhand; }
   P.swCd = 0; P.shockCd = 0; P.kills = P.kills || 0; P.deaths = P.deaths || 0;
   if(!Array.isArray(P.slots)){ const C = CLASSES[P.cls]; P.slots = C.skills.map(sk => P.skills && P.skills[sk.id] ? sk.id : null).slice(0, 4).concat([P.lvl >= ULTIMATES[P.cls].req ? 'ult' : null]); }
@@ -3880,8 +3912,24 @@ function killMonster(m){
   if(typeof petGearDrop === 'function') petGearDrop(m);   // pet gear (mounts.js)
   if(m.type === 'ilvaroth') dropItem(makeUnique('eye'), m.x, m.y);
   { const gk = BOSS_GODLY[m.type], ch = GODLY_DROP[curDiff()] || 0; if(gk && ch && R() < ch) dropItem(makeUnique(gk), m.x + 14, m.y); }   // a boss's own Godly piece, Nightmare and Malformed only   // Godly: The Eye of Malformity, every time he falls (2026-11-18, Mathis)
+  if((elite || boss) && !M.isTown && !M.out && mapDepth() === 1) for(const h of party()) if(!h.firstUp && (h.done || 0) < 2) asHero(h, () => firstUpgrade(m));   // a sure upgrade from the first elite or boss of Depth 1
+  if(boss && typeof heroCardAfterBoss === 'function') heroCardAfterBoss(m);   // the hero card to share (herocard.js)
   if(m.isBoss) bossDefeated(m);
   if(m.isQuest) questBossDefeated(m);
+}
+// The first elite or boss a hero fells in Depth 1 always leaves a piece that beats what they wear (2026-12-11, Mathis: the game
+// researcher's idea, "do all of them"): a Grand piece made for their class, for the place where it gains the most, at their level or
+// one above. Once per hero (P.firstUp); heroes past Depth 1 already never get it. Weapons compare by damage, armor by armor, and a
+// ring or amulet place left empty takes anything.
+function firstUpgrade(m){
+  const P = G.P; if(!P || P.firstUp) return; P.firstUp = 1;
+  const sc = it => !it ? -1 : it.slot === 'weapon' ? itMin(it) + itMax(it) : it.armor ? it.armor*(1 + 0.12*(it.affixes || []).length) : itemValue(it);
+  let best = null, gain = 0;
+  for(const s of eqSlots(P)){ if(s === 'offhand' || s === 'ring2') continue; const ty = eqType(s), cur = P.eq[s];
+    for(let t = 0; t < 6; t++){ const it = makeGear('grand', ty, P.cls); const g = cur ? sc(it)/Math.max(1, sc(cur)) : 1.5;
+      if(g > gain && (!cur || sc(it) > sc(cur))){ best = it; gain = g; } } }
+  if(!best) return;
+  best.sure = 1; dropItem(best, m.x, m.y); toast(`A sure upgrade: ${best.name}`, rarityDef(best.rarity).color, 4);
 }
 function dropItem(it, x, y){ dropLoot({item:it}, x, y); if(it.rarity === 'heroic' || it.rarity === 'godly') sfx('legend', {x, y}); else if(it.rarity === 'grand') sfx('raredrop', {x, y}); else sfx('itemdrop', {x, y}); }
 function dropGold(n, x, y){ dropLoot({gold:n}, x, y); }
@@ -4380,7 +4428,7 @@ function demoWorld(){ const mons = new Set(), themes = new Set(), add = t => { i
 // goDungeon(4) walked into Depth 4). The pictures of those depths are not in the demo's folder either. (The difficulty is left as
 // asked: the demo opens none above Breeze, checkUnlocks, but a hero from before the site became a demo may have one open already.)
 function demoDepth(L){ return DEMO ? Math.max(1, Math.min(DEMO_LAST, Math.floor(+L) || 1)) : L; }
-function demoEnd(){ sfx('unlock'); showDialog('Malformed Depths', DEMO_TEXT, [{label:'Return to Palli', fn:() => { closeDialog(); fadeTo(() => goTown(false, riftOut())); }}, {label:'Share your thoughts', fn:openReport}, {label:'Keep exploring', fn:closeDialog}], 'boss'); }
+function demoEnd(){ for(const h of party()) h.demoDone = 1; sfx('unlock'); stat('demo_end', statHero()); openPanel('demoend'); }   // the thank-you window (hud.js renderDemoEnd)
 function descend(){
   if(G.M.scar && typeof scarDescend === 'function') return scarDescend();   // the Rift scar's floors (scar.js): not the Rift's depths
   const M0 = G.M, L = M0.level, diff = curDiff();
@@ -4514,9 +4562,13 @@ function pickupLoot(){   // gold, Carbon and potions are scooped up underfoot; g
   }
 }
 const LOOT_REACH = 24;
+// Loot filter (Settings, 2026-12-11): UI.lootF 0 shows every drop, 1 hides Typical gear, 2 hides Typical and Grand. A hidden drop is not
+// drawn, named, mapped or picked up. Stones and what the hero dropped (l.own) always show.
+const LOOT_RANK = {typical:0, grand:1, heroic:2, godly:3};
+function lootHid(l){ const it = l && l.item; return !!(it && it.slot && !it.pet && !l.own && UI.lootF && (LOOT_RANK[it.rarity] || 0) < UI.lootF); }
 function lootNear(reach = LOOT_REACH){   // the closest piece of gear within reach of the hero's feet
   const P = G.P; let best = null, bd = reach;
-  for(const l of G.loot){ if(l.map !== G.M || !l.item || l.t < 0.6) continue; const d = Math.hypot(l.x - P.x, l.y - (P.y - 2)); if(d < bd){ bd = d; best = l; } }
+  for(const l of G.loot){ if(l.map !== G.M || !l.item || l.t < 0.6 || lootHid(l)) continue; const d = Math.hypot(l.x - P.x, l.y - (P.y - 2)); if(d < bd){ bd = d; best = l; } }
   return best;
 }
 function lootObj(l){ const o = l.io || (l.io = {type:'loot', l}); o.x = l.x; o.y = l.y; return o; }   // gear on the ground, as something to interact with
@@ -4549,14 +4601,47 @@ function equipItem(idx, place){   // place: where on the body (a ring into ring 
   const prev = P.eq[s] || null; P.eq[s] = it; P.inv[idx] = prev;
   derive(P); sfx('equip'); uiDirty(); return s;
 }
+// ---------------- two gear sets (2026-12-11, Mathis "do all", the game researcher's idea: two loadouts, one button) ----------------
+// Each hero keeps a second set of worn gear beside the one on: P.gset = {cur: 0 (Set I on) or 1 (Set II on), alt: {place: piece}} holds the
+// set that is off, out of the bag. swapGear() trades every place at once: what is worn goes into alt, alt's pieces are put on. Dressing a set
+// is just wearing it: pick Set II on the bag's silhouette (an empty set the first time) and put gear on. The quick swap (X on PC, D-pad → on a
+// controller, the top bar's set button on a phone) refuses while the other set is empty, so one stray press never strips a hero.
+function gearSet(P){ if(!P.gset || typeof P.gset !== 'object') P.gset = {cur:0, alt:{}}; if(!P.gset.alt || typeof P.gset.alt !== 'object') P.gset.alt = {}; return P.gset; }
+function altGear(P){ return P && P.gset && P.gset.alt ? Object.values(P.gset.alt).filter(Boolean) : []; }
+const GSET_NAME = ['I', 'II'];
+function swapGear(how){   // how: 'bag' (the silhouette's Set I / Set II), else the quick swap
+  const P = G.P; if(!P || P.down > 0) return false;
+  const S = gearSet(P), other = GSET_NAME[S.cur ? 0 : 1];
+  if(how !== 'bag' && !altGear(P).length){ toast(`Gear set ${other} is empty. Open your bag and pick Set ${other} to dress it.`, '#94b0c2'); sfx('error'); return false; }
+  const now = performance.now(); if(now < (P._gswapT || 0)) return false; P._gswapT = now + 350;
+  const worn = {}; for(const s of Object.keys(P.eq)){ if(P.eq[s]) worn[s] = P.eq[s]; delete P.eq[s]; }
+  for(const s of Object.keys(S.alt)) if(S.alt[s]) P.eq[s] = S.alt[s];
+  S.alt = worn; S.cur = S.cur ? 0 : 1;
+  derive(P); sfx('equip'); toast(`Gear set ${GSET_NAME[S.cur]}`, '#ffcd75', 1.6); if(UI.sel && UI.sel.eq) UI.sel = null;
+  uiDirty(); if(typeof gsetBtnUpdate === 'function') gsetBtnUpdate(); if(UI.panel && typeof refreshPanel === 'function') refreshPanel();
+  return true;
+}
 function unequip(slot){
   const P = G.P, it = P.eq[slot]; if(!it) return; const i = P.inv.indexOf(null);
   if(i < 0){ toast('Your inventory is full.', '#e43b44'); return; }
   P.inv[i] = it; delete P.eq[slot]; derive(P); uiDirty();
 }
-function dropInv(idx){ const P = G.P, it = P.inv[idx]; if(!it) return; P.inv[idx] = null; dropLoot({item:it, own:true}, P.x, P.y); G.loot[G.loot.length - 1].t = -0.6; uiDirty(); }   // it stays on the ground until picked up again
-function sellInv(idx){ const P = G.P, it = P.inv[idx]; if(!it) return; if(!it.slot){ toast('Karmara does not buy Aranyan Stones.', '#ffcd75'); sfx('error'); return; } P.inv[idx] = null; if(UI.sel && UI.sel.inv === idx) UI.sel = null; const v = Math.round(itemValue(it)*0.4); P.gold += v; sfx('coin');
-  const back = stoneOut(it); toast(`Sold ${itemName(it)} for ${v} gold.${back}`, '#ffcd75'); uiDirty(); }
+function dropInv(idx){ const P = G.P, it = P.inv[idx]; if(!it) return; if(it.lock){ lockedMsg(); return; } P.inv[idx] = null; dropLoot({item:it, own:true}, P.x, P.y); G.loot[G.loot.length - 1].t = -0.6; uiDirty(); }   // it stays on the ground until picked up again
+function lockedMsg(){ toast('It is locked. Unlock it first.', '#ffcd75'); sfx('error'); }   // gear lock (2026-12-11): never sold, salvaged or dropped
+function sellInv(idx){ const P = G.P, it = P.inv[idx]; if(!it) return; if(it.lock){ lockedMsg(); return; } if(!it.slot){ toast('Karmara does not buy Aranyan Stones.', '#ffcd75'); sfx('error'); return; } P.inv[idx] = null; if(UI.sel && UI.sel.inv === idx) UI.sel = null; const v = Math.round(itemValue(it)*0.4); P.gold += v; sfx('coin');
+  const back = stoneOut(it); bbAdd(it, v, P); toast(`Sold ${itemName(it)} for ${v} gold.${back}`, '#ffcd75'); uiDirty(); }
+// Buyback (2026-12-11, researcher idea, Mathis): Karmara keeps the hero's last 10 sales (P.bb, saved with the hero, newest first);
+// any of them comes back for the gold it sold for. A stone that came out on the sale stays in the bag.
+const BB_MAX = 10;
+function bbAdd(it, g, P = G.P){ if(!it || !it.slot) return; if(!Array.isArray(P.bb)) P.bb = []; P.bb.unshift({it, g}); if(P.bb.length > BB_MAX) P.bb.length = BB_MAX; }
+function bbBuy(j){ const P = G.P, e = P.bb && P.bb[j]; if(!e) return;
+  if(P.gold < e.g){ toast('Not enough gold.', '#e43b44'); sfx('error'); return; }
+  const slot = P.inv.indexOf(null); if(slot < 0){ toast('Your inventory is full.', '#e43b44'); sfx('error'); return; }
+  P.gold -= e.g; P.inv[slot] = e.it; P.bb.splice(j, 1); sfx('coin'); toast(`Bought back ${itemName(e.it)} for ${e.g} gold.`, '#ffcd75');
+  if(UI.sel && UI.sel.bb !== undefined) UI.sel = null; if(typeof autoSort === 'function') autoSort(P); saveGame(); uiDirty(); }
+// Colourblind mode (Settings, saved 'cb'): a shape per tier on bag cells, item cards, names on the ground and the top of loot beams
+const CB_MARK = {typical:'○', grand:'◆', heroic:'■', godly:'★'};
+function cbMark(it){ return UI.cb && it && it.rarity ? (CB_MARK[it.rarity] || '') : ''; }
 // a piece sold or salvaged with an Aranyan Stone in it: the stone comes out first, into the bag, or onto the ground at the hero's feet
 // when the bag is full (2026-11-28, Mathis). Returns the words for the toast.
 function stoneOut(it){ const P = G.P, st = it && isStone(it.stone) ? it.stone : null; if(!st) return ''; it.stone = null;
@@ -4574,7 +4659,7 @@ function setStoneSelf(i, ref){
 }
 function repairCost(it){ if(!it || !it.maxDur) return 0; return Math.ceil((it.maxDur - it.dur)*(1 + it.ilvl*0.25)*({typical:1, grand:1.4, heroic:2, godly:2.6}[it.rarity] || 1)); }
 function repairAll(){
-  const P = G.P; let cost = 0; const all = [...EQ_SLOTS.map(s => P.eq[s]), ...P.inv].filter(Boolean);
+  const P = G.P; let cost = 0; const all = [...EQ_SLOTS.map(s => P.eq[s]), ...P.inv, ...altGear(P)].filter(Boolean);
   all.forEach(it => cost += repairCost(it));
   if(cost === 0){ toast('Nothing needs repair.', '#94b0c2'); return; }
   if(P.gold < cost){ toast(`You need ${cost} gold.`, '#e43b44'); sfx('error'); return; }
@@ -7611,6 +7696,7 @@ function decalClip(M, d){   // the floor tiles a splat lies on when a wall is wi
 // a dropped item's rarity beam, hh tall, in colour c (SpriteCook's beam tinted, 2026-12-10); false when its picture is not there
 function lootBeam(x, y, hh, c, a){ return drawFx('beam_sc', G.time*FX_SCLOOP.beam_sc + x*0.13, x, y + 2, hh*0.9*FX_MAN.beam_sc[1]/FX_MAN.beam_sc[2], 0, a, c); }
 function drawLoot(l){
+  if(lootHid(l)) return;   // the loot filter (Settings)
   const k = Math.min(1, l.t), x = l.sx + (l.x - l.sx)*k, y = l.sy + (l.y - l.sy)*k - Math.sin(k*Math.PI)*14;
   const hdk = l.gold ? (l.gold < 25 ? 'gold_0' : l.gold < 120 ? 'gold_1' : 'gold_2') : l.pot ? (l.pot === 'hp' ? 'hpot' : 'mpot') : l.carbon ? 'carbon' : l.item ? itemIconKey(l.item) : null, him = hdk && hdIcon(hdk);
   if(him){                            // ChatGPT icon on the floor, about 2/3 of a tile, with the old rarity beam
@@ -8478,8 +8564,8 @@ function drawHiRes(cx, cy){
   const near = G.state === 'play' && !uiBlocking() ? nearestInteract() : null;   // what the interact button would reach (gear included)
   G.nearObj = near;
   const labs = [], tgt = near && near.l;
-  for(const l of G.loot){ l.lab = null; if(UI.noHud || l.map !== M || !l.item || l.t < 1) continue; const d = Math.hypot(l.x - P.x, l.y - P.y); if(d > 90 && l.item.rarity === 'typical') continue; if(d > 160) continue;
-    const [sx, sy] = ws(l.x, l.y - 18), nm = itemName(l.item);
+  for(const l of G.loot){ l.lab = null; if(UI.noHud || l.map !== M || !l.item || l.t < 1 || lootHid(l)) continue; const d = Math.hypot(l.x - P.x, l.y - P.y); if(d > 90 && l.item.rarity === 'typical') continue; if(d > 160) continue;
+    const [sx, sy] = ws(l.x, l.y - 18), nm = (cbMark(l.item) ? cbMark(l.item) + ' ' : '') + itemName(l.item);
     // couch co-op: who it would be an upgrade for (▲P1 ▲P2 in each hero's colour, after the name)
     let up = ''; if(coop()){ if(!l.upT || G.time - l.upT > 1 || G.time < l.upT){ l.upT = G.time; l.up = G.heroes.map((h, i) => betterFor(l.item, h) ? i : -1).filter(i => i >= 0); } up = l.up.map(i => ' ▲P' + (i + 1)).join(''); }
     labs.push({l, sx, sy, nm, up, nw:ctx.measureText(nm).width, tw:ctx.measureText(nm + up).width + fs*0.6}); }
@@ -8494,6 +8580,11 @@ function drawHiRes(cx, cy){
     else ctx.fillText(L.nm, L.sx, L.y);
     L.l.lab = [x0, y0, L.tw, lh];   // where its name sits on screen (a click there picks it up)
     if(L.l === tgt){ ctx.lineWidth = Math.max(1, Z*0.45); ctx.strokeStyle = '#ffcd75'; ctx.strokeRect(x0, y0, L.tw, lh); } }
+  // colourblind mode: the tier's shape at the top of a beam whose name is not shown (far off)
+  if(UI.cb && !UI.noHud) for(const l of G.loot){ const it = l.item; if(!it || l.lab || l.map !== M || l.t < 1 || lootHid(l) || it.rarity === 'typical') continue;
+    const hh = it.kind === 'stone' ? (it.rarity === 'heroic' ? 70 : 45)*0.8 : it.rarity === 'godly' ? 140 : it.rarity === 'heroic' ? 90 : 55, [sx, sy] = ws(l.x, l.y - hh*0.8);
+    if(sx < -20 || sy < -20 || sx > ctx.canvas.width + 20 || sy > ctx.canvas.height + 20) continue;
+    const mk = cbMark(it); ctx.lineWidth = Z*0.9; ctx.strokeStyle = '#05040a'; ctx.strokeText(mk, sx, sy); ctx.fillStyle = it.kind === 'stone' ? '#f0ece4' : rarityDef(it.rarity).color; ctx.fillText(mk, sx, sy); }
   // NPC & elite names
   ctx.font = `${Math.round(fs*1.05)}px VT323, monospace`;
   if(!UI.noHud) for(const o of M.objects){ if(o.type !== 'npc' && o.type !== 'rift' && o.type !== 'tp') continue; const [sx, sy] = ws(o.x, o.y - (o.type === 'npc' ? (o.labelUp || 34) : o.type === 'tp' ? 4 - 2*portalDy(o) : 30));
@@ -8532,11 +8623,11 @@ const UI = {panel:null, dialog:false, dirty:true, sel:null, tab:'buy', journalSe
 const BIND_DEFAULT = {up:['w', 'arrowup'], left:['a', 'arrowleft'], down:['s', 'arrowdown'], right:['d', 'arrowright'],
   s1:['1', null], s2:['2', null], s3:['3', null], s4:['4', null], s5:['5', 'v'], dodge:[' ', 'shift'], interact:['e', 'f'],
   hp:['q', null], mp:['r', null], portal:['t', null], inv:['i', 'b'], char:['c', null], skills:['k', null], journal:['j', null],
-  map:['m', null], overlay:['tab', null], oils:['o', null], zoom:['z', null], hud:['h', null]};
+  map:['m', null], overlay:['tab', null], oils:['o', null], zoom:['z', null], hud:['h', null], swap:['x', null]};
 const BIND_NAMES = [['up', 'Move up'], ['left', 'Move left'], ['down', 'Move down'], ['right', 'Move right'], ['s1', 'Skill 1'], ['s2', 'Skill 2'],
   ['s3', 'Skill 3'], ['s4', 'Skill 4'], ['s5', 'Skill 5'], ['dodge', 'Dodge'], ['interact', 'Talk, read, pick up'], ['hp', 'Health potion'],
   ['mp', 'Mana potion'], ['portal', 'Town portal'], ['inv', 'Bag'], ['char', 'Character'], ['skills', 'Skills'], ['journal', 'Journal'],
-  ['map', 'Full map'], ['overlay', 'Map in the middle'], ['oils', 'Weapon oils'], ['zoom', 'Zoom in (then back out)'], ['hud', 'Hide or show the HUD']];
+  ['map', 'Full map'], ['overlay', 'Map in the middle'], ['oils', 'Weapon oils'], ['zoom', 'Zoom in (then back out)'], ['hud', 'Hide or show the HUD'], ['swap', 'Swap gear set']];
 const BIND = JSON.parse(JSON.stringify(BIND_DEFAULT));
 function keyAct(k){ for(const a in BIND) if(BIND[a].includes(k)) return a; return null; }
 function keyName(k){
@@ -8562,7 +8653,7 @@ function refreshKeyHints(){
   if(isTouch) return;
   const t = (id, label, a) => { const e = $(id); if(e) e.title = `${label} (${bindKey(a)})`; };
   t('bInv', 'Inventory', 'inv'); t('bChar', 'Character', 'char'); t('bSkill', 'Skills', 'skills'); t('bJournal', 'Journal', 'journal');
-  t('bMap', 'Map', 'map'); t('bPortal', 'Town Portal', 'portal'); t('oilb', 'Weapon oils', 'oils');
+  t('bMap', 'Map', 'map'); t('bPortal', 'Town Portal', 'portal'); t('bSet', 'Swap gear set', 'swap'); t('oilb', 'Weapon oils', 'oils');
   const k = document.querySelector('#oilb .k'); if(k) k.textContent = bindKey('oils');
   UI.dirty = true;
 }
@@ -8746,7 +8837,7 @@ function initHUD(){
   // HUD buttons answer on pointerdown: iOS drops the click for a tap made while another finger holds the joystick
   onTap($('dodgeb'), () => dodge());
   onTap($('bMenu'), () => openPanel('menu'), true); onTap($('bInv'), () => openPanel('inv'), true); onTap($('bChar'), () => openPanel('char'), true);
-  onTap($('bSkill'), () => openPanel('skills'), true); onTap($('bJournal'), () => openPanel('journal'), true); onTap($('bPortal'), () => castTownPortal(), true);
+  onTap($('bSkill'), () => openPanel('skills'), true); onTap($('bJournal'), () => openPanel('journal'), true); onTap($('bPortal'), () => castTownPortal(), true); onTap($('bSet'), () => swapGear(), true);
   onTap($('hpf'), () => drinkPotion('hp')); onTap($('mpf'), () => drinkPotion('mp'));
   onTap($('hudeye'), () => setNoHud(false), true);
   onTap($('oilb'), () => { UI.panel === 'oils' ? closePanel() : openPanel('oils'); }, true);
@@ -8820,7 +8911,7 @@ function layoutTouch(){
 // shrink to PAD_SHRINK and each shows the controller button that does the same thing (PlayStation names, or Xbox / Nintendo ones
 // when the controller says it is one: coop.js padKind). Settings > Controller guide turns the labels and the shrinking off.
 const PAD_SHRINK = 0.72;
-const PG_MAP = [['atk', 'R2'], ['dodgeb', 'O'], ['act', 'X'], ['hpf', 'DOWN'], ['mpf', 'UP'], ['oilb', 'RIGHT'], ['bMap', 'LEFT'], ['bInv', 'OPT'], ['bMenu', 'CREATE'], ['bPortal', 'PORTAL']];
+const PG_MAP = [['atk', 'R2'], ['dodgeb', 'O'], ['act', 'X'], ['hpf', 'DOWN'], ['mpf', 'UP'], ['bSet', 'RIGHT'], ['bMap', 'LEFT'], ['bInv', 'OPT'], ['bMenu', 'CREATE'], ['bPortal', 'PORTAL']];
 function padGuideOn(){ return UI.padGuide !== false && typeof p1PadMode === 'function' && p1PadMode(); }
 function padGuide(){
   const on = padGuideOn(), k = on ? PAD.kind || 'ps' : ''; if(UI.pgKey === k) return; UI.pgKey = k;
@@ -8829,12 +8920,15 @@ function padGuide(){
   GFX.padSmall = isTouch && on ? PAD_SHRINK : 1; if(isTouch){ setUIVars(); TOUCH.placed = false; }
 }
 function padGuideRow(after){ return `<div class="row" style="justify-content:space-between;margin:10px 0"><span>Controller guide<div class="sub" style="font-size:14px">${isTouch ? 'With a controller in use, the on-screen buttons shrink and each shows the controller button that does the same' : 'With a controller in use, the potions, oils and menu buttons show the controller button for each'}</div></span><button class="btn sm" onclick="UI.padGuide=UI.padGuide===false;saveSettings();padGuide();${after}">${UI.padGuide === false ? 'Off' : 'On'}</button></div>`; }
+// the top bar's gear set button (two gear sets, core.js swapGear): shows the set worn, once the other one has gear in it (or Set II is on)
+function gsetBtnUpdate(){ const b = $('bSet'), P = G.heroes ? G.heroes[0] : G.P; if(!b || !P) return; const S = P.gset || {cur:0}, show = !!(S.cur || altGear(P).length);
+  if(b.classList.contains('hide') === show) b.classList.toggle('hide', !show); setTxt(b.querySelector('.gs'), GSET_NAME[S.cur ? 1 : 0]); }
 function showHUD(on){ if(!on) hideSkillTip(); $('hud').classList.toggle('hide', !on); UI.dirty = true; TOUCH.placed = false; }
 // hovering a skill on the bar shows what it does, its rank (with any +skills from gear) and its numbers
 function hideSkillTip(){ const t = $('sktip'); if(t) t.remove(); }
 function skillTip(el, sk, id){
   hideSkillTip(); const P = G.P; let h = `<div class="t">${sk.name}</div>`;
-  if(id === 'ult'){ const open = P.lvl >= sk.req; h += `<div class="sub">Ultimate${open ? '' : ` · unlocks at level ${sk.req}`}</div><div class="d">${sk.desc}</div><div class="n">${Math.round(ultCd())}s cooldown · ${manaCost(sk, P)} mana</div>`; }
+  if(id === 'ult'){ const open = P.lvl >= sk.req; h += `<div class="sub">Ultimate${open ? '' : ` · unlocks at level ${sk.req}`}</div><div class="d">${sk.desc}</div><div class="n">${open ? ultNumbers(P) + ' · ' : ''}${Math.round(ultCd())}s cooldown · ${manaCost(sk, P)} mana</div>`; }
   else { const r = P.skills[sk.id] || 0, b = P.d.powers.allskills || 0;
     h += `<div class="sub">${r ? `Rank ${r + b}${b ? ` <span class="b">(${r} +${b} from gear)</span>` : ''}` : 'Not learned yet'}</div><div class="d">${sk.desc}</div>`;
     if(r) h += `<div class="n">${skillNumbers(sk, r)}</div>`; }
@@ -8983,8 +9077,11 @@ function updateHUD(dt){
   if(isTouch && TOUCH.placed && (TOUCH.chk = (TOUCH.chk || 0) + 1) % 20 === 0){ const r = $('atk').getBoundingClientRect(), k = r.width ? Math.round(r.left) + ',' + Math.round(r.top) + ',' + innerWidth + ',' + innerHeight : null;
     const off = [...$('skills').children, $('dodgeb')].some(el => { const q = el.getBoundingClientRect(); return q.width && (q.right > innerWidth + 2 || q.left < -2 || q.bottom > innerHeight + 2 || q.top < -2); });
     if(k && (k !== TOUCH.atkKey || off)){ if(TOUCH.atkKey && !off && k === TOUCH.atkKey){} else { TOUCH.atkKey = k; TOUCH.placed = false; layoutTouch(); } } }
-  if(UI.dirty){ UI.dirty = false; buildSkillBar(); UI.glyph = null; $('bChar').classList.toggle('alert', P.statPts > 0); $('bSkill').classList.toggle('alert', P.skillPts > 0 || !(P.slots || []).some(Boolean)); $('bPortal').classList.toggle('hide', !!M.isTown); }
+  if(UI.dirty){ UI.dirty = false; buildSkillBar(); UI.glyph = null; $('bChar').classList.toggle('alert', P.statPts > 0); $('bSkill').classList.toggle('alert', P.skillPts > 0 || !(P.slots || []).some(Boolean)); $('bPortal').classList.toggle('hide', !!M.isTown); gsetBtnUpdate(); }
   { const db = $('dodgeb'), cd = Math.max(0, (P.dodgeCd || 0)/(P.dodgeCdMax || DODGE_CD)); setSty(db, '--cd', cd.toFixed(2)); db.classList.toggle('cd', cd > 0); const nm = (DODGE[P.cls] || DODGE.knight).name.split(' ').pop(); if(db.textContent !== nm) db.textContent = nm; }
+  // live skill numbers: the tooltip under the mouse follows the hero's numbers as they change (a buff starts or ends, gear swapped)
+  if(UI.tipSlot != null && $('sktip')){ const d = P.d, sig = [d.min, d.max, d.mult, d.crit, d.cdr, d.powers.allskills, P.lvl].join();
+    if(sig !== UI.tipSig){ UI.tipSig = sig; const e = $('skills').children[UI.tipSlot], id = (P.slots || [])[UI.tipSlot], sk = id && slotSkill(P, id); if(e && sk) skillTip(e, sk, id); } }
   flaskUpd('hpf', clamp(P.hp/P.d.maxhp, 0, 1), 'hp', P.poisoned > 0); $('hpf').classList.toggle('poison', P.poisoned > 0);
   flaskUpd('mpf', clamp(P.mp/P.d.maxmp, 0, 1), 'mp', false);
   setTxt($('hpf').querySelector('.v'), Math.ceil(Math.max(0, P.hp))); setTxt($('mpf').querySelector('.v'), Math.floor(P.mp));
@@ -9084,7 +9181,7 @@ function mapMarks(M){
     if(tAt(M, M.exit.x, M.exit.y) === T_EXIT && M.explored[M.exit.y*M.w + M.exit.x]) out.push({L:'stairs', x:M.exit.x*TS + 8, y:M.exit.y*TS + 8, lab:'Stairs down', labCol:'#ffcd75'});
     for(const m of M.monsters) if(!m.dead && M.vis[Math.floor(m.y/TS)*M.w + Math.floor(m.x/TS)]) out.push({L:m.boss ? 'bosses' : 'monsters', x:m.x, y:m.y, col:m.boss ? '#ff3030' : m.elite ? m.elite.color : '#e04050', z:m.boss ? 7 : 4});
   }
-  for(const l of G.loot || []) if(l.map === M && l.item && seen(l.x, l.y)) out.push({L:'loot', x:l.x, y:l.y, col:rarColor(l.item), z:4});
+  for(const l of G.loot || []) if(l.map === M && l.item && !lootHid(l) && seen(l.x, l.y)) out.push({L:'loot', x:l.x, y:l.y, col:rarColor(l.item), z:4});
   if(G.heroes) for(const h of G.heroes) if(h && h !== P && h.x != null) out.push({L:'allies', x:h.x, y:h.y, col:'#7df9ff', z:6, lab:h.name, labCol:'#7df9ff'});
   return out;
 }
@@ -9264,7 +9361,7 @@ function panelShell(title, body, foot, side){
   if(side && sideDetails(side === 'wide')) return `<div class="sidewin">${foot || '<div class="sub">Select an item to see its details here.</div>'}</div><div class="panel">${head}<div class="pb">${body}</div></div>`;
   return `<div class="panel">${head}<div class="pb">${body}</div>${foot ? `<div class="pf">${foot}</div>` : ''}</div>`;
 }
-const PANEL_FN = {get help(){ return renderHelp; }, get report(){ return renderReport; }, get inv(){ return renderInv; }, get char(){ return renderChar; }, get skills(){ return renderSkills; }, get journal(){ return renderJournal; }, get menu(){ return renderMenu; }, get shop(){ return renderShop; }, get healer(){ return renderHealer; }, get oils(){ return renderOils; }, get rift(){ return renderRift; }, get settings(){ return renderSettings; }, get saves(){ return renderSaves; }, get stash(){ return renderStash; }, get map(){ return renderMapPanel; }, get mapset(){ return renderMapSet; }, get keys(){ return renderKeys; }, get cheats(){ return renderCheats; }, get imbue(){ return renderImbue; }, get artificer(){ return renderArtificer; }};
+const PANEL_FN = {get help(){ return renderHelp; }, get report(){ return renderReport; }, get demoend(){ return renderDemoEnd; }, get inv(){ return renderInv; }, get char(){ return renderChar; }, get skills(){ return renderSkills; }, get journal(){ return renderJournal; }, get menu(){ return renderMenu; }, get shop(){ return renderShop; }, get healer(){ return renderHealer; }, get oils(){ return renderOils; }, get rift(){ return renderRift; }, get settings(){ return renderSettings; }, get saves(){ return renderSaves; }, get stash(){ return renderStash; }, get map(){ return renderMapPanel; }, get mapset(){ return renderMapSet; }, get keys(){ return renderKeys; }, get cheats(){ return renderCheats; }, get imbue(){ return renderImbue; }, get artificer(){ return renderArtificer; }};
 function refreshPanel(){
   const p = UI.panel; if(!p) return; const m = $('modal'); mapPanelFree();
   if(UI.duo && coop()){   // both heroes' pages side by side, each drawn as its own hero
@@ -9337,18 +9434,23 @@ addEventListener('click', e => {
   UI.sel = null; UI.sellAsk = null; UI.salvAsk = null; refreshPanel();
 });
 function rarColor(it){ return rarityDef(it.rarity).color; }
+// Gear lock (2026-12-11, Mathis): a padlock on a piece keeps it out of Sell all, the rarity sales and Sell Typical, and refuses a
+// single sale, salvage or drop until unlocked. Lock / Unlock sits by the piece's buttons (bag, worn gear, Karmara's Sell and Salvage).
+const LOCK_SVG = '<svg viewBox="0 0 12 14" width="100%" height="100%"><path d="M3 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="#e8dcc0" stroke-width="1.8"/><rect x="1" y="6" width="10" height="7.5" rx="1.2" fill="#ffcd75" stroke="#140f0a" stroke-width="1"/><rect x="5.3" y="8.3" width="1.4" height="3" fill="#140f0a"/></svg>';
+function lockItem(it){ if(!it || !it.slot || it.pet) return; it.lock = !it.lock; sfx('click'); toast(it.lock ? `${itemName(it)} locked: never sold, salvaged or dropped.` : `${itemName(it)} unlocked.`, '#ffcd75'); saveGame(); uiDirty(); refreshPanel(); }
+function lockBtn(it, call){ return it && it.slot && !it.pet ? `<button class="btn" onclick="${call}">${it.lock ? 'Unlock' : 'Lock'}</button>` : ''; }
 function cellHTML(it, sel, onclick, opts = {}){
   const P = G.P, dd = (opts.drop ? ` data-drop="${opts.drop}"` : '') + (it && opts.drag ? ` data-drag="${opts.drag}"` : '') + (it && opts.sell != null ? ` data-sell="${opts.sell}"` : '');
   if(!it) return `<button class="cell empty${sel ? ' sel' : ''}"${dd} onclick="${onclick}">${opts.label ? `<span class="lbl">${opts.label}</span>` : ''}</button>`;
   const bad = it.slot && !canEquip(it), dup = opts.dup ? ' dup' : '';
-  return `<button class="cell${sel ? ' sel' : ''}${dup}${it.rarity === 'godly' ? ' godly' : ''}"${dd}${opts.dup ? ' title="Its heroic power is not counting: another piece you wear has the same one"' : ''} style="border-color:${rarColor(it)}aa" onclick="${onclick}"><img src="${itemIcon(it)}" draggable="false">${notchHTML(it)}${it.plus ? `<span class="pl">+${it.plus}</span>` : ''}${bad ? '<span class="brk">✕</span>' : it.maxDur && it.dur === 0 ? '<span class="brk">!</span>' : ''}${opts.drag && opts.drag.startsWith('inv:') && typeof partnerTag === 'function' && partnerTag(it, P) ? `<span class="ptn" style="color:${HERO_COL[G.heroes.indexOf(partner(P))]}">▲</span>` : ''}</button>`;
+  return `<button class="cell${sel ? ' sel' : ''}${dup}${it.rarity === 'godly' ? ' godly' : ''}"${dd}${opts.dup ? ' title="Its heroic power is not counting: another piece you wear has the same one"' : ''} style="border-color:${rarColor(it)}aa" onclick="${onclick}"><img src="${itemIcon(it)}" draggable="false">${notchHTML(it)}${it.plus ? `<span class="pl">+${it.plus}</span>` : ''}${cbMark(it) ? `<span class="cb" style="color:${rarColor(it)}">${cbMark(it)}</span>` : ''}${it.lock ? `<span class="lk" title="Locked">${LOCK_SVG}</span>` : ''}${bad ? '<span class="brk">✕</span>' : it.maxDur && it.dur === 0 ? '<span class="brk">!</span>' : ''}${opts.drag && opts.drag.startsWith('inv:') && typeof partnerTag === 'function' && partnerTag(it, P) ? `<span class="ptn" style="color:${HERO_COL[G.heroes.indexOf(partner(P))]}">▲</span>` : ''}</button>`;
 }
 function itemCard(it, ctx){
   const P = G.P; if(!it) return '';
   if(isStone(it)) return stoneCard(it);
   if(it.pet && typeof petGearCard === 'function') return petGearCard(it, ctx);   // pet gear (mounts.js)
   const rar = rarityDef(it.rarity);
-  let h = `<div class="card"><div class="nm${it.rarity === 'godly' ? ' godly' : ''}" style="color:${rar.color}">${esc(itemName(it))}</div>${it.uniq && UNIQUES[it.uniq] ? `<div class="sub" style="font-style:italic;color:#c9b3e6">${esc(UNIQUES[it.uniq].lore)}</div>` : ''}<div class="sub">${rar.name} ${SLOT_NAMES[it.slot]}${it.wtype ? ' · ' + it.wtype[0].toUpperCase() + it.wtype.slice(1) : ''} · Item level ${it.ilvl}</div>`;
+  let h = `<div class="card"><div class="nm${it.rarity === 'godly' ? ' godly' : ''}" style="color:${rar.color}">${cbMark(it) ? cbMark(it) + ' ' : ''}${esc(itemName(it))}</div>${it.uniq && UNIQUES[it.uniq] ? `<div class="sub" style="font-style:italic;color:#c9b3e6">${esc(UNIQUES[it.uniq].lore)}</div>` : ''}<div class="sub">${rar.name} ${SLOT_NAMES[it.slot]}${it.wtype ? ' · ' + it.wtype[0].toUpperCase() + it.wtype.slice(1) : ''} · Item level ${it.ilvl}</div>`;
   if(it.cls) h += `<div class="${it.cls === P.cls ? 'sub' : 'bad'}">${CLASSES[it.cls].name} only</div>`;
   h += `<div class="${(it.req || 1) > P.lvl ? 'bad' : 'sub'}">Requires level ${it.req || 1}</div>`;
   { const Q = typeof partnerTag === 'function' && ctx !== 'shop' ? partnerTag(it, P) : null; if(Q) h += `<div class="ptnr" style="color:${HERO_COL[G.heroes.indexOf(Q)]}">▲ Better for ${esc(Q.name)} than what they wear</div>`; }   // couch co-op
@@ -9422,8 +9524,15 @@ function dollSilHTML(cls){
   if(!im){ const raw = HDIR_IMG[cls]; if(raw && !raw._dollWait){ raw._dollWait = 1; raw.addEventListener('load', () => { if(UI.panel) refreshPanel(); }, {once:true}); } return ''; }
   return `<svg class="sil stand" viewBox="${r[0]} ${r[1]} ${r[2]} ${r[3]}" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><clipPath id="dsc_${cls}"><rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}"/></clipPath></defs><image href="assets/hero_${cls}_dirs.webp?v=9" width="${im.naturalWidth}" height="${im.naturalHeight}" clip-path="url(#dsc_${cls})"/></svg>`;
 }
+// two gear sets (core.js swapGear): Set I / Set II over the silhouette; the set worn is gold, a tap on the other puts it on (an empty one the
+// first time: what is worn then is that set). The PC key or the controller button that swaps, and how many pieces the other set holds
+function gsetBarHTML(P = G.P){
+  const S = P.gset || {cur:0}, n = altGear(P).length, key = isTouch ? '' : p1PadMode() ? (TIP_PADW.RIGHT) : BIND.swap && BIND.swap.some(Boolean) ? bindKey('swap') : '';
+  return `<div class="gsetbar"><span class="sub">Gear set</span>${[0, 1].map(i => `<button class="btn sm${S.cur === i ? ' gold' : ''}" ${S.cur === i ? 'disabled' : `onclick="swapGear('bag')"`}>${GSET_NAME[i]}</button>`).join('')}`
+    + `<span class="sub gsn">${n ? `Set ${GSET_NAME[S.cur ? 0 : 1]}: ${n} piece${n > 1 ? 's' : ''}` : `Set ${GSET_NAME[S.cur ? 0 : 1]} is empty`}${key ? ` · ${key}` : ''}</span></div>`;
+}
 function dollHTML(P = G.P){
-  let h = `<div class="doll" data-drop="eqall">${dollSilHTML(P.cls)}`;
+  let h = `${gsetBarHTML(P)}<div class="doll" data-drop="eqall">${dollSilHTML(P.cls)}`;
   for(const s of eqSlots(P)){ const [x, y] = DOLL_POS[s], it = P.eq[s];
     h += `<div class="dslot" style="left:${x}%;top:${y}%">${cellHTML(it, UI.sel && UI.sel.eq === s, `selEq('${s}')`, {label:EQ_NAMES[s], drag:'eq:' + s, drop:'eq:' + s, dup:!!(it && P.d.dupPow && P.d.dupPow[it.id])})}</div>`; }
   return h + '</div>';
@@ -9439,10 +9548,10 @@ function invCols(P = G.P, opts = {}){ return `<div class="invcols"><div class="b
 function invDetails(){
   const P = G.P, fl = floatDet(); let det = '';
   if(UI.sel){
-    if(UI.sel.eq){ const it = P.eq[UI.sel.eq]; if(it) det = itemCard(it) + stonePick(UI.sel) + `<div class="row" style="margin-top:8px"><button class="btn" onclick="unequip('${UI.sel.eq}');UI.sel=null;refreshPanel()">Unequip</button></div>`; }
+    if(UI.sel.eq){ const it = P.eq[UI.sel.eq]; if(it) det = itemCard(it) + stonePick(UI.sel) + `<div class="row" style="margin-top:8px"><button class="btn" onclick="unequip('${UI.sel.eq}');UI.sel=null;refreshPanel()">Unequip</button>${lockBtn(it, `lockItem(G.P.eq['${UI.sel.eq}'])`)}</div>`; }
     else if(isStone(P.inv[UI.sel.inv])) det = stoneCard(P.inv[UI.sel.inv]) + stoneSetRow(UI.sel.inv) + `<div class="row" style="margin-top:8px">${giveBtn(UI.sel.inv)}<button class="btn red" onclick="dropInv(${UI.sel.inv});UI.sel=null;refreshPanel()">Drop</button></div>`;
     else { const it = P.inv[UI.sel.inv]; if(it && it.pet && typeof petGearDet === 'function') det = petGearDet(UI.sel.inv); else if(it){ const why = equipBlock(it), tgt = eqTarget(it, P), cur = tgt && P.eq[tgt];
-      det = itemCard(it) + stonePick(UI.sel) + (cur && !why && !fl ? `<div class="sub" style="margin-top:6px">${eqPlaces(it, P).length > 1 ? `Would replace your ${EQ_NAMES[tgt].toLowerCase()} (the weaker one):` : 'Currently equipped:'}</div>` + itemCard(cur) : '') + (why ? `<div class="bad" style="margin-top:6px;color:#ff7a7a">${esc(why)}</div>` : '') + `<div class="row" style="margin-top:8px">${!why ? `<button class="btn gold" onclick="equipItem(${UI.sel.inv});UI.sel=null;refreshPanel()">Equip</button>` : ''}${giveBtn(UI.sel.inv)}<button class="btn red" onclick="dropInv(${UI.sel.inv});UI.sel=null;refreshPanel()">Drop</button></div>`; } }
+      det = itemCard(it) + (why ? '' : gearSkillGain(it, tgt)) + stonePick(UI.sel) + (cur && !why && !fl ? `<div class="sub" style="margin-top:6px">${eqPlaces(it, P).length > 1 ? `Would replace your ${EQ_NAMES[tgt].toLowerCase()} (the weaker one):` : 'Currently equipped:'}</div>` + itemCard(cur) : '') + (why ? `<div class="bad" style="margin-top:6px;color:#ff7a7a">${esc(why)}</div>` : '') + `<div class="row" style="margin-top:8px">${!why ? `<button class="btn gold" onclick="equipItem(${UI.sel.inv});UI.sel=null;refreshPanel()">Equip</button>` : ''}${giveBtn(UI.sel.inv)}${lockBtn(it, `lockItem(G.P.inv[${UI.sel.inv}])`)}${it.lock ? '' : `<button class="btn red" onclick="dropInv(${UI.sel.inv});UI.sel=null;refreshPanel()">Drop</button>`}</div>`; } }
   }
   if(UI.dndMsg && !fl){ det = `<div class="bad" style="color:#ff7a7a;margin-bottom:4px">${esc(UI.dndMsg)}</div>` + det; UI.dndMsg = null; }
   return det;
@@ -9710,23 +9819,56 @@ addEventListener('pointerdown', e => {
 }, true);
 for(const t of ['pointerup', 'pointercancel']) addEventListener(t, e => statHoldStop('m' + e.pointerId), true);
 addEventListener('blur', () => { for(const k in STAT_HOLD) if(k[0] === 'm') statHoldStop(k); });
-// a skill's numbers at rank r (gear's +skills added), with its twist (side 'a' or 'b'; by default the one the hero picked)
-function skillNumbers(sk, r, side){
-  const P = G.P, rr = r + P.d.powers.allskills, s = 1 + 0.22*(rr - 1), avg = P.d.avg, cd = skillCdFor(sk, rr).toFixed(1);
+// Live skill numbers (2026-12-11, Mathis "do all", the game researcher's idea): what a skill really does with the gear, stats, roots and
+// buffs on the hero right now, the same sums useSkill and hitMonster make: the weapon's min-max x P.d.mult x the skill's own multiple x its
+// rank, with hitMonster's +-8% spread; crits at P.d.crit for P.d.critMult; cooldown with cooldown reduction; mana with the roots. side: the
+// twist ('a' or 'b'; by default the one picked). P: any hero (the item card works it out for a hero wearing a piece they hold: gearSkillGain)
+function skillCalc(sk, r, side, P = G.P){
+  const d = P.d, rr = r + (d.powers.allskills || 0), s = 1 + 0.22*(rr - 1), avg = d.avg;
   const tw = side !== undefined ? side : r >= 6 && P.twists ? P.twists[sk.id] || null : null, A = tw === 'a', B = tw === 'b';
-  const m = {bash:[1.9, 'damage, stuns ' + (1.2 + 0.1*rr).toFixed(1) + 's' + (A ? `, a shockwave ahead hits for ~${Math.round(avg*1.2*s)}` : B ? ', then 30% less damage taken for 4s' : '')],
-    charge:[2.0, 'holy damage (x1.5 to the undead, x1.25 to the Malformed)' + (A ? `, holy ground burns ~${Math.round(avg*0.6*s)} a second for 3s` : B ? ', heals 3% life per enemy struck (up to 5)' : '')],
-    whirl:[0.72, A ? 'damage per spin (12 spins), at full speed' : 'damage per spin (8 spins)' + (B ? ', drags enemies in' : '')],
-    cry:[0, `+${Math.round((0.3 + 0.06*rr)*100)}% damage, +${25 + 8*rr} armor for ${A ? 14 : 8}s` + (B ? ', enemies near hit 30% softer for 8s' : '')],
-    fireball:[2.2, 'damage + burning' + (A ? ' (a bigger blast, burns 6s)' : B ? ', seeks enemies' : '')],
-    nova:[1.3, `damage, freezes ${(2 + 0.15*rr).toFixed(1)}s` + (A ? ', the frozen who die shatter' : B ? ', icy ground slows 4s' : '')],
-    blink:[1.0, 'blast damage' + (A ? ', a second blink within 4s' : B ? `, an image draws enemies 3s then bursts for ~${Math.round(avg*1.6*s)}` : '')],
-    meteor:A ? [2.4, 'damage each (3 meteors) + burning ground'] : B ? [6, 'damage, stuns 1.5s + burning ground'] : [5, 'damage + burning ground'],
-    fan:[0.95, 'damage per knife (14 knives)' + (A ? ', they poison' : B ? `, then 14 more for ~${Math.round(avg*0.6*s)}` : '')],
-    step:[2.2, 'guaranteed critical' + (A ? ', then vanish 2s and crit again' : B ? ', the target takes 30% more damage 5s' : '')],
-    venom:[0.5, 'poison per second per hit' + (A ? ', it spreads when they die' : B ? ', heals you 15% of it' : '')],
-    blossom:[0.45, 'damage per hit (18 hits)' + (A ? ', every hit bleeds' : B ? `, then 16 knives of ~${Math.round(avg*0.95*s)}` : '')]}[sk.id];
-  return `${m[0] ? `~${Math.round(avg*m[0]*s)} ` : ''}${m[1]} · ${cd}s cooldown · ${manaCost(sk, P, r)} mana`;
+  // [multiple, hits, what one hit is, what else it does]
+  const m = {bash:[1.9*(d.powers.bulwark ? 1.5 : 1), 1, 'damage', 'stuns ' + (1.2 + 0.1*rr + (d.powers.bulwark ? 1 : 0)).toFixed(1) + 's' + (A ? `, a shockwave ahead hits for ~${Math.round(avg*1.2*s)}` : B ? ', then 30% less damage taken for 4s' : '')],
+    charge:[2.0, 1, 'holy damage', 'x1.5 to the undead, x1.25 to the Malformed' + (A ? `, holy ground burns ~${Math.round(avg*0.6*s)} a second for 3s` : B ? ', heals 3% life per enemy struck (up to 5)' : '')],
+    whirl:[0.72, A ? 12 : 8, 'damage per spin', A ? 'at full speed' : B ? 'drags enemies in' : ''],
+    cry:[0, 0, '', `+${Math.round((0.3 + 0.06*rr)*100)}% damage, +${25 + 8*rr} armor for ${A ? 14 : 8}s` + (B ? ', enemies near hit 30% softer for 8s' : '')],
+    fireball:[2.2, 1, 'damage', `burns ~${Math.round(avg*0.35*s)} a second for ${A ? 6 : 3}s` + (A ? ', a bigger blast' : B ? ', seeks enemies' : '') + (d.powers.pyre ? `, ${d.gp.pyre ? 4 : 2} more flames of ~${Math.round(avg*1.1*s)}` : '')],
+    nova:[1.3, 1, 'damage', `freezes ${(2 + 0.15*rr).toFixed(1)}s` + (A ? ', the frozen who die shatter' : B ? ', icy ground slows 4s' : '')],
+    blink:[1.0, 1, 'blast damage', A ? 'a second blink within 4s' : B ? `an image draws enemies 3s then bursts for ~${Math.round(avg*1.6*s)}` : ''],
+    meteor:A ? [2.4, 3, 'damage per meteor', `burning ground ~${Math.round(avg*0.35*s)} a second`] : [B ? 6 : 5, 1, 'damage', `burning ground ~${Math.round(avg*0.6*s)} a second` + (B ? ', stuns 1.5s' : '')],
+    fan:[0.95, 14, 'damage per knife', A ? `they poison ~${Math.round(avg*0.5*s)} a second` : B ? `then 14 more of ~${Math.round(avg*0.6*s)}` : ''],
+    step:[2.2, d.powers.phantom ? (d.gp.phantom ? 3 : 2) : 1, 'critical damage', 'always a critical' + (A ? ', then vanish 2s and crit again' : B ? ', the target takes 30% more damage 5s' : '')],
+    venom:[0, 0, '', `your hits poison ~${Math.round(avg*0.5*s)} a second, +25% attack speed for ${d.powers.venomlord ? 16 : 8}s` + (A ? ', it spreads when they die' : B ? ', heals you 15% of it' : '')],
+    blossom:[0.45, 18, 'damage per hit', A ? `every hit bleeds ~${Math.round(avg*0.1*s)} a second` : B ? `then 16 knives of ~${Math.round(avg*0.95*s)}` : '']}[sk.id] || [0, 0, '', ''];
+  const k = d.mult*m[0]*s, always = sk.id === 'step';
+  const lo = Math.max(1, Math.round(d.min*k*0.92)), hi = Math.max(1, Math.round(d.max*k*1.08));
+  const cd = sk.cd*(1 - 0.035*(Math.max(1, rr) - 1))*(1 - d.cdr);
+  return {lo, hi, hits:m[1], what:m[2], more:m[3], crit:always ? 1 : d.crit, cm:d.critMult, always, cd, mana:manaCost(sk, P, r)};
+}
+const fmtN = n => n >= 10000 ? (n/1000).toFixed(n >= 100000 ? 0 : 1) + 'k' : String(n);
+function skillNumbers(sk, r, side, P = G.P){
+  const c = skillCalc(sk, r, side, P), parts = [];
+  if(c.hi){ const cl = Math.round(c.lo*c.cm), ch = Math.round(c.hi*c.cm);
+    parts.push(c.always ? `<b class="skv">${fmtN(cl)}-${fmtN(ch)}</b> ${c.what}${c.hits > 1 ? ` x${c.hits}` : ''}`
+      : `<b class="skv">${fmtN(c.lo)}-${fmtN(c.hi)}</b> ${c.what}${c.hits > 1 ? ` x${c.hits} <span class="skt">(${fmtN(c.lo*c.hits)}-${fmtN(c.hi*c.hits)})</span>` : ''}`);
+    if(!c.always) parts.push(`crits ${Math.round(c.crit*100)}% for ${fmtN(cl)}-${fmtN(ch)}`); }
+  if(c.more) parts.push(c.more);
+  parts.push(`${c.cd.toFixed(1)}s cooldown`, `${c.mana} mana`);
+  return parts.join(' · ');
+}
+// a skill's numbers in one figure, to compare gear: its average damage per cast, crits counted in
+function skillAvgHit(sk, r, P = G.P){ const c = skillCalc(sk, r, undefined, P); return (c.lo + c.hi)/2*Math.max(1, c.hits)*(1 + c.crit*(c.cm - 1)); }
+// the item card in the bag: what wearing this piece (in the place eqTarget would put it) does to the hero's skills, worked out on a copy of
+// the hero (derive never toasts for a copy: no _setTier, no _stoneN). Only the learned skills on the bar; nothing if nothing changes
+function gearSkillGain(it, place, P = G.P){
+  if(!it || !it.slot || it.pet || equipBlock(it)) return '';
+  const tgt = place || eqTarget(it, P); if(!tgt) return '';
+  const Q = {...P, eq:{...P.eq, [tgt]:it}, buffs:(P.buffs || []).slice(), hp:P.hp, mp:P.mp}; delete Q._setTier; delete Q._stoneN;
+  try{ derive(Q); }catch(e){ return ''; }
+  const ids = cleanSlots(P).filter(id => id && id !== 'ult'), rows = [];
+  for(const id of ids){ const sk = slotSkill(P, id), r = P.skills[id] || 0; if(!sk || !r || !skillCalc(sk, r, undefined, P).hi) continue;
+    const a = skillAvgHit(sk, r, P), b = skillAvgHit(sk, r, Q), pc = a ? Math.round((b/a - 1)*100) : 0;
+    if(pc) rows.push(`<span style="color:${pc > 0 ? '#a7f070' : '#ff7a7a'}">${esc(sk.name)} ${pc > 0 ? '+' : ''}${pc}%</span>`); }
+  return rows.length ? `<div class="sub skgain" style="margin-top:6px">Your skills with it: ${rows.join(' · ')}</div>` : '';
 }
 function slotKeys(){ return (coop() && G.heroes.indexOf(G.P) === 1) || p1PadMode() ? PAD_GLYPH : [1, 2, 3, 4, 5].map(n => bindKey('s' + n)); }
 function pickSlot(id, n){ UI.armSlot = null; if(setSlot(id, n)) sfx('pickup'); refreshPanel(); }
@@ -9775,7 +9917,7 @@ function renderJournal(){
   return panelShell('Journal', h);
 }
 function renderMenu(){
-  return panelShell('Paused', `<div class="mbtns" style="width:100%"><button class="btn" onclick="closePanel()">Resume</button>${VO.num ? `<button class="btn" onclick="voStop();refreshPanel()">Stop Narration</button>` : ''}<button class="btn" onclick="saveGame();toast('Game saved.','#a7f070');closePanel()">Save Game</button><button class="btn" onclick="UI.panel='saves';refreshPanel()">Load Game</button>${typeof coopMenuBtn === 'function' ? coopMenuBtn() : ''}<button class="btn" onclick="UI.panel='settings';refreshPanel()">Settings</button>${CHEAT ? `<button class="btn" onclick="UI.panel='cheats';refreshPanel()">Cheats</button>` : ''}<button class="btn" onclick="UI.panel='help';UI.helpTab=null;refreshPanel()">Help &amp; FAQ</button><button class="btn" onclick="openReport()">Report a Bug / Share an Idea</button><button class="btn red" onclick="quitToMenu()">Save & Quit to Main Menu</button></div>`);
+  return panelShell('Paused', `<div class="mbtns" style="width:100%"><button class="btn" onclick="closePanel()">Resume</button>${VO.num ? `<button class="btn" onclick="voStop();refreshPanel()">Stop Narration</button>` : ''}<button class="btn" onclick="saveGame();toast('Game saved.','#a7f070');closePanel()">Save Game</button><button class="btn" onclick="UI.panel='saves';refreshPanel()">Load Game</button>${typeof coopMenuBtn === 'function' ? coopMenuBtn() : ''}<button class="btn" onclick="UI.panel='settings';refreshPanel()">Settings</button>${typeof renderAchieve === 'function' ? `<button class="btn" onclick="UI.panel='achieve';refreshPanel()">Achievements</button>` : ''}${CHEAT ? `<button class="btn" onclick="UI.panel='cheats';refreshPanel()">Cheats</button>` : ''}<button class="btn" onclick="UI.panel='help';UI.helpTab=null;refreshPanel()">Help &amp; FAQ</button><button class="btn" onclick="openReport()">Report a Bug / Share an Idea</button><button class="btn red" onclick="quitToMenu()">Save & Quit to Main Menu</button></div>`);
 }
 function slotSummary(d){ const P = d.P, un = P.unlocked || {}; const top = un.malformed ? 'malformed' : un.nightmare ? 'nightmare' : 'breeze'; return `Lv ${P.lvl} ${CLASSES[P.cls].name} · <span style="color:${DIFFS[top].color}">${DIFFS[top].name}</span> · Depth ${Math.min(10, (P.done || 0) + 1)}`; }
 function renderSaves(){
@@ -9784,9 +9926,9 @@ function renderSaves(){
   return panelShell('Load Hero', h + '</div>');
 }
 function renderSettings(){
-  return panelShell('Settings', `${setRows('game')}${gfxRow('refreshPanel()')}${shadeRow('refreshPanel()')}${gdRow('refreshPanel()')}${typeof guideRow === 'function' ? guideRow('refreshPanel()') : ''}${shakeRow('refreshPanel()')}${zoomRow()}${uiRow()}${hudRow()}${padGuideRow('refreshPanel()')}<div>Music volume</div><input type="range" min="0" max="100" value="${Math.round(AU.musicVol*100)}" oninput="setVolumes(this.value/100, AU.sfxVol);saveSettings()"><div style="margin-top:10px">Sound effects volume</div><input type="range" min="0" max="100" value="${Math.round(AU.sfxVol*100)}" oninput="setVolumes(AU.musicVol, this.value/100);saveSettings();sfx('hit')"><div style="margin-top:10px">Narration volume</div><input type="range" min="0" max="100" value="${Math.round(VO.vol*100)}" oninput="setVoiceVol(this.value/100);saveSettings()"><div class="row" style="margin-top:14px"><button class="btn" onclick="UI.panel=G.state==='play'?'menu':null;if(UI.panel)refreshPanel();else closePanel()">Back</button></div>`);
+  return panelShell('Settings', `${setRows('game')}${gfxRow('refreshPanel()')}${shadeRow('refreshPanel()')}${gdRow('refreshPanel()')}${typeof guideRow === 'function' ? guideRow('refreshPanel()') : ''}${shakeRow('refreshPanel()')}${lootRow()}${cbRow()}${zoomRow()}${uiRow()}${hudRow()}${padGuideRow('refreshPanel()')}<div>Music volume</div><input type="range" min="0" max="100" value="${Math.round(AU.musicVol*100)}" oninput="setVolumes(this.value/100, AU.sfxVol);saveSettings()"><div style="margin-top:10px">Sound effects volume</div><input type="range" min="0" max="100" value="${Math.round(AU.sfxVol*100)}" oninput="setVolumes(AU.musicVol, this.value/100);saveSettings();sfx('hit')"><div style="margin-top:10px">Narration volume</div><input type="range" min="0" max="100" value="${Math.round(VO.vol*100)}" oninput="setVoiceVol(this.value/100);saveSettings()"><div class="row" style="margin-top:14px"><button class="btn" onclick="UI.panel=G.state==='play'?'menu':null;if(UI.panel)refreshPanel();else closePanel()">Back</button></div>`);
 }
-function saveSettings(){ stSet('md_settings', JSON.stringify({m:AU.musicVol, s:AU.sfxVol, v:VO.vol, mini:UI.miniOn, gq:GFX.q, us:GFX.uis, sh:GFX.sh, cz:GFX.cz, ms:UI.mapShow, ma:UI.mapAlpha, mo:UI.mapOver, mz:UI.mapZoom, kb:BIND, tr:UI.trailerOn, pg:UI.padGuide !== false, gd:UI.gdOff !== true, sk:UI.shakeOff !== true})); }
+function saveSettings(){ stSet('md_settings', JSON.stringify({m:AU.musicVol, s:AU.sfxVol, v:VO.vol, mini:UI.miniOn, gq:GFX.q, us:GFX.uis, sh:GFX.sh, cz:GFX.cz, ms:UI.mapShow, ma:UI.mapAlpha, mo:UI.mapOver, mz:UI.mapZoom, kb:BIND, tr:UI.trailerOn, pg:UI.padGuide !== false, gd:UI.gdOff !== true, sk:UI.shakeOff !== true, lf:UI.lootF || 0, cb:!!UI.cb})); }
 // Interface size: 70% to 130% (past that the phone's controls run out of room); the label follows the slider, the size changes when it is let go (on a PC the menus resize with it)
 function uiRow(){ const p = Math.round((GFX.uis || 1)*100);
   return `<div style="margin-top:10px">Interface size <span class="sub">(${p}%)</span><div class="sub" style="font-size:14px">${isTouch ? 'The buttons, skills, potions and flasks' : 'The bars, buttons and menus'}</div></div><input type="range" min="70" max="130" step="5" value="${p}" oninput="this.previousElementSibling.querySelector('.sub').textContent='('+this.value+'%)'" onchange="setUISize(this.value/100)">`; }
@@ -9812,11 +9954,16 @@ function shadeRow(after){ if(GFX.touch) return '';   // a phone's lighting follo
 // Character shadows (Godot-style light, render.js GD): each hero, townsperson and creature casts one soft shadow from the nearest lamp,
 // torch or the sun, and heroes catch that light on one side. Off on Battery saver whatever this says.
 function shakeRow(after){ const on = UI.shakeOff !== true; return `<div class="row" style="justify-content:space-between;margin:10px 0"><span>Screen shake<div class="sub" style="font-size:14px">The screen shakes when big skills, blasts and bosses hit</div></span><button class="btn sm" onclick="UI.shakeOff=UI.shakeOff!==true;saveSettings();${after}">${on ? 'On' : 'Off'}</button></div>`; }
+// Loot filter (2026-12-11): which gear drops show on the ground (core.js lootHid). Gold, potions, Carbon and stones always show.
+const LOOT_F = [['All', 'Every piece of gear that drops'], ['Grand+', 'Typical gear is hidden: Grand, Heroic and Godly show'], ['Heroic+', 'Only Heroic and Godly gear shows']];
+function lootRow(){ const f = UI.lootF || 0; return `<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><span>Loot filter</span><span class="row" style="gap:4px">${LOOT_F.map(([n], i) => `<button class="btn sm${f === i ? ' gold' : ''}" onclick="UI.lootF=${i};saveSettings();UI.dirty=true;refreshPanel()">${n}</button>`).join('')}</span></div><div class="sub" style="font-size:14px">${LOOT_F[f][1]}. Gold, potions, Carbon and stones always show</div></div>`; }
+function cbRow(){ return `<div class="row" style="justify-content:space-between;margin:10px 0"><span>Colourblind mode<div class="sub" style="font-size:14px">A shape for each tier on items, names and loot beams: ${RARITY.map(r => `<span style="color:${r.color}">${CB_MARK[r.id]}</span> ${r.name}`).join(' · ')}</div></span><button class="btn sm" onclick="UI.cb=!UI.cb;saveSettings();UI.dirty=true;uiDirty();refreshPanel()">${UI.cb ? 'On' : 'Off'}</button></div>`; }
 function gdRow(after){ const on = UI.gdOff !== true; return `<div class="row" style="justify-content:space-between;margin:10px 0"><span>Character shadows<div class="sub" style="font-size:14px">${GFX.q > 0 ? 'Shadows from lamps, torches and the sun, and light on the hero\'s side' : 'Off on Battery saver'}</div></span><button class="btn sm" ${GFX.q > 0 ? '' : 'disabled'} onclick="UI.gdOff=UI.gdOff!==true;saveSettings();${after}">${on ? 'On' : 'Off'}</button></div>`; }
 function setShade(v){ GFX.sh = v; SHADE.cap = 2; SHADE.hold = 240; SHADE.seen = SHADE.slow = 0; saveSettings(); UI.dirty = true; }
 function loadSettings(){ try{ const s = JSON.parse(stGet('md_settings')); if(s){ AU.musicVol = s.m; AU.sfxVol = s.s; if(s.v != null) VO.vol = s.v; if(s.mini !== undefined) UI.miniOn = s.mini;
-    if(s.ms) UI.mapShow = s.ms; if(s.ma != null) UI.mapAlpha = s.ma; if(s.mo != null) UI.mapOver = s.mo; if(s.mz != null) UI.mapZoom = s.mz; if(s.tr != null) UI.trailerOn = s.tr; if(s.pg != null) UI.padGuide = !!s.pg; if(s.gd != null) UI.gdOff = !s.gd; if(s.sk != null) UI.shakeOff = !s.sk;
+    if(s.ms) UI.mapShow = s.ms; if(s.ma != null) UI.mapAlpha = s.ma; if(s.mo != null) UI.mapOver = s.mo; if(s.mz != null) UI.mapZoom = s.mz; if(s.tr != null) UI.trailerOn = s.tr; if(s.pg != null) UI.padGuide = !!s.pg; if(s.gd != null) UI.gdOff = !s.gd; if(s.sk != null) UI.shakeOff = !s.sk; if(s.lf != null) UI.lootF = clamp(+s.lf || 0, 0, 2); if(s.cb != null) UI.cb = !!s.cb;
     if(s.kb) for(const a in BIND_DEFAULT) if(Array.isArray(s.kb[a])) BIND[a] = [s.kb[a][0] || null, s.kb[a][1] || null];
+    if(s.kb && !s.kb.swap && Object.keys(s.kb).some(a => Array.isArray(s.kb[a]) && s.kb[a].includes('x'))) BIND.swap = [null, null];   // gear sets' X (2026-12-11): not if a key of theirs is on X already
     if(s.us) GFX.uis = clamp(+s.us || 1, 0.7, 1.3);
     if(s.cz && +s.cz !== GFX.cz){ GFX.cz = clamp(+s.cz || 1, 1, 2); resize(); }
     if(s.sh != null && SH_URL == null) GFX.sh = clamp(+s.sh || 0, 0, 2);
@@ -9945,11 +10092,11 @@ function gearPicker(includeEq, filter, sellable = false){
 }
 // selling in bulk at the forge: everything, or one tier. Upgraded (+) items are never sold in bulk. The first press asks, the second sells.
 const SELL_SETS = [['all', 'Sell all'], ['typical', 'All Typical'], ['grand', 'All Grand'], ['heroic', 'All Heroic']];
-function bulkList(kind){ return G.P.inv.map((it, i) => [it, i]).filter(([it]) => it && it.slot && !it.stone && !it.plus && it.rarity !== 'godly' && (kind === 'all' || it.rarity === kind)); }   // Godly pieces are only ever sold one at a time
+function bulkList(kind){ return G.P.inv.map((it, i) => [it, i]).filter(([it]) => it && it.slot && !it.stone && !it.plus && !it.lock && it.rarity !== 'godly' && (kind === 'all' || it.rarity === kind)); }   // Godly pieces are only ever sold one at a time
 function sellBulk(kind){
   const P = G.P, L = bulkList(kind); if(!L.length) return;
   if(UI.sellAsk !== kind){ UI.sellAsk = kind; sfx('click'); refreshPanel(); setTimeout(() => { if(UI.sellAsk === kind){ UI.sellAsk = null; if(UI.panel === 'shop') refreshPanel(); } }, 4000); return; }
-  UI.sellAsk = null; let g = 0; for(const [it, i] of L){ g += Math.round(itemValue(it)*0.4); P.inv[i] = null; }
+  UI.sellAsk = null; let g = 0; for(const [it, i] of L){ const v = Math.round(itemValue(it)*0.4); g += v; P.inv[i] = null; bbAdd(it, v, P); }
   P.gold += g; sfx('coin'); toast(`Sold ${L.length} item${L.length > 1 ? 's' : ''} for ${g} gold.`, '#ffcd75'); UI.sel = null; autoSort(P); refreshPanel();
 }
 // Karmara's tabs, on her shop and on the Imbue page alike (the Imbue page is its own panel, so a tab there goes back to the shop)
@@ -9964,7 +10111,7 @@ function salvageValue(it){ return it ? salvageBase(it) + salvageBack(it) : 0; }
 function salvageSoft(it){ return ['helm', 'chest', 'gloves', 'boots'].includes(it.slot) && it.cls && CLASSES[it.cls].armor !== 'heavy'; }
 const STONE_KEEP = 'Its Aranyan Stone comes out first and goes to your bag (or to your feet, if the bag is full).';   // Karmara never buys or breaks a stone (2026-11-28: it comes out by itself)
 function salvageItem(i){
-  const P = G.P, it = P.inv[i]; if(!it || !it.slot) return;
+  const P = G.P, it = P.inv[i]; if(!it || !it.slot) return; if(it.lock){ lockedMsg(); return; }
   if((it.rarity === 'heroic' || it.rarity === 'godly') && UI.salvAsk !== it.id){ UI.salvAsk = it.id; sfx('click'); refreshPanel(); return; }   // Heroic and Godly: tap twice
   const n = salvageValue(it); UI.salvAsk = null; P.inv[i] = null; P.carbon += n; UI.sel = null; const back = stoneOut(it);
   sfx(salvageSoft(it) ? 'salvage_rip' : 'salvage_break'); toast(`${itemName(it)} broken down: +${n} Carbon.${back}`, '#c3cad8');
@@ -9975,15 +10122,16 @@ function renderShop(){
   let h = `${karmaraTabs(tab)}${moneyRow()}`;
   const sel = refItem(UI.sel); let foot = '';
   if(tab === 'buy'){
-    h += '<div class="list">'; G.shop.forEach((it, i) => { if(!it) return; h += `<button class="li${UI.sel && UI.sel.shop === i ? ' sel' : ''}" onclick="selShop(${i})"><img src="${itemIcon(it)}"><div style="flex:1"><div style="color:${rarColor(it)}">${esc(itemName(it))}</div><div class="sub" style="font-size:15px">${SLOT_NAMES[it.slot]}${it.slot === 'weapon' ? ` · ${itMin(it)}–${itMax(it)} dmg` : it.armor ? ` · ${itArmor(it)} armor` : ''} · Lv ${it.req}</div></div><div style="color:var(--gold)">${it.price}g</div></button>`; }); h += '</div>';
+    h += '<div class="list">'; G.shop.forEach((it, i) => { if(!it) return; h += `<button class="li${UI.sel && UI.sel.shop === i ? ' sel' : ''}" onclick="selShop(${i})"><img src="${itemIcon(it)}"><div style="flex:1"><div style="color:${rarColor(it)}">${cbMark(it) ? cbMark(it) + ' ' : ''}${esc(itemName(it))}</div><div class="sub" style="font-size:15px">${SLOT_NAMES[it.slot]}${it.slot === 'weapon' ? ` · ${itMin(it)}–${itMax(it)} dmg` : it.armor ? ` · ${itArmor(it)} armor` : ''} · Lv ${it.req}</div></div><div style="color:var(--gold)">${it.price}g</div></button>`; }); h += '</div>';
     if(UI.sel && UI.sel.shop !== undefined && G.shop[UI.sel.shop]){ const it = G.shop[UI.sel.shop]; foot += itemCard(it, 'shop') + `<div class="row" style="margin-top:8px"><button class="btn gold" onclick="buyShop(${UI.sel.shop})" ${P.gold < it.price ? 'disabled' : ''}>Buy for ${it.price}g</button></div>`; }
   } else if(tab === 'sell'){
     const sets = SELL_SETS.map(([k, label]) => { const L = bulkList(k), g = L.reduce((t, [it]) => t + Math.round(itemValue(it)*0.4), 0), ask = UI.sellAsk === k;
       return `<button class="btn sm${ask ? ' gold' : ''}" ${L.length ? '' : 'disabled'} style="${ask || k === 'all' ? '' : `color:${rarityDef(k).color}`}" onclick="sellBulk('${k}')">${ask ? `Sell ${L.length} for ${g}g?` : `${label} (${L.length})`}</button>`; }).join('');
-    h += gearPicker(false, it => !!it.slot, true) + `<div class="sub" style="margin-top:8px">${isTouch ? '' : 'Right-click an item to sell it at once. '}Upgraded (+) items and pieces holding a stone are only sold one at a time.</div><div class="row" style="margin-top:4px;flex-wrap:wrap;gap:6px">${sets}</div>`;
-    if(UI.sel && UI.sel.inv !== undefined && sel){ foot += itemCard(sel) + (isStone(sel.stone) ? `<div class="sub" style="margin-top:6px;color:#ffcd75">${STONE_KEEP}</div>` : '') + `<div class="row" style="margin-top:8px"><button class="btn gold" onclick="sellInv(${UI.sel.inv});UI.sel=null;refreshPanel()">Sell for ${Math.round(itemValue(sel)*0.4)}g</button></div>`; }
+    h += gearPicker(false, it => !!it.slot, true) + `<div class="sub" style="margin-top:8px">${isTouch ? '' : 'Right-click an item to sell it at once. '}Upgraded (+) items and pieces holding a stone are only sold one at a time. Locked ones are never sold.</div><div class="row" style="margin-top:4px;flex-wrap:wrap;gap:6px">${sets}</div>` + bbRow();
+    if(UI.sel && UI.sel.inv !== undefined && sel){ foot += itemCard(sel) + (isStone(sel.stone) ? `<div class="sub" style="margin-top:6px;color:#ffcd75">${STONE_KEEP}</div>` : '') + `<div class="row" style="margin-top:8px">${sel.lock ? '' : `<button class="btn gold" onclick="sellInv(${UI.sel.inv});UI.sel=null;refreshPanel()">Sell for ${Math.round(itemValue(sel)*0.4)}g</button>`}${lockBtn(sel, `lockItem(G.P.inv[${UI.sel.inv}])`)}</div>`; }
+    else if(UI.sel && UI.sel.bb !== undefined && P.bb && P.bb[UI.sel.bb]){ const e = P.bb[UI.sel.bb]; foot += itemCard(e.it, 'nosell') + `<div class="row" style="margin-top:8px"><button class="btn gold" onclick="bbBuy(${UI.sel.bb});refreshPanel()" ${P.gold < e.g ? 'disabled' : ''}>Buy back for ${e.g}g</button></div>`; }
   } else if(tab === 'repair'){
-    let cost = 0, list = ''; [...EQ_SLOTS.map(s => P.eq[s]), ...P.inv].filter(Boolean).forEach(it => { const c = repairCost(it); if(c > 0){ cost += c; list += `<div class="stat"><span style="color:${rarColor(it)}">${esc(itemName(it))}</span><span class="sub">${it.dur}/${it.maxDur} · ${c}g</span></div>`; } });
+    let cost = 0, list = ''; [...EQ_SLOTS.map(s => P.eq[s]), ...P.inv, ...altGear(P)].filter(Boolean).forEach(it => { const c = repairCost(it); if(c > 0){ cost += c; list += `<div class="stat"><span style="color:${rarColor(it)}">${esc(itemName(it))}</span><span class="sub">${it.dur}/${it.maxDur} · ${c}g</span></div>`; } });
     h += list || '<div class="card sub">"Your gear\'s in good shape. For now."</div>';
     if(cost) h += `<div class="row" style="margin-top:10px"><button class="btn gold" onclick="repairAll()" ${P.gold < cost ? 'disabled' : ''}>Repair all for ${cost}g</button></div>`;
   } else if(tab === 'upgrade'){
@@ -10007,7 +10155,7 @@ function renderShop(){
     h += `<div class="sub" style="margin-bottom:6px">"Something you'll never wear? Hand it here. I'll break it down to the Carbon in it."</div>`;
     h += gearPicker(false, it => !!it.slot);
     if(sel && UI.sel.inv !== undefined){ const n = salvageValue(sel), big = sel.rarity === 'heroic' || sel.rarity === 'godly', ask = UI.salvAsk === sel.id;
-      foot += itemCard(sel, 'nosell') + `<div class="card" style="margin-top:6px">Salvage for <b style="color:#c3cad8">${n} Carbon</b>. The item is destroyed.${isStone(sel.stone) ? `<div class="sub" style="font-size:15px;color:#ffcd75">${STONE_KEEP}</div>` : ''}${salvageBack(sel) ? `<div class="sub" style="font-size:15px">${salvageBase(sel)} for the piece + ${salvageBack(sel)} back from the ${upgradeSpent(sel)} Carbon spent upgrading it</div>` : ''}</div><div class="row" style="margin-top:8px"><button class="btn gold" onclick="salvageItem(${UI.sel.inv})">${big && !ask ? `Salvage this ${rarityDef(sel.rarity).name} piece` : big ? 'Yes, break it down' : 'Salvage'}</button></div>${big && ask ? '<div class="sub" style="margin-top:4px;color:#ff7a7a">Tap again to confirm. This cannot be undone.</div>' : ''}`; }
+      foot += itemCard(sel, 'nosell') + `<div class="card" style="margin-top:6px">Salvage for <b style="color:#c3cad8">${n} Carbon</b>. The item is destroyed.${isStone(sel.stone) ? `<div class="sub" style="font-size:15px;color:#ffcd75">${STONE_KEEP}</div>` : ''}${salvageBack(sel) ? `<div class="sub" style="font-size:15px">${salvageBase(sel)} for the piece + ${salvageBack(sel)} back from the ${upgradeSpent(sel)} Carbon spent upgrading it</div>` : ''}</div><div class="row" style="margin-top:8px">${sel.lock ? '' : `<button class="btn gold" onclick="salvageItem(${UI.sel.inv})">${big && !ask ? `Salvage this ${rarityDef(sel.rarity).name} piece` : big ? 'Yes, break it down' : 'Salvage'}</button>`}${lockBtn(sel, `lockItem(G.P.inv[${UI.sel.inv}])`)}</div>${big && ask ? '<div class="sub" style="margin-top:4px;color:#ff7a7a">Tap again to confirm. This cannot be undone.</div>' : ''}`; }
   } else if(tab === 'reforge'){
     h += `<div class="sub" style="margin-bottom:6px">"Found something made for another kind of fighter? Give me Carbon and gold and I'll beat it into a new shape. Stats and upgrades stay."</div>`;
     h += gearPicker(false, it => !!it.cls);
@@ -10022,9 +10170,13 @@ function renderShop(){
   if(floatDet()){ popSet(foot); return panelShell('Karmara\'s Forge', h); }
   return panelShell('Karmara\'s Forge', h, foot, true);
 }
+// Buyback: the last 10 sold, newest first, on the Sell tab (core.js bbAdd / bbBuy)
+function bbRow(){ const L = G.P.bb || []; if(!L.length) return '';
+  return `<div class="sub" style="margin:10px 0 4px">Buy back <span style="font-size:15px">· your last ${L.length === 1 ? 'sale' : L.length + ' sales'}, for what Karmara paid</span></div><div class="grid bbgrid">${L.map((e, j) => cellHTML(e.it, UI.sel && UI.sel.bb === j, `selBB(${j})`)).join('')}</div>`; }
+function selBB(j){ if(floatDet() && UI.sel && UI.sel.bb === j){ popClose(); return; } UI.sel = {bb:j}; UI.sellAsk = null; refreshPanel(); }
 function selShop(i){ if(floatDet() && UI.sel && UI.sel.shop === i){ popClose(); return; } UI.sel = {shop:i}; refreshPanel(); }
 function buyShop(i){ const P = G.P, it = G.shop[i]; if(!it || P.gold < it.price) return; const slot = P.inv.indexOf(null); if(slot < 0){ toast('Your inventory is full.', '#e43b44'); return; } P.gold -= it.price; delete it.price; P.inv[slot] = it; G.shop[i] = null; sfx('coin'); UI.sel = null; autoSort(P); refreshPanel(); }
-function sellJunk(){ const P = G.P; let n = 0, g = 0; P.inv.forEach((it, i) => { if(it && it.slot && !it.stone && it.rarity === 'typical' && !it.plus){ g += Math.round(itemValue(it)*0.4); P.inv[i] = null; n++; } }); P.gold += g; if(n){ sfx('coin'); toast(`Sold ${n} items for ${g} gold.`, '#ffcd75'); } UI.sel = null; autoSort(P); refreshPanel(); }
+function sellJunk(){ const P = G.P; let n = 0, g = 0; P.inv.forEach((it, i) => { if(it && it.slot && !it.stone && !it.lock && it.rarity === 'typical' && !it.plus){ const v = Math.round(itemValue(it)*0.4); g += v; P.inv[i] = null; bbAdd(it, v, P); n++; } }); P.gold += g; if(n){ sfx('coin'); toast(`Sold ${n} items for ${g} gold.`, '#ffcd75'); } UI.sel = null; autoSort(P); refreshPanel(); }
 function renderStash(){   // two windows (2026-11-17, Mathis): the chest on the left, the inventory on the right
   const P = G.P, S = G.stash;
   let h = `<div class="sub" style="margin-bottom:6px">Every hero you create shares this chest.</div>`;
@@ -10635,6 +10787,30 @@ function reportInfo(){
     `graphics ${['low', 'medium', 'high'][GFX.q] ?? GFX.q} light ${typeof SHADE !== 'undefined' ? SHADE.cur : GFX.sh}`, (n.userAgent || '').replace(/\s*\([^)]*\)\s*/, ' ').slice(0, 140),
     ERRLOG.length ? 'errors: ' + ERRLOG.join(' | ') : ''].filter(Boolean).join(' · ');
 }
+// ---------- the demo's end (2026-12-11): a thank-you window at Depth 3's stairs (core.js demoEnd) with what the full game adds
+// (DEMO_END in store.js), Donate (the Stripe link, in a new tab), Share (the phone's share sheet, else the link is copied) and the
+// Hero Card (herocard.js, captioned 'Finished the free demo').
+// Closing it (✕, a tap outside, Keep exploring) leaves the hero on Depth 3.
+function renderDemoEnd(){
+  const D = DEMO_END, li = D.full.map(([t, x]) => `<div class="dei"><b>${esc(t)}</b><span>${esc(x)}</span></div>`).join('');
+  return panelShell('Thank You for Playing', `<div class="demoend">
+    <div class="dein">${esc(D.intro)}</div>
+    <div class="deh">The full game adds</div><div class="del">${li}</div>
+    <div class="sub dea">${esc(D.ask)}</div>
+    <div class="mbtns deb"><button class="btn gold" onclick="demoDonate()">Donate</button><button class="btn" onclick="demoShare()">Share the Game</button>${typeof heroCardOpen === 'function' ? `<button class="btn" onclick="heroCardOpen('Finished the free demo')">Hero Card</button>` : ''}
+    <button class="btn" onclick="openReport()">Share Your Thoughts</button><button class="btn" onclick="closePanel();fadeTo(() => goTown(false, riftOut()))">Return to Palli</button>
+    <button class="btn" onclick="closePanel()">Keep Exploring</button></div></div>`);
+}
+function demoLink(url, what){   // a link the browser won't open (a sandboxed page): copied instead, or shown
+  const say = () => toast(`${what}: ${url}`, '#ffd27a', 6);
+  try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(() => toast(`${what} link copied.`, '#a7f070', 4), say); return; } }catch(e){}
+  say();
+}
+function demoDonate(){ stat('demo_donate', statHero()); let w = null; try{ w = window.open(DEMO_END.donate, '_blank'); if(w) w.opener = null; }catch(e){}
+  if(!w) demoLink(DEMO_END.donate, 'Donate'); }   // (a page that may not open windows, such as a sandboxed one: the link is copied)
+function demoShare(){ stat('demo_share', statHero()); const d = {title:'Malformed Depths', text:'I just finished the free demo of Malformed Depths. Try it:', url:DEMO_END.site};
+  if(navigator.share){ navigator.share(d).catch(e => { if(!e || e.name !== 'AbortError') demoLink(DEMO_END.site, 'Game'); }); return; }
+  demoLink(DEMO_END.site, 'Game'); }
 function renderReport(){
   const k = RPT.kind, opt = (v, t) => `<button class="btn sm${k === v ? '' : ' dim'}" style="flex:1;${k === v ? 'border-color:var(--gold);color:var(--gold)' : 'opacity:.7'}" onclick="RPT.kind='${v}';refreshPanel()">${t}</button>`;
   const ph = k === 'bug' ? 'What went wrong? What were you doing when it happened?' : 'What would make the game better?';
@@ -10689,15 +10865,15 @@ function helpKeys(){
   const row = (keys, what) => `<div class="hrow"><span class="hk">${keys}</span><span>${what}</span></div>`, k = a => bindKey(a), k2 = a => { const b = BIND[a] || []; return [b[0], b[1]].filter(Boolean).map(keyName).join(' or '); };
   return row(`${k('up')} ${k('left')} ${k('down')} ${k('right')}`, 'Move') + row('Mouse', 'Aim; left click attacks') + row('Right click', 'Skill 1')
     + row(`${k('s1')} – ${k('s5')}`, 'Skills in your five slots') + row(k2('dodge'), 'Dodge') + row(k2('interact'), 'Talk, open, read, pick up')
-    + row(`${k('hp')} / ${k('mp')}`, 'Health / mana potion') + row(k('oils'), 'Weapon oils') + row(k('portal'), 'Town portal') + (BIND.mount ? row(k2('mount'), 'Ride, or get off') : '')
+    + row(`${k('hp')} / ${k('mp')}`, 'Health / mana potion') + row(k('oils'), 'Weapon oils') + (BIND.swap && BIND.swap.some(Boolean) ? row(k2('swap'), 'Swap gear set (I / II)') : '') + row(k('portal'), 'Town portal') + (BIND.mount ? row(k2('mount'), 'Ride, or get off') : '')
     + row(k2('inv'), 'Bag') + row(k('char'), 'Character') + (BIND.companion ? row(k('companion'), 'Companion: your mounts') : '') + row(k('skills'), 'Skill tree') + row(k('journal'), 'Journal') + row(k('map'), 'Full map') + row(k('overlay'), 'Map over the screen') + row(`Mouse wheel or ${k('zoom')}`, 'Zoom the camera in and out')
     + row('Esc', 'Pause menu, or close a window') + `<div class="sub" style="margin-top:6px">Change any key in Settings → Controls.</div>`;
 }
-function helpPad(){ return padHelp().replace(/^Controller:\s*/, '').split(' · ').map(s => { const m = /^(.*?)\s+(move|aim|attack|dodge|talk.*|your five skill slots|health potion|mana potion|oils|map|town portal|bag.*|pause|ride.*|in menus.*)$/.exec(s); return m ? `<div class="hrow"><span class="hk">${m[1]}</span><span>${m[2][0].toUpperCase() + m[2].slice(1)}</span></div>` : `<div class="hrow"><span></span><span>${s}</span></div>`; }).join(''); }
+function helpPad(){ return padHelp().replace(/^Controller:\s*/, '').split(' · ').map(s => { const m = /^(.*?)\s+(move|aim|attack|dodge|talk.*|your five skill slots|health potion|mana potion|swap gear set|map|town portal|bag.*|pause|ride.*|in menus.*)$/.exec(s); return m ? `<div class="hrow"><span class="hk">${m[1]}</span><span>${m[2][0].toUpperCase() + m[2].slice(1)}</span></div>` : `<div class="hrow"><span></span><span>${s}</span></div>`; }).join(''); }
 function helpTouch(){
   const row = (keys, what) => `<div class="hrow"><span class="hk">${keys}</span><span>${what}</span></div>`;
   return row('Drag anywhere on the left', 'Move') + row('Big round button', 'Attack (hold to keep swinging)') + row('Small round buttons', 'Your skills') + row('Roll / Dash / Slide', 'Dodge')
-    + (typeof mountsOn === 'function' && mountsOn() ? row('Ride / Off', 'Call your mount, or get off (where it can go)') : '') + row('Talk / Open', 'Shows up when something is close enough') + row('Red / blue flasks', 'Health / mana potion') + row('Top-right icons', `Settings, bag, character, ${typeof companionShown === 'function' && companionShown() ? 'companion, ' : ''}skills, journal, map`) + row('Settings → Camera zoom', 'Get closer to your hero');
+    + (typeof mountsOn === 'function' && mountsOn() ? row('Ride / Off', 'Call your mount, or get off (where it can go)') : '') + row('Talk / Open', 'Shows up when something is close enough') + row('Red / blue flasks', 'Health / mana potion') + row('I / II (top right)', 'Swap gear set, once Set II is dressed in the bag') + row('Top-right icons', `Settings, bag, character, ${typeof companionShown === 'function' && companionShown() ? 'companion, ' : ''}skills, journal, map`) + row('Settings → Camera zoom', 'Get closer to your hero');
 }
 function renderHelp(){
   const tab = UI.helpTab || (isTouch ? 'touch' : 'keys');
@@ -10837,7 +11013,7 @@ function guideMoteDraw(M){
 // ---- tips
 // k(a): the key, button or touch words for an action, in whatever the player uses now
 function guideMode(){ return typeof p1PadMode === 'function' && p1PadMode() ? 'pad' : isTouch ? 'touch' : 'kb'; }
-const TIP_PAD = {interact:'X', hp:'DOWN', mp:'UP', map:'LEFT', portal:'PORTAL', inv:'OPT', dodge:'O', attack:'R2', oils:'RIGHT'};
+const TIP_PAD = {interact:'X', hp:'DOWN', mp:'UP', map:'LEFT', portal:'PORTAL', inv:'OPT', dodge:'O', attack:'R2', swap:'RIGHT'};
 const TIP_PADW = {DOWN:'D-pad ↓', UP:'D-pad ↑', LEFT:'D-pad ←', RIGHT:'D-pad →'};
 function tipKey(a){
   const m = guideMode();
@@ -10868,7 +11044,7 @@ const TIPS = {
   shrine: {all:() => 'A shrine! Use it for a short blessing.'},
   chest:  {all:() => 'A chest! Open it for gear and gold.'},
   carbon: {all:() => 'You found Carbon. Karmara uses it to upgrade your gear.'},
-  oil:    {all:() => `You have a weapon oil. Use it (${guideMode() === 'touch' ? 'the oil button' : tipKey('oils')}) to empower your weapon for a minute.`},
+  oil:    {all:() => `You have a weapon oil. Use it (${guideMode() === 'touch' ? 'the oil button' : guideMode() === 'pad' ? `${padG('OPT')}, then ${padG('R1')} to the oils` : tipKey('oils')}) to empower your weapon for a minute.`},
   death:  {all:() => 'You fell, but nothing was lost. Rest up and head back into the Rift.'}
 };
 function guideTip(id){ const P = G.P; if(!guideOn('tips') || !TIPS[id] || (P.tipsSeen = P.tipsSeen || {})[id] || GUIDE.q.includes(id) || GUIDE.tip === id) return; GUIDE.q.push(id); }
@@ -10893,7 +11069,7 @@ function guidePoll(){
   if(Object.values(P.oils || {}).some(n => n > 0)) guideTip('oil');
   if(P.inv.some(Boolean)) guideTip('bag');
   if(P.inv.every(Boolean)) guideTip('bagfull');
-  if((G.loot || []).some(l => l.map === M && l.item && Math.hypot(l.x - P.x, l.y - P.y) < 120)) guideTip('loot');
+  if((G.loot || []).some(l => l.map === M && l.item && !lootHid(l) && Math.hypot(l.x - P.x, l.y - P.y) < 120)) guideTip('loot');
   if(!M.isTown) guideTip('depth');
   if(G.fx.some(f => f.kind === 'tele')) guideTip('danger');
   for(const m of M.monsters) if(!m.dead && Math.hypot(m.x - P.x, m.y - P.y) < 160){ if(m.boss) guideTip('boss'); else if(m.elite) guideTip('elite'); }
@@ -11286,9 +11462,9 @@ function treeBarHTML(P){
   UI.slotMsg = null;
   return h + (msg ? `<div class="tmsg">${msg}</div>` : '');
 }
-function ultNumbers(P){
-  const sc = 1 + 0.04*Math.max(0, P.lvl - 30), avg = P.d.avg;
-  return P.cls === 'knight' ? `~${Math.round(avg*4.5*sc)} damage per pillar (7 pillars) + ~${Math.round(avg*3*sc)} burst, heals 25%` : P.cls === 'mage' ? `~${Math.round(avg*0.6*sc)} damage 4 times a second, then ~${Math.round(avg*8*sc)} collapse` : `12 strikes of ~${Math.round(avg*2.2*sc*P.d.critMult)} critical damage`;
+function ultNumbers(P){   // live numbers (2026-12-11): the hero's real ranges now, as useUltimate rolls them (hud.js skillCalc for the skills)
+  const sc = 1 + 0.04*Math.max(0, P.lvl - 30), d = P.d, rg = (k, c = 1) => `<b class="skv">${fmtN(Math.max(1, Math.round(d.min*d.mult*k*sc*c*0.92)))}-${fmtN(Math.max(1, Math.round(d.max*d.mult*k*sc*c*1.08)))}</b>`;
+  return P.cls === 'knight' ? `${rg(4.5)} holy damage per pillar x7, then a ${rg(3)} burst, heals ${Math.round(d.maxhp*0.25)}` : P.cls === 'mage' ? `${rg(0.6)} damage 4 times a second for 3s, then a ${rg(8)} collapse` : `12 strikes of ${rg(2.2, d.critMult)} critical damage`;
 }
 // the card beside a node: what it is, what it does now and at this rank, Learn, and the skill's slots
 function treeCardHTML(P, id){
@@ -11669,7 +11845,7 @@ function padKindOf(id){ id = String(id || ''); return /xbox|xinput|microsoft|045
 function padKind(){ const k = padKindOf((PAD.ids || {})[PAD.lastPad]); if(k !== PAD.kind){ PAD.kind = k; const g = GLYPHS[k]; PAD_GLYPH.splice(0, 5, g.SQ, g.TRI, g.L1, g.R1, g.L2); } return k; }
 function padG(b){ return GLYPHS[PAD.kind || 'ps'][b] || b; }
 function padHelp(){ const g = GLYPHS[PAD.kind || 'ps'];
-  return `Controller: left stick move · right stick aim · ${g.R2} or ${g.X} attack · ${g.O} dodge · ${g.X} talk, open, pick up · ${PAD_GLYPH.join(' ')} your five skill slots · D-pad ↓ health potion · ↑ mana potion · → oils · ← map · ${g.PORTAL}${PAD.kind === 'ps' || !PAD.kind ? ' or R3' : ''} town portal · ${g.OPT} bag (${g.L1}/${g.R1} switch pages) · ${g.CREATE} pause${typeof mountsOn === 'function' && mountsOn() ? ' · L3 ride, or get off' : ''} · in menus: left stick or D-pad move, ${g.X} select, ${g.O} back, right stick scroll`; }
+  return `Controller: left stick move · right stick aim · ${g.R2} or ${g.X} attack · ${g.O} dodge · ${g.X} talk, open, pick up · ${PAD_GLYPH.join(' ')} your five skill slots · D-pad ↓ health potion · ↑ mana potion · → swap gear set · ← map · ${g.PORTAL}${PAD.kind === 'ps' || !PAD.kind ? ' or R3' : ''} town portal · ${g.OPT} bag (${g.L1}/${g.R1} switch pages) · ${g.CREATE} pause${typeof mountsOn === 'function' && mountsOn() ? ' · L3 ride, or get off' : ''} · in menus: left stick or D-pad move, ${g.X} select, ${g.O} back, right stick scroll`; }
 function p2HUD(){
   const el = $('p2hud'); if(!el) return;
   const on = coop() && G.state !== 'menu' && !!G.M; el.classList.toggle('hide', !on);
@@ -11796,7 +11972,7 @@ function padHero(h, pads, isHost, dt){
   if(dn(BTN.UP)) act(() => drinkPotion('mp'));
   if(dn(BTN.TOUCH) || dn(BTN.R3)) act(() => castTownPortal());   // R3 too: Xbox and Nintendo pads have no touchpad
   if(dn(BTN.L3) && typeof mountToggle === 'function') act(() => mountToggle());   // L3, the left stick pressed in: ride, or get off (mounts.js)
-  if(dn(BTN.RIGHT)) act(() => openPanel('oils'));
+  if(dn(BTN.RIGHT)) act(() => swapGear());   // D-pad →: the other gear set (core.js swapGear; was the oils, which stay on L1 / R1 from the bag)
   if(dn(BTN.LEFT)) act(() => openPanel('map'));
   if(dn(BTN.OPT)) act(() => openPanel('inv'));
   if(dn(BTN.CREATE)) act(() => openPanel('menu'));
@@ -12062,6 +12238,117 @@ function coopMenuBtn(){   // the pause menu's line for it
   if(coop()) return `<button class="btn" onclick="coopLeave()">Player 2 Leaves</button>`;
   return canJoinMid() ? `<button class="btn" onclick="openP2Join()">Player 2 Joins</button>` : '';
 }
+
+// The hero card (2026-12-11, Mathis: "do all of them", the game researcher's idea): a picture to share after a boss falls.
+// One 1200x630 picture (the size a link preview uses): the hero standing in their idle pose, name, class, level, difficulty, what they
+// just slew, the gear they wear (each piece in its tier's colour), time played, kills, and the site's address. Shown once for each
+// boss's first fall on each difficulty (killMonster -> heroCardAfterBoss), and any time from the pause menu (Hero Card). Save puts the
+// picture in Downloads; Share opens the phone's share sheet where it can carry a file. heroCardOpen(line) is for anyone else to call
+// (the demo's end: line = 'Finished the free demo').
+const CARD_W = 1200, CARD_H = 630, CARD_SITE = 'MalformedDepths.com';
+const CARD_IMG = {};
+function cardImg(src){ if(!CARD_IMG[src]){ const im = new Image(); im.src = src; CARD_IMG[src] = im; } return CARD_IMG[src]; }
+function cardReady(im){ return im && im.complete && im.naturalWidth > 0; }
+function fmtPlay(s){ s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s/3600), m = Math.floor(s/60) % 60; return h ? `${h} h ${m} min` : `${Math.max(1, m)} min`; }
+// the card's gear: what the hero wears, weapon first, the tier's colour and its +upgrades
+function cardGear(P){
+  return eqSlots(P).map(s => P.eq[s]).filter(Boolean).map(it => ({name:(it.plus ? `+${it.plus} ` : '') + it.name, color:rarityDef(it.rarity).color, slot:SLOT_NAMES[it.slot] || it.slot}));
+}
+function cardFit(g, text, w, px, font){ let s = px; g.font = `${s}px ${font}`; while(s > 12 && g.measureText(text).width > w){ s -= 1; g.font = `${s}px ${font}`; } return s; }
+// draws the card on a canvas and returns it. line: what it marks ('Slew Khala, Devourer of Hours'), or none
+function drawHeroCard(P, line, diff){
+  const cv = document.createElement('canvas'); cv.width = CARD_W; cv.height = CARD_H; const g = cv.getContext('2d');
+  const bg = cardImg('assets/menu_bg3.webp'), logo = cardImg('assets/menu_logo.webp');
+  // the depths behind, darkened; a warm frame
+  g.fillStyle = '#0b0806'; g.fillRect(0, 0, CARD_W, CARD_H);
+  if(cardReady(bg)){ const s = Math.max(CARD_W/bg.naturalWidth, CARD_H/bg.naturalHeight); g.globalAlpha = 0.55; g.drawImage(bg, (CARD_W - bg.naturalWidth*s)/2, (CARD_H - bg.naturalHeight*s)/2, bg.naturalWidth*s, bg.naturalHeight*s); g.globalAlpha = 1; }
+  const sh = g.createLinearGradient(0, 0, CARD_W, 0); sh.addColorStop(0, 'rgba(8,6,4,.35)'); sh.addColorStop(0.42, 'rgba(8,6,4,.55)'); sh.addColorStop(1, 'rgba(8,6,4,.9)'); g.fillStyle = sh; g.fillRect(0, 0, CARD_W, CARD_H);
+  g.strokeStyle = '#8a6a3a'; g.lineWidth = 6; g.strokeRect(9, 9, CARD_W - 18, CARD_H - 18); g.strokeStyle = 'rgba(255,205,117,.35)'; g.lineWidth = 2; g.strokeRect(20, 20, CARD_W - 40, CARD_H - 40);
+  // the hero, big, in their first idle frame, with a glow at the feet in their class colour
+  const C = CLASSES[P.cls], im = HDP_ATL[P.cls], k = P.cls + '_idl1', r = HDP_REC[k];
+  const lg = g.createRadialGradient(250, 520, 10, 250, 520, 230); lg.addColorStop(0, (C.light || '#ffcd75') + '66'); lg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = lg; g.fillRect(0, 250, 520, 380);
+  if(cardReady(im) && r){ const sc = 3.1, ax = HDP_MAN[k][0]; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, r[0], r[1], r[2], r[3], Math.round(250 - ax*sc), Math.round(560 - r[3]*sc), r[2]*sc, r[3]*sc); }
+  // the words, on the right
+  const X = 520, W = CARD_W - X - 50; g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+  g.fillStyle = '#ffcd75'; cardFit(g, P.name, W, 74, '"Pirata One", serif'); g.fillText(P.name, X, 108);
+  const D = DIFFS[diff || curDiff()] || DIFFS.breeze;
+  g.font = '34px VT323, monospace'; g.fillStyle = '#e8dcc4'; const sub = `Level ${P.lvl} ${C.name} · `; g.fillText(sub, X, 150);
+  g.fillStyle = D.color || '#a7f070'; g.fillText(D.name, X + g.measureText(sub).width, 150);
+  let y = 150;
+  if(line){ y += 50; g.fillStyle = '#ff9a7a'; cardFit(g, line, W, 38, '"Pirata One", serif'); g.fillText(line, X, y); }
+  y += 20; g.fillStyle = 'rgba(255,205,117,.4)'; g.fillRect(X, y, W, 2); y += 38;
+  // the gear in two columns, five rows at most (a Rogue wears nine pieces)
+  const gear = cardGear(P).slice(0, 10), CW = W/2;
+  gear.forEach((it, i) => { const cx = X + (i < 5 ? 0 : CW), cy = y + (i % 5)*34;
+    g.font = '20px VT323, monospace'; g.fillStyle = '#9a8e7a'; g.fillText(it.slot, cx, cy);
+    g.fillStyle = it.color; cardFit(g, it.name, CW - 82, 27, 'VT323, monospace'); g.fillText(it.name, cx + 72, cy); });
+  y += 5*34 - 6; g.fillStyle = 'rgba(255,205,117,.4)'; g.fillRect(X, y, W, 2);
+  g.fillStyle = '#e8dcc4'; cardFit(g, `${fmtPlay(P.playTime)} played · ${P.kills || 0} monsters slain`, W, 30, 'VT323, monospace'); g.fillText(`${fmtPlay(P.playTime)} played · ${P.kills || 0} monsters slain`, X, y + 40);
+  // the game's name and where to play it, along the bottom
+  if(cardReady(logo)){ const lw = 230, lh = lw*logo.naturalHeight/logo.naturalWidth; g.drawImage(logo, CARD_W - 50 - lw, CARD_H - 38 - lh, lw, lh); }
+  g.font = '32px VT323, monospace'; g.fillStyle = '#ffcd75'; g.fillText('Play free at ' + CARD_SITE, X, CARD_H - 50);
+  return cv;
+}
+const HCARD = {url:null, blob:null, line:null, diff:null, from:null};
+// open the card window: the picture, Save and Share
+function heroCardOpen(line, diff){
+  const P = G.P; if(!P) return; HCARD.line = line || null; HCARD.diff = diff || null; if(UI.panel !== 'herocard') HCARD.from = UI.panel === 'achieve' ? 'achieve' : null;   // (Back to the list when opened from Achievements)
+  [cardImg('assets/menu_bg3.webp'), cardImg('assets/menu_logo.webp'), HDP_ATL[P.cls]].forEach(im => im && !cardReady(im) && im.addEventListener && im.addEventListener('load', () => UI.panel === 'herocard' && heroCardPaint(), {once:true}));
+  if(UI.panel !== 'herocard'){ if(G.state === 'play' && !UI.panel) openPanel('herocard'); else { UI.panel = 'herocard'; refreshPanel(); $('modal').classList.remove('hide'); } }
+  heroCardPaint();
+}
+function heroCardPaint(){
+  const cv = drawHeroCard(G.P, HCARD.line, HCARD.diff);
+  if(HCARD.url) URL.revokeObjectURL(HCARD.url); HCARD.url = null; HCARD.blob = null;
+  const show = () => { const el = document.getElementById('hcImg'); if(el) el.src = HCARD.url || cv.toDataURL('image/jpeg', 0.9); };
+  show(); if(cv.toBlob) cv.toBlob(b => { if(!b) return; HCARD.blob = b; HCARD.url = URL.createObjectURL(b); show(); if(UI.panel === 'herocard' && !document.querySelector('#modal .hcshare') && heroCardCanShare()) refreshPanel(); }, 'image/jpeg', 0.9);
+}
+function heroCardFile(){ return `${(G.P.name || 'hero').replace(/[^A-Za-z0-9_-]+/g, '_')}_malformed_depths.jpg`; }
+function heroCardSave(){
+  const el = document.getElementById('hcImg'); const a = document.createElement('a'); a.href = HCARD.url || (el && el.src) || ''; a.download = heroCardFile();
+  document.body.appendChild(a); a.click(); a.remove(); toast('Hero card saved.', '#a7f070'); sfx('click');
+}
+function heroCardCanShare(){ try{ return !!(HCARD.blob && navigator.canShare && navigator.canShare({files:[new File([HCARD.blob], 'a.jpg', {type:'image/jpeg'})]})); }catch(e){ return false; } }
+async function heroCardShare(){
+  if(!heroCardCanShare()) return heroCardSave();
+  try{ await navigator.share({files:[new File([HCARD.blob], heroCardFile(), {type:'image/jpeg'})], title:'Malformed Depths', text:`${G.P.name}, Level ${G.P.lvl} ${CLASSES[G.P.cls].name}. Play free at ${CARD_SITE}`}); }catch(e){}
+}
+function renderHeroCard(){
+  const share = typeof navigator !== 'undefined' && navigator.share && navigator.canShare;
+  return panelShell('Hero Card', `<img id="hcImg" alt="Hero card" src="${HCARD.url || ''}" style="display:block;width:100%;max-width:720px;aspect-ratio:1200/630;margin:0 auto;border:2px solid #8a6a3a;background:#0b0806">
+    <div class="row" style="margin-top:10px;justify-content:center;gap:8px">${share ? `<button class="btn gold hcshare" onclick="heroCardShare()">Share</button>` : ''}<button class="btn${share ? '' : ' gold'}" onclick="heroCardSave()">Save picture</button>${HCARD.from ? `<button class="btn" onclick="HCARD.from=null;UI.panel='achieve';refreshPanel()">Back</button>` : `<button class="btn" onclick="closePanel()">Close</button>`}</div>`);
+}
+if(typeof PANEL_FN !== 'undefined') PANEL_FN.herocard = renderHeroCard;
+// after a boss falls: the card, once for that boss's first fall on this difficulty, when the fight's words are over and no window is open
+function heroCardAfterBoss(m){
+  const P = G.P; if(!P || !m || !m.d || m.echo) return; const k = curDiff() + ':' + m.type; P.cardSeen = P.cardSeen || {}; if(P.cardSeen[k]) return; P.cardSeen[k] = 1;
+  const line = `Slew ${m.d.name}`;
+  setTimeout(() => whenFree(() => { if(G.state === 'play' && G.P) heroCardOpen(line); }), 3500);
+}
+
+// Achievements (Mathis 2026-12-11: "put this in an achievement tab in the menu too"): Pause > Achievements lists each boss for each
+// difficulty the hero has opened, and in the demo its end. One slain (P.bossKills, so falls from before the card count too) shows its
+// name and View card: the hero card for that win, on that difficulty, with the hero as they stand now. One not yet slain shows ???.
+// The top button makes a card with no win on it.
+const ACH_BOSSES = ['khala', 'aldren', 'asura', 'broodmother', 'vessa', 'ilvaroth', 'vanish', 'voiddemon'];
+function achBosses(){ return DEMO ? ['khala', 'aldren'] : ACH_BOSSES.filter(k => MONS[k]); }
+function achList(P = G.P){
+  const out = [];
+  for(const d of DIFF_ORDER){ if(!P.unlocked[d] || (DEMO && d !== 'breeze')) continue;
+    for(const k of achBosses()) out.push({diff:d, key:k, name:MONS[k].name, got:!!(P.bossKills[d] && P.bossKills[d][k]), line:`Slew ${MONS[k].name}`}); }
+  if(DEMO) out.push({diff:'breeze', key:'demo', name:'Finished the free demo', got:!!P.demoDone, line:'Finished the free demo'});
+  return out;
+}
+function achOpen(i){ const a = achList()[i]; if(!a || !a.got) return; sfx('click'); heroCardOpen(a.line, a.diff); }
+function renderAchieve(){
+  const P = G.P, L = achList(), n = L.filter(a => a.got).length; let h = `<div class="sub" style="margin-bottom:8px">${n} of ${L.length} earned. Each win keeps a hero card to save or share.</div>
+    <div class="row" style="margin-bottom:10px"><button class="btn gold" onclick="heroCardOpen()">Your Hero Card</button></div>`;
+  let cur = null;
+  L.forEach((a, i) => { if(a.diff !== cur){ cur = a.diff; h += `<div style="margin:10px 0 4px;color:${DIFFS[cur].color};font-size:22px">${DIFFS[cur].name}</div>`; }
+    h += `<div class="card ach${a.got ? ' got' : ''}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0;${a.got ? '' : 'opacity:.55'}"><span><span style="color:${a.got ? '#ffcd75' : '#9a8e7a'}">${a.got ? '★' : '☆'}</span> ${a.got ? esc(a.key === 'demo' ? a.name : 'Slew ' + a.name) : a.key === 'demo' ? esc(a.name) : '???'}</span>${a.got ? `<button class="btn sm" onclick="achOpen(${i})">View card</button>` : '<span class="sub">Not yet</span>'}</div>`; });
+  return panelShell('Achievements', h);
+}
+if(typeof PANEL_FN !== 'undefined') PANEL_FN.achieve = renderAchieve;
 
 // ================= title screen =================
 // ChatGPT's title, now in two layers: the background (assets/menu_bg3.webp: the ruined gate, the chains and the eye) and the lettering
@@ -12386,7 +12673,8 @@ addEventListener('keydown', e => {
   if(a === 'companion'){ if(typeof openCompanion === 'function') openCompanion(); return; }   // the Companion window (mounts.js)
   if(a === 'hud'){ e.preventDefault(); if(!e.repeat) setNoHud(!UI.noHud); return; }   // hide or show the HUD (clean screenshots and videos)
   if(a === 'overlay'){ e.preventDefault(); if(!e.repeat){ UI.mapOver = !UI.mapOver; saveSettings(); } return; }   // the map in the middle of the screen
-  if(UI.panel === 'skills' && treeKey(k, e)) return;   // the Tree of Aranya: + and - zoom, 0 shows it whole, Enter learns (tree.js)
+  if(UI.panel === 'skills' && treeKey(k, e)) return;
+  if(a === 'swap'){ e.preventDefault(); if(!e.repeat) swapGear(); return; }   // two gear sets (core.js swapGear): in play or with a window open   // the Tree of Aranya: + and - zoom, 0 shows it whole, Enter learns (tree.js)
   if(UI.panel) return;
   if(/^s[1-5]$/.test(a || '')){ useSlot(+a[1] - 1); return; }
   if(a === 'hp') drinkPotion('hp');
@@ -12486,6 +12774,11 @@ requestAnimationFrame(loop);
 if(CHEAT) window.__md = {G, startNew, goDungeon, goTown, makeItem, makeMonster, gainXP, openPanel, closePanel, talkTo, useSkill, useSlot, setSlot, interact, derive};   // a handle for our own testing: only where the cheats are (never in the demo or a build for players, 2026-12-06)
 // the site (the free demo) keeps the game's files on the player's device between visits (sw.js, 0.1.64)
 if(typeof DEMO_BUILD !== 'undefined' && location.protocol === 'https:' && 'serviceWorker' in navigator) try{ navigator.serviceWorker.register('sw.js').catch(() => {}); }catch(e){}
+
+// Auto-pause (2026-12-11, researcher idea, Mathis): the tab, window or phone app going to the background opens the pause menu, so
+// nothing hits the hero while away (solo and couch co-op alike). Only during play with nothing else open; store.js still saves on it.
+function autoPause(){ if(G.state !== 'play' || UI.panel || UI.dialog || (typeof CUT !== 'undefined' && CUT.on)) return; try{ openPanel('menu'); }catch(e){} }
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') autoPause(); });
 
 </script>
 </body>
