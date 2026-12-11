@@ -46,6 +46,12 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
 #bossbar .bar{height:12px;border:2px solid #000;background:#2a0a10;box-shadow:0 0 0 2px #5a2030;margin-top:2px}
 #bossbar .bar i{display:block;height:100%;background:linear-gradient(#ff5a5a,#a01020);transition:width .15s}
 #bossbar .ln{font-size:15px;color:#ffb0b0;margin-top:4px;line-height:1.1;transition:opacity .8s;text-shadow:1px 1px 0 #000}
+/* a new player's tip (guide.js): one small stone card at the top, under the area name's row; Got it / Turn off tips */
+#gtip{position:absolute;left:50%;top:calc(14px + var(--st));transform:translateX(-50%);width:min(400px,58vw);padding:4px 10px 6px;text-align:center;pointer-events:auto;z-index:3;transition:opacity .3s}
+#gtip.hide{display:none}#gtip.dim{opacity:.35;pointer-events:none}
+#gtip .gt{color:#ffcd75;font-size:15px;letter-spacing:1px;text-transform:uppercase;text-shadow:1px 1px 0 #000}
+#gtip .gx{color:#e8e0d0;font-size:17px;line-height:1.2;margin:2px 0 6px;text-shadow:1px 1px 0 #000}
+#gtip .row{justify-content:center;gap:8px}#gtip .btn.sm{font-size:14px;padding:4px 10px}
 #toasts{position:absolute;left:0;right:0;bottom:calc(252px + var(--sb));display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none}
 @media (pointer:fine){#toasts{bottom:calc(140px + var(--sb))}}
 .toast{background:rgba(11,9,7,.72);border:1px solid var(--edge);padding:2px 8px;font-size:16px;line-height:1.1;max-width:78vw;text-align:center;animation:tin .25s ease-out;text-shadow:1px 1px 0 #000}
@@ -75,6 +81,8 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
 .sk .cd{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.72)}
 .sk .ct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;text-shadow:1px 1px 0 #000}
 .sk .key{position:absolute;left:2px;top:0;font-size:13px;color:#d4cdc4;text-shadow:1px 1px 0 #000}
+.sk .rmb{position:absolute;right:2px;top:2px;width:12px;height:17px;line-height:0;filter:drop-shadow(1px 1px 0 #000);pointer-events:none}
+body.touchui .sk .rmb,body.padmode .sk .rmb{display:none}
 .sk .mn{position:absolute;right:2px;bottom:0;font-size:13px;color:#8ab0ff;text-shadow:1px 1px 0 #000}
 .sk.locked img{filter:grayscale(1) brightness(.35)}
 .sk.locked::after{content:"🔒";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;opacity:.7}
@@ -437,12 +445,12 @@ body.touchui.upright #xp i{width:100%;border-radius:2px 2px 4px 4px;
 .cut .cshot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:cutin 1s ease-out both,cutzoom 14s ease-out both}
 @keyframes cutin{from{opacity:0}to{opacity:1}}
 @keyframes cutzoom{from{transform:scale(1)}to{transform:scale(1.08)}}
-@keyframes clin{from{opacity:0}to{opacity:1}}
 .cut .cvig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 58%,rgba(0,0,0,.55)),linear-gradient(transparent 62%,rgba(7,6,4,.82))}
 .cut .ctx{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--sb));width:min(1040px,94%);display:flex;align-items:flex-end;gap:14px}
-.cut .cline{flex:1;white-space:pre-wrap;font-size:clamp(18px,4.2vh,31px);line-height:1.18;color:#efe6d4;text-shadow:0 2px 3px #000,0 0 12px #000;opacity:0;transition:opacity 1.2s .6s}
-.cut .cline.show{opacity:1}
-.cut .cline.quick.show{animation:clin .4s ease-out}
+.cut .cline{flex:1;white-space:pre-wrap;font-size:clamp(18px,4.2vh,31px);line-height:1.18;color:#efe6d4;text-shadow:0 2px 3px #000,0 0 12px #000}   /* each line simply shows: no fade out and back in (Mathis 2026-12-10) */
+.cut .cload{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:42px;letter-spacing:.2em;color:#efe6d4;opacity:0;pointer-events:none;text-shadow:0 2px 6px #000;transition:opacity .3s}
+.cut .cload.on{opacity:.75;animation:cutpulse 1.4s ease-in-out infinite}
+@keyframes cutpulse{50%{opacity:.3}}
 .cut .cline.narr{font-style:italic;color:#ddd3c2}
 .cut .cwho{display:block;font-size:.72em;letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px;line-height:1.1}
 .cut .row{flex:none;display:flex;flex-direction:column;gap:6px}
@@ -530,7 +538,7 @@ img[src^="assets/icons/"],img[src^="blob:"],img[src^="data:image/webp"]{image-re
    Mathis 2026-12-05. Headers and footers lose their own fills so the stone shows; the close button is the stone X plaque. */
 :is(body,#modal,#dlgwrap,#screens) :is(.panel,.sidewin,.dlg){border:14px solid transparent;border-image:var(--mb-fr) 75 fill / 30px / 12px stretch;background:none;border-radius:0;box-shadow:none}
 /* every other window, card and box on the stone frame too (gallery, Create Your Hero, slots, co-op, recap, popups, tooltips, toasts) */
-:is(body,#hud,#modal,#dlgwrap,#screens) :is(.gi,.cls,.diff,.slot,.card,.coop2 .cp,#recap .rc,#ipop,#sktip,.tcard){border:10px solid transparent;border-image:var(--mb-fr) 75 fill / 20px / 8px stretch;background:none;border-radius:0;box-shadow:none}
+:is(body,#hud,#modal,#dlgwrap,#screens) :is(.gi,.cls,.diff,.slot,.card,.coop2 .cp,#recap .rc,#ipop,#sktip,.tcard,#gtip){border:10px solid transparent;border-image:var(--mb-fr) 75 fill / 20px / 8px stretch;background:none;border-radius:0;box-shadow:none}
 :is(body,#hud,#modal,#dlgwrap,#screens) .card{border-width:8px;border-image-width:16px;border-image-outset:6px}
 :is(body,#hud,#modal,#dlgwrap,#screens) :is(.toast,input.nm){border:8px solid transparent;border-image:var(--mb-fr) 75 fill / 16px / 4px stretch;background:none;border-radius:0}
 :is(body,#hud,#modal,#dlgwrap,#screens) input.nm{outline:none}input.nm:focus{filter:brightness(1.15)}
@@ -660,6 +668,7 @@ body.nohud.touchui #hudeye{display:block;position:fixed;top:calc(8px + var(--st)
   <canvas id="minimap" width="128" height="96"></canvas>
   <div id="bossbar" class="hide"><div class="nm" id="bossname"></div><div class="bar"><i id="bosshp"></i></div><div id="bossfx"></div><div class="ln" id="bossline"></div></div>
   <div id="toasts"></div>
+  <div id="gtip" class="hide"></div>
   <div id="banner"></div>
   <div id="p2hud" class="hide"></div>
   <button id="oilb" class="hide" title="Weapon oils (O)"><img alt=""><div class="t"></div><div class="k">O</div></button>
@@ -780,7 +789,7 @@ setTimeout(stInit, 0);
 // ---- Report a bug / share an idea. Each report is posted to Mathis's Google Form (its answers fill a Google Sheet that Claude reads).
 // REPORT.form: the form's /formResponse address; REPORT.f: the entry ids of its questions. Empty = not wired yet: reports wait on the device.
 const REPORT = {form:'https://docs.google.com/forms/d/e/1FAIpQLScxkx9EH5JrIl3sv-kmJCeBhfmK7VFl6_9q2C7KEp91dp3fpg/formResponse', f:{kind:'entry.1266972860', text:'entry.559001655', contact:'entry.927686679', info:'entry.1743785591'}};
-const GAME_VER = '0.1.82';
+const GAME_VER = '0.1.83';
 const ERRLOG = [];
 window.addEventListener('error', e => { ERRLOG.push(String(e.message || e).slice(0, 160) + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '')); if(ERRLOG.length > 5) ERRLOG.shift(); });
 // A picture that isn't there (undefined/null) is skipped instead of stopping the whole frame, and where it was asked for goes to ERRLOG
@@ -1782,17 +1791,22 @@ if(typeof ICON_PACK !== 'undefined') icoLoad();
 // phone's last files): ASSET_PACK = {f, o:{'mounts/riders.webp':[offset, length], ...}}, one file read the first time one of them is asked
 // for. assetImg(p) is the picture at assets/<p>: its own file, or one from the pack, whose src is set once the pack has arrived (whoever
 // draws it waits for naturalWidth as for any picture still loading). The PC and the site keep one file each
-const APK = {url:null, wait:[], busy:false, n:0};
-function assetImg(p){ const im = new Image();
-  if(typeof ASSET_PACK === 'undefined' || !ASSET_PACK.o[p]){ im.src = 'assets/' + p; return im; }
-  if(APK.url) im.src = APK.url[p]; else { APK.wait.push([im, p]); if(!APK.busy) apkLoad(); }
+// Since 2026-12-10 ASSET_PACK may be a list of such packs (the mounts' folder, and assets/fx2: every effect remade in SpriteCook), each
+// read on its own the first time one of its pictures is asked for
+const APKS = [];
+function apkOf(p){ if(typeof ASSET_PACK === 'undefined' || !ASSET_PACK) return null; const L = Array.isArray(ASSET_PACK) ? ASSET_PACK : [ASSET_PACK];
+  for(let i = 0; i < L.length; i++) if(L[i].o[p]) return APKS[i] || (APKS[i] = {P:L[i], url:null, wait:[], busy:false, n:0});
+  return null; }
+function assetImg(p){ const im = new Image(), A = apkOf(p);
+  if(!A){ im.src = 'assets/' + p; return im; }
+  if(A.url) im.src = A.url[p]; else { A.wait.push([im, p]); if(!A.busy) apkLoad(A); }
   return im; }
-function apkLoad(){
-  APK.busy = true; const x = new XMLHttpRequest(); x.open('GET', ASSET_PACK.f, true); x.responseType = 'arraybuffer';
-  const fail = () => { APK.busy = false; if(++APK.n < 5) setTimeout(() => { if(!APK.url && !APK.busy) apkLoad(); }, 1500*APK.n); };
+function apkLoad(A){
+  A.busy = true; const x = new XMLHttpRequest(); x.open('GET', A.P.f, true); x.responseType = 'arraybuffer';
+  const fail = () => { A.busy = false; if(++A.n < 5) setTimeout(() => { if(!A.url && !A.busy) apkLoad(A); }, 1500*A.n); };
   x.onload = () => { const buf = x.response; if(!(x.status === 200 || x.status === 0) || !buf || buf.byteLength < 1024) return fail();
-    const part = k => new Uint8Array(buf, ASSET_PACK.o[k][0], ASSET_PACK.o[k][1]), ks = Object.keys(ASSET_PACK.o), url = {};
-    const done = () => { APK.url = url; APK.busy = false; for(const [im, p] of APK.wait) im.src = url[p]; APK.wait = []; };
+    const part = k => new Uint8Array(buf, A.P.o[k][0], A.P.o[k][1]), ks = Object.keys(A.P.o), url = {};
+    const done = () => { A.url = url; A.busy = false; for(const [im, p] of A.wait) im.src = url[p]; A.wait = []; };
     const u0 = URL.createObjectURL(new Blob([part(ks[0])], {type:'image/webp'})), t = new Image();
     t.onload = () => { url[ks[0]] = u0; for(const k of ks.slice(1)) url[k] = URL.createObjectURL(new Blob([part(k)], {type:'image/webp'})); done(); };
     t.onerror = () => { URL.revokeObjectURL(u0); for(const k of ks){ const a = part(k); let s = ''; for(let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000));
@@ -2632,6 +2646,7 @@ function genOut(){
     for(const [rx, ry, rw, rh] of T.col){ const a = fl ? x - (rx + rw)*ws : x + rx*ws; fill(a, y + ry*ws, a + rw*ws, y + (ry + rh)*ws); } }
   for(const [x, y, w, h] of D.barrier) fill(x, y, x + w, y + h);
   M.bgrid = {g, w:gw, h:gh, c:C};
+  if(typeof mountsOn === 'function' && typeof shepherdEnsure === 'function' && mountsOn()) shepherdEnsure(M);   // the Shepherd and the six in his pen (mounts.js), made with the map, so the editor's rebuild has them too
   return M;
 }
 function genTown(){
@@ -3231,7 +3246,7 @@ function newPlayer(cls, name){
     done:0, prog:{breeze:0, nightmare:0, malformed:0}, unlocked:{breeze:true, nightmare:false, malformed:false},
     quests:Object.fromEntries(Object.keys(QUESTS).map(q => [q, 'none'])), bossKills:{breeze:{}, nightmare:{}, malformed:{}}, wonDiff:{}, ganeshAgain:{},
     ganeshHeard:-1, notes:{}, talked:{}, seeds:{}, kills:0, deaths:0, playTime:0, walk:0, won:false, swCd:0, shockCd:0, slots:[null, null, null, null, null],
-    twists:{}, roots:ROOTS.map(() => 0), treeV:1};
+    twists:{}, roots:ROOTS.map(() => 0), treeV:1, gAsk:0, gArrow:false, gTips:false, tipsSeen:{}};
   C.skills.forEach(s => P.skills[s.id] = 0);
   P.skills[C.skills[0].id] = 1;
   // a full set of plain Typical gear, no rings or amulet: the hero wakes by the river already dressed for war (2026-11-17, Mathis)
@@ -3243,6 +3258,7 @@ function newPlayer(cls, name){
 function migratePlayer(P){
   P.hurtAt = null; P.flash = 0; P.walk = 0; P.ult = null; P.dlog = []; P.dpots = []; delete P.recap; delete P.poisonBy; delete P.chillAt; delete P.snareAt; delete P.fullAt; P.waveAt = P.earthAt = P.stoneSkin = P.stoneSkinT = 0; P.dodge = null; P.poisoned = P.poisonDur = 0;   // moment-to-moment state from the last session (its clock is gone)
   for(const k in P) if(k[0] === '_') delete P[k]; delete P.silK;   // what the game kept for its own drawing (the last picture, light, shadow): never from a save (savedHero)
+  if(P.gAsk == null){ P.gAsk = 1; P.gArrow = P.gTips = false; } P.tipsSeen = P.tipsSeen || {};   // guidance (guide.js): heroes from before it were never asked
   P.v = 2; P.carbon = P.carbon || 0; P.oils = P.oils || {}; P.imbue = null;
   P.prog = P.prog || {breeze:P.done || 0, nightmare:0, malformed:0};
   DIFF_ORDER.forEach(d => { if(P.prog[d] === undefined) P.prog[d] = 0; });
@@ -3352,7 +3368,7 @@ function gainXP(n){
     godlyGrowAll(P); derive(P); P.hp = P.d.maxhp; P.mp = P.d.maxmp;
     ftext(P.x, P.y - 26, P.lvl === LEVEL_CAP ? 'MAX LEVEL' : 'LEVEL UP', '#ffcd75', 1.4);
     for(let i = 0; i < 36; i++){ const a = i/36*Math.PI*2; G.parts.push({x:P.x, y:P.y - 6, vx:Math.cos(a)*90, vy:Math.sin(a)*90, life:0.8, max:0.8, c: i % 2 ? '#ffcd75' : '#fff6c2', g:0, s:1}); }
-    fxSpr('lvlup', P.x, P.y, 28, 0.9, {follow:P}); sfx('levelup'); toast(`Level ${P.lvl}! +${sp} stat points${kp ? ', +1 skill point' : ''}`, '#ffcd75');
+    fxSpr('lvlup', P.x, P.y, 30, 0.9, {follow:P, wrap:true}); sfx('levelup'); toast(`Level ${P.lvl}! +${sp} stat points${kp ? ', +1 skill point' : ''}`, '#ffcd75');
     if(P.lvl === ULTIMATES[P.cls].req){ const U = ULTIMATES[P.cls]; setTimeout(() => whenFree(() => { sfx('unlock'); showDialog('Ultimate Unlocked', `${ULT_TEXT}\n\n${U.name.toUpperCase()}\n${U.desc}\n\n(It opens at the top of the Tree of Aranya: put it in any of your five skill slots there.)`, [{label:'Skill Tree', fn:() => { closeDialog(); openPanel('skills'); }}, {label:'Continue', fn:closeDialog}], 'boss'); }), 900); }
     uiDirty();
   }
@@ -3819,6 +3835,7 @@ function killMonster(m){
   sfx('mdeath', m);
   const col = m.type === 'skeleton' || m.type === 'archer' || m.type === 'khala' ? ['#e8e4d8', '#a8a090', '#566c86'] : m.type === 'wraith' ? ['#b98cff', '#5d275d', '#7df9ff'] : ['#e43b44', '#b13e53', '#5d275d', '#8f3b55'];
   burst(m.x, m.y - 4, m.boss ? 80 : 22, col, m.boss ? 140 : 80, 140, m.boss ? 1.6 : 0.9, m.boss ? 2 : 1);
+  { const bone = m.type === 'skeleton' || m.type === 'archer' || m.type === 'khala'; fxSpr(bone ? 'bonedust_sc' : m.type === 'wraith' ? 'spirit_sc' : 'mist_sc', m.x, m.y - m.r*0.6, (m.boss ? 3.2 : 2.4)*Math.max(10, m.r*1.4), m.boss ? 0.9 : 0.6); }   // its death in SpriteCook (2026-12-10): bone dust, spirit wisps or a crimson mist
   G.decals.push({f:(m.type === 'skeleton' || m.type === 'archer' || m.type === 'khala' ? 3 : m.type === 'wraith' ? 6 : m.type === 'spitter' || m.type === 'bloated' || m.type === 'egg' ? 9 : 0) + RRI(0, 2), rot:R()*6.28, x:m.x, y:m.y + 2, r:m.r*0.9 + R()*3, c: m.type === 'skeleton' || m.type === 'archer' ? 'rgba(200,192,176,.35)' : m.type === 'spitter' ? 'rgba(56,183,100,.4)' : 'rgba(110,20,35,.5)'});
   if(m.d.explode){                                 // with the HD art the blast waits for the burst frame of its death
     const boom = () => { G.fx.push({kind:'boom', x:m.x, y:m.y, r:44, t:0, dur:0.35, color:'#a7f070', fxn:'boom_acid'});
@@ -3926,7 +3943,7 @@ function playerDie(){
   G.state = 'dead'; P.hp = 0; P.deaths++;
   stat('death', Object.assign({area:statArea(G.M), by:P.lastBy || 'unknown'}, statHero()));
   P.spin = P.dash = P.ult = P.cast = P.swing = P.dodge = null; INPUT.attack = false;   // a fallen hero stops whatever skill was playing
-  sfx('pdeath'); burst(P.x, P.y - 8, 50, ['#e43b44', '#b13e53', '#5d275d'], 100, 140, 1.4);
+  sfx('pdeath'); burst(P.x, P.y - 8, 50, ['#e43b44', '#b13e53', '#5d275d'], 100, 140, 1.4); fxSpr('mist_sc', P.x, P.y - 8, 44, 0.8);
   G.portal = null; G.activeBoss = null;
   G.recaps = [P].concat(party().filter(h => h !== P && h.down > 0)).map(h => h.recap).filter(Boolean);   // the last to fall first
   saveGame();
@@ -4171,7 +4188,7 @@ function drinkPotion(kind){
   const amt = Math.round(((kind === 'hp' ? P.d.maxhp : P.d.maxmp)*0.45 + 15)*(1 + (P.d.stone ? P.d.stone.tide : 0) + (kind === 'hp' && P.d.root && P.d.root.heartwood ? 0.25 : 0)));   // two Jala: Tidewater; roots: Heartwood
   P.regenPot = {kind, amt, t:1.2, dur:1.2};
   ftext(P.x, P.y - 26, '+' + amt, kind === 'hp' ? '#e43b44' : '#5fa8ff');
-  burst(P.x, P.y - 6, 16, kind === 'hp' ? ['#e43b44', '#ff8a8a'] : ['#5fa8ff', '#a8c4ff'], 40, -50, 0.8);
+  burst(P.x, P.y - 6, 16, kind === 'hp' ? ['#e43b44', '#ff8a8a'] : ['#5fa8ff', '#a8c4ff'], 40, -50, 0.8); fxSpr('potion_sc', P.x, P.y, 36, 0.8, {follow:P, wrap:true, tint:kind === 'hp' ? null : 'hue:#5fa8ff'});
   sfx('potion'); uiDirty();
 }
 
@@ -4222,7 +4239,21 @@ function wxWind(t = G.wt || 0){
   let a = k; while(a > 0 && wxSlot(a - 1) === w && k - a < 80) a--;
   return (wxRand(G.wxSeed || 1, a*31 + 7) < 0.5 ? -1 : 1)*wxAmt(w, t);
 }
-function wxStart(P){ WX.snowArt = !!TOWN_MAN_SNOW; WX.seed = null; G.snowCover = 0; if(!P.wxSeed) P.wxSeed = (Math.random()*2147483647 | 0) || 7; G.wxSeed = P.wxSeed; G.wt = P.wt != null ? P.wt : WX_START; }   // a new hero wakes at 8 in the morning
+// how much snow lies in Palli (0..1), read straight off the weather's timeline (2026-12-10, Mathis: arriving in Palli in a snow spell
+// the flakes fell on green ground). It settles over 50 s once the snow is falling hard enough to count (wxAmt 0.15, ~6 s into a spell)
+// and melts over 90 s after it eases off. It used to be added up frame by frame from 0 at every load and melted away in the Outskirts,
+// so a game opened (or Palli re-entered from the Outskirts) mid-spell showed no snow on the ground for most of a minute.
+const WX_SET = 50, WX_MELT = 90, WX_OFF = 0.245*WX_RAMP;   // (WX_OFF: where the spell's smoothstep crosses 0.15)
+function wxCover(t = G.wt || 0){
+  const k = Math.floor(t/WX_SLOT);
+  for(let j = k; j >= Math.max(0, k - 3); j--){ if(wxSlot(j) !== 'snow') continue;
+    let a = j, b = j + 1; while(a > 0 && wxSlot(a - 1) === 'snow' && j - a < 80) a--; while(wxSlot(b) === 'snow' && b < j + 80) b++;
+    const s0 = a*WX_SLOT + WX_OFF, s1 = b*WX_SLOT - WX_OFF; if(t <= s0) return 0;
+    const peak = Math.min(1, (Math.min(t, s1) - s0)/WX_SET); return t <= s1 ? peak : Math.max(0, peak - (t - s1)/WX_MELT); }
+  return 0;
+}
+function wxSnowSoon(t = G.wt || 0){ const I = wxInfo(t); return I.w === 'snow' || wxCover(t) > 0 || (I.next === 'snow' && I.left < 45); }   // fetch winter Palli's pictures ahead of the snow
+function wxStart(P){ WX.snowArt = !!TOWN_MAN_SNOW; WX.seed = null; G.snowCover = 0; if(!P.wxSeed) P.wxSeed = (Math.random()*2147483647 | 0) || 7; G.wxSeed = P.wxSeed; G.wt = P.wt != null ? P.wt : WX_START; G.snowCover = TOWN_MAN_SNOW ? wxCover() : 0; }   // a new hero wakes at 8 in the morning
 
 // ---------------- bloody footprints ----------------
 // A hero who walks through spilt blood (or a wraith's ichor, or a spitter's green) carries it on their boots: the next steps leave prints,
@@ -4276,6 +4307,7 @@ function goTown(viaPortal, at){
   for(const h of party()){ h.buffs = []; derive(h); }
   enterMap(T, at ? at.x : sp ? sp.entry[0] : 22*TS + 8, at ? at.y : sp ? sp.entry[1] : 15*TS + 8);
   if(viaPortal) sfx('portal');
+  if(party().some(h => !(h.story && h.story.d1))) storyWarm('d1');   // Scene 1's stills come in while the hero is in Palli (hud.js)
   saveGame();
 }
 // the Outskirts of Palli (not in the free demo): out along the west bank's road, in on the Outskirts' old road at its east edge;
@@ -4411,7 +4443,7 @@ function interact(o){
 function openSarc(o){
   o.used = true; o.prop.opened = true; sfx('chest', o); G.shake = 1.2;
   const lvl = monLevel(), P = G.P;
-  burst(o.x, o.y - 6, 22, ['#9a8aa8', '#cbbfd6', '#5a4e66'], 60, 90, 0.9);
+  burst(o.x, o.y - 6, 22, ['#9a8aa8', '#cbbfd6', '#5a4e66'], 60, 90, 0.9); fxSpr('dust_sc', o.x, o.y - 6, 44, 0.6);
   const n0 = G.loot.length;
   dropGold(Math.round((14 + lvl*4)*(0.7 + R()*0.6)*DIFFS[curDiff()].gold*(1 + P.d.powers.greed)), o.x, o.y + 14);   // in front of it
   if(R() < 0.65) dropItem(makeGear(rollRarity(curDiff(), 1)), o.x, o.y + 14);
@@ -4429,7 +4461,7 @@ function hitProps(x, y, r, ang, arc){
 function breakUrn(u){
   const M = G.M, P = G.P; u.broken = true;
   M.solids = M.solids.filter(s => s !== u.solid); for(const k of u.tiles || []) M.propBlock[k] = 0;
-  sfx('urn', u); burst(u.x, u.y - 6, 18, ['#8a7a8e', '#cbbfcf', '#5a4a5e', '#3a2e3e'], 70, 160, 0.7);
+  sfx('urn', u); burst(u.x, u.y - 6, 18, ['#8a7a8e', '#cbbfcf', '#5a4a5e', '#3a2e3e'], 70, 160, 0.7); fxSpr('dust_sc', u.x, u.y - 6, 34, 0.55);
   dropGold(Math.max(1, Math.round((3 + monLevel()*1.2)*(0.6 + R()*0.8)*DIFFS[curDiff()].gold*(1 + P.d.powers.greed))), u.x, u.y);
   if(R() < 0.04) dropLoot({carbon:1}, u.x, u.y);
 }
@@ -4680,7 +4712,7 @@ function startNew(slot, cls, name){
   const gd = G.town.spots ? {x:G.town.spots.start[0], y:G.town.spots.start[1]} : GANESH_DOOR;
   enterMap(G.town, gd.x, gd.y); G.P.face = 1; G.P.aim = Math.PI/2;
   saveGame();
-  playOpening(cls, played => { if(!played) setTimeout(() => showDialog('', INTRO_TEXT, [{label:'Rise', fn:closeDialog}], 'intro'), 300); });   // no pictures: the old intro
+  playOpening(cls, played => { if(!played) setTimeout(() => showDialog('', INTRO_TEXT, [{label:'Rise', fn:() => { closeDialog(); setTimeout(guideAsk, 300); }}], 'intro'), 300); else setTimeout(guideAsk, 400); });   // then: would they like guidance? (guide.js)   // no pictures: the old intro
 }
 
 // ---------------- weapon oils ----------------
@@ -4727,7 +4759,7 @@ function update(dt){
   G.time += dt; G.upN = (G.upN || 0) + 1; for(const h of party()) h.playTime += dt;   // (upN: render tells a frame the game moved in from one where it stood still)
   if(G.state === 'play' && G.time - (G.savedAt || 0) >= SAVE_EVERY) saveGame();   // a save for every minute of play (core.js saveLeaving)
   G.wt = (G.wt || 0) + dt; if(G.P) G.P.wt = G.wt;   // the world clock (saved with the hero)
-  if(TOWN_MAN_SNOW){ const sn = townSnow(); G.snowCover = sn > 0.15 ? Math.min(1, (G.snowCover || 0) + dt/50) : Math.max(0, (G.snowCover || 0) - dt/90); }   // snow settles while it falls, melts after
+  if(TOWN_MAN_SNOW){ if(G.snowForce !== undefined){ const sn = townSnow(); G.snowCover = sn > 0.15 ? Math.min(1, (G.snowCover || 0) + dt/50) : Math.max(0, (G.snowCover || 0) - dt/90); } else G.snowCover = wxCover(); }   // snow settles while it falls, melts after (core.js wxCover; a forced snow for tests still adds up)
   if(G.hitstop > 0){ G.hitstop -= dt; dt *= 0.15; }
   for(const h of party()) asHero(h, () => { updatePlayer(dt); if(h.imbue){ h.imbue.t -= dt; if(h.imbue.t <= 0){ h.imbue = null; toast('Your weapon oil has worn off.', '#94b0c2'); } } });
   coopTick(dt);
@@ -5474,8 +5506,10 @@ function fxOne(f, dt){
     if(f.kind === 'tele' && f.t >= f.dur){
       for(const h of heroesUp()) if(Math.hypot(h.x - f.x, h.y - f.y) < f.r + h.r) asHero(h, () => hurtPlayer(f.dmg, f.src, false, f.elem || null, f.how || 'Blast'));
       if(typeof petArea === 'function') petArea(f);   // and a pet standing in it (mounts.js)
-      if(f.elem === 'lightning'){ G.fx.push({kind:'zap', x:f.x + (R() - 0.5)*14, y:f.y - 150, x2:f.x, y2:f.y, t:0, dur:0.22, color:'#ffe14d'}); sfx('zap', f); }   // the bolt from above
+      if(f.elem === 'lightning'){ fxSpr('strike_sc', f.x, f.y, Math.max(48, f.r*1.6), 0.45); sfx('zap', f); }   // the bolt from above (SpriteCook, 2026-12-10)
       else if(f.elem === 'fire') G.fx.push({kind:'boom', x:f.x, y:f.y - 4, r:f.r, t:0, dur:0.35, color:'#ef7d57', fxn:'boom_fire'});
+      else if(f.elem === 'cold') fxSpr('hands_sc', f.x, f.y + f.r*0.3, Math.max(40, f.r*1.5), 0.6);   // the grave hands rise
+      else fxSpr('slam_sc', f.x, f.y, f.r*2.3, 0.5, {tint:/^#b98cff$/i.test(f.color) ? null : 'hue:' + f.color});   // the blast lands (violet: Malformed, else its own colour)
       burst(f.x, f.y, 18, [f.color, '#14121c', '#f4f4f4'], 90, 80, 0.5); G.shake = Math.max(G.shake, 2.5); sfx('tele', f);
       return false;
     }
@@ -6463,11 +6497,14 @@ function depthChunks(M, A, cx, cy){
   if(M.sealTiles && !M.sealOpen && S.seal) for(const t of [...M.sealTiles].sort((a, c) => a.y - c.y)) if(M.explored[t.y*W + t.x]) depthKey(A.img, S.seal, (t.x + 0.5)*TS, (t.y + 1)*TS - 1);
 }
 function drawTorchHD(t){ const X = t.x*TS + 8, Y = t.y*TS + 8;
-  if(fxImg('bracket') && fxImg('flame')){ drawFx('bracket', 0, X, Y + 2, 4.5); drawFx('flame', (G.time*10 + (t.seed || t.x)*3) % 8, X, Y - 3, 5); return; }
+  if(fxImg('bracket') && fxImg('torch_sc')){ drawFx('bracket', 0, X, Y + 2, 4.5); drawFx('torch_sc', G.time*FX_SCLOOP.torch_sc + (t.seed || t.x)*3, X, Y - 2, 4.5); return; }   // the flame: SpriteCook's (2026-12-10)
   b.fillStyle = '#121016'; b.fillRect(X - 2.2, Y + 1.5, 4.4, 1.4); b.fillRect(X - 0.8, Y - 1, 1.6, 3);
   b.fillStyle = '#5a3c26'; b.fillRect(X - 0.9, Y - 4.5, 1.8, 4); b.fillStyle = '#2a1c14'; b.fillRect(X - 1.1, Y - 5, 2.2, 1.2);
   drawFlameHD(X, Y - 5, t.seed || t.x); }
-const FX_MAN = {"dome_chain_sc":["dome_chain_sc.webp",512,107,16,0.501,0.507,1,8],"arcane":[null,160,108,4,0.664,0.5],"fireball":[null,192,125,4,0.673,0.5],"blood":["blood.webp",160,81,4,0.746,0.5],"shadow":["shadow.webp",160,116,4,0.636,0.5],"acidball":["acidball.webp",160,81,4,0.748,0.5],"knife":[null,96,30,1,0.5,0.5],"arrow":["arrow.webp",128,42,1,0.5,0.5],"meteor_sc":["meteor_sc.webp",320,124,8,0.83,0.52,1,8],"boom_fire":[null,256,223,8,0.5,0.5],"boom_acid":["boom_acid.webp",256,247,8,0.5,0.988],"spark":["spark.webp",128,125,4,0.5,0.5],"slash":[null,192,131,4,0.5,0.5],"whirl":[null,288,278,8,0.5,0.5],"nova":[null,345,201,8,0.5,0.5],"sing":[null,320,220,8,0.5,0.5],"cuts":[null,190,192,8,0.5,0.5],"shock":[null,320,165,8,0.5,0.5],"cry":[null,320,214,8,0.5,0.63],"smoke":[null,224,212,8,0.5,0.988],"lvlup":["lvlup.webp",148,256,8,0.5,0.99],"gacid":["gacid.webp",413,247,4,0.5,0.5,1.1971],"gtime":["gtime.webp",414,275,4,0.5,0.5,1.1965],"splat":["splat.webp",121,128,12,0.5,0.5],"bracket":["bracket.webp",66,160,1,0.5,0.5],"flame":["flame.webp",67,96,8,0.5,0.988],"gice":["gice.webp",826,494,1,0.5,0.5,1.1971],"whirl_sc":["whirl_sc.webp",384,252,16,0.502,0.496,1,8],"blossom_sc":["blossom_sc.webp",384,262,16,0.502,0.474,1,8],"fireball_sc":["fireball_sc.webp",256,148,16,0.832,0.512,1.35,8],"boom_fire_sc":["boom_fire_sc.webp",384,384,11,0.498,0.495,0.85,8],"nova_sc":["nova_sc.webp",448,447,9,0.5,0.507,1,8],"shock_sc":["shock_sc.webp",384,275,15,0.499,0.497,1,8],"smoke_sc":["smoke_sc.webp",288,288,12,0.506,0.9,1,8],"vdsmoke_sc":["vdsmoke_sc.webp",180,320,8,0.5,0.97,1,8],"vdburst_sc":["vdburst_sc.webp",384,216,16,0.5,0.5,1,8],"vdtendril_sc":["vdtendril_sc.webp",320,180,16,0.15,0.5,1,8],"lava_sc":["lava_sc.webp",448,318,12,0.499,0.499,1.1,8],"arcane_sc":["arcane_sc.webp",224,96,16,0.749,0.508,1.7,8],"blink_sc":["blink_sc.webp",320,320,10,0.498,0.498,1,8],"sing_sc":["sing_sc.webp",416,270,16,0.498,0.498,1,8],"cry_sc":["cry_sc.webp",448,304,14,0.504,0.513,1,8],"wrath_sc":["wrath_sc.webp",224,398,15,0.485,0.797,1,8],"holy_sc":["holy_sc.webp",320,211,16,0.507,0.51,1,8],"cuts_sc":["cuts_sc.webp",256,252,14,0.492,0.494,1,8],"venom_sc":["venom_sc.webp",320,326,16,0.5,0.9,1,8],"slash_sc":["slash_sc.webp",288,282,5,0.516,0.501,1,5],"knife_sc":["knife_sc.webp",160,21,1,0.553,0.5,1.584,1],"wave_sc":["wave_sc.webp",384,216,13,0.506,0.517,1,8],"wall_sc":["wall_sc.webp",320,282,16,0.494,0.503,1,8],"rally_sc":["rally_sc.webp",256,338,14,0.503,0.9,1,8],"tempest_sc":["tempest_sc.webp",384,264,16,0.5,0.49,1,8],"gale_sc":["gale_sc.webp",448,343,16,0.498,0.499,1,8],"lastcry_sc":["lastcry_sc.webp",448,329,12,0.499,0.492,1,8],"dread_sc":["dread_sc.webp",448,343,13,0.497,0.519,1,8],"inferno_sc":["inferno_sc.webp",384,384,11,0.498,0.498,0.85,8],"seek_sc":["seek_sc.webp",256,114,16,0.891,0.662,1.35,8],"shatter_sc":["shatter_sc.webp",320,321,12,0.498,0.5,1,8],"blink2_sc":["blink2_sc.webp",320,320,16,0.497,0.5,1,8],"shower_sc":["shower_sc.webp",256,82,16,0.889,0.689,1,8],"cataclysm_sc":["cataclysm_sc.webp",448,448,16,0.502,0.498,0.85,8],"vanish_sc":["vanish_sc.webp",288,290,10,0.503,0.494,1,8],"mark_sc":["mark_sc.webp",192,192,16,0.5,0.498,1,8],"lifeblood_sc":["lifeblood_sc.webp",320,402,14,0.508,0.9,1,8],"plague_sc":["plague_sc.webp",288,288,12,0.502,0.505,1,8],"bleedbloom_sc":["bleedbloom_sc.webp",384,281,16,0.5,0.5,1,8],"knifebloom_sc":["knifebloom_sc.webp",384,244,16,0.5,0.502,1,8]};
+const FX_MAN = {"dome_chain_sc":["dome_chain_sc.webp",512,107,16,0.501,0.507,1,8],"arcane":[null,160,108,4,0.664,0.5],"fireball":[null,192,125,4,0.673,0.5],"blood":[null,160,81,4,0.746,0.5],"shadow":[null,160,116,4,0.636,0.5],"acidball":[null,160,81,4,0.748,0.5],"knife":[null,96,30,1,0.5,0.5],"arrow":[null,128,42,1,0.5,0.5],"meteor_sc":["meteor_sc.webp",320,124,8,0.83,0.52,1,8],"boom_fire":[null,256,223,8,0.5,0.5],"boom_acid":[null,256,247,8,0.5,0.988],"spark":[null,128,125,4,0.5,0.5],"slash":[null,192,131,4,0.5,0.5],"whirl":[null,288,278,8,0.5,0.5],"nova":[null,345,201,8,0.5,0.5],"sing":[null,320,220,8,0.5,0.5],"cuts":[null,190,192,8,0.5,0.5],"shock":[null,320,165,8,0.5,0.5],"cry":[null,320,214,8,0.5,0.63],"smoke":[null,224,212,8,0.5,0.988],"lvlup":[null,148,256,8,0.5,0.99],"gacid":[null,413,247,4,0.5,0.5,1.1971],"gtime":[null,414,275,4,0.5,0.5,1.1965],"splat":[null,121,128,12,0.5,0.5],"bracket":["bracket.webp",66,160,1,0.5,0.5],"flame":[null,67,96,8,0.5,0.988],"gice":[null,826,494,1,0.5,0.5,1.1971],"whirl_sc":["whirl_sc.webp",384,252,16,0.502,0.496,1,8],"blossom_sc":["blossom_sc.webp",384,262,16,0.502,0.474,1,8],"fireball_sc":["fireball_sc.webp",256,148,16,0.832,0.512,1.35,8],"boom_fire_sc":["boom_fire_sc.webp",384,384,11,0.498,0.495,0.85,8],"nova_sc":["nova_sc.webp",448,447,9,0.5,0.507,1,8],"shock_sc":["shock_sc.webp",384,275,15,0.499,0.497,1,8],"smoke_sc":["smoke_sc.webp",288,288,12,0.506,0.9,1,8],"vdsmoke_sc":["vdsmoke_sc.webp",180,320,8,0.5,0.97,1,8],"vdburst_sc":["vdburst_sc.webp",384,216,16,0.5,0.5,1,8],"vdtendril_sc":["vdtendril_sc.webp",320,180,16,0.15,0.5,1,8],"lava_sc":["lava_sc.webp",448,318,12,0.499,0.499,1.1,8],"arcane_sc":["arcane_sc.webp",224,96,16,0.749,0.508,1.7,8],"blink_sc":["blink_sc.webp",320,320,10,0.498,0.498,1,8],"sing_sc":["sing_sc.webp",416,270,16,0.498,0.498,1,8],"cry_sc":["cry_sc.webp",448,304,14,0.504,0.513,1,8],"wrath_sc":["wrath_sc.webp",224,398,15,0.485,0.797,1,8],"holy_sc":["holy_sc.webp",320,211,16,0.507,0.51,1,8],"cuts_sc":["cuts_sc.webp",256,252,14,0.492,0.494,1,8],"venom_sc":["venom_sc.webp",320,326,16,0.5,0.9,1,8],"slash_sc":["slash_sc.webp",288,282,5,0.516,0.501,1,5],"knife_sc":["knife_sc.webp",160,21,1,0.553,0.5,1.584,1],"wave_sc":["wave_sc.webp",384,216,13,0.506,0.517,1,8],"wall_sc":["wall_sc.webp",320,282,16,0.494,0.503,1,8],"rally_sc":["rally_sc.webp",256,338,14,0.503,0.9,1,8],"tempest_sc":["tempest_sc.webp",384,264,16,0.5,0.49,1,8],"gale_sc":["gale_sc.webp",448,343,16,0.498,0.499,1,8],"lastcry_sc":["lastcry_sc.webp",448,329,12,0.499,0.492,1,8],"dread_sc":["dread_sc.webp",448,343,13,0.497,0.519,1,8],"inferno_sc":["inferno_sc.webp",384,384,11,0.498,0.498,0.85,8],"seek_sc":["seek_sc.webp",256,114,16,0.891,0.662,1.35,8],"shatter_sc":["shatter_sc.webp",320,321,12,0.498,0.5,1,8],"blink2_sc":["blink2_sc.webp",320,320,16,0.497,0.5,1,8],"shower_sc":["shower_sc.webp",256,82,16,0.889,0.689,1,8],"cataclysm_sc":["cataclysm_sc.webp",448,448,16,0.502,0.498,0.85,8],"vanish_sc":["vanish_sc.webp",288,290,10,0.503,0.494,1,8],"mark_sc":["mark_sc.webp",192,192,16,0.5,0.498,1,8],"lifeblood_sc":["lifeblood_sc.webp",320,402,14,0.508,0.9,1,8],"plague_sc":["plague_sc.webp",288,288,12,0.502,0.505,1,8],"bleedbloom_sc":["bleedbloom_sc.webp",384,281,16,0.5,0.5,1,8],"knifebloom_sc":["knifebloom_sc.webp",384,244,16,0.5,0.502,1,8]};
+// <FX2> every effect still drawn in code or old art, remade with SpriteCook (2026-12-10, Mathis: "every little effect is made in SC"); tools_fx_sc.py and tools_fx_world.py write it
+Object.assign(FX_MAN, {"tele_sc":["fx2/tele_sc.webp",448,243,16,0.499,0.503,1,8],"strike_sc":["fx2/strike_sc.webp",320,320,13,0.515,0.864,1,8],"hands_sc":["fx2/hands_sc.webp",320,340,15,0.496,0.9,1,8],"slam_sc":["fx2/slam_sc.webp",448,340,13,0.492,0.495,1,8],"charge_sc":["fx2/charge_sc.webp",512,96,16,0.499,0.496,1,8],"frostwave_sc":["fx2/frostwave_sc.webp",320,180,16,0.495,0.9,1,8],"slow_sc":["fx2/slow_sc.webp",384,244,16,0.5,0.499,1,8],"acidpool_sc":["fx2/acidpool_sc.webp",384,269,12,0.5,0.508,1,8],"acidburst_sc":["fx2/acidburst_sc.webp",384,382,12,0.502,0.497,1,8],"spark_sc":["fx2/spark_sc.webp",192,189,12,0.499,0.477,1,8],"mist_sc":["fx2/mist_sc.webp",288,288,13,0.495,0.498,1,8],"bonedust_sc":["fx2/bonedust_sc.webp",288,288,14,0.498,0.498,1,8],"spirit_sc":["fx2/spirit_sc.webp",288,286,12,0.502,0.503,1,8],"orb_acid_sc":["fx2/orb_acid_sc.webp",256,139,16,0.743,0.528,1.35,8],"orb_shadow_sc":["fx2/orb_shadow_sc.webp",256,126,16,0.834,0.485,1.35,8],"orb_blood_sc":["fx2/orb_blood_sc.webp",256,124,16,0.815,0.475,1.35,8],"chain_sc":["fx2/chain_sc.webp",448,97,16,0.499,0.5,1,8],"frozen_sc":["fx2/frozen_sc.webp",256,171,16,0.497,0.9,1,8],"stun_sc":["fx2/stun_sc.webp",192,115,16,0.509,0.496,1,8],"burn_sc":["fx2/burn_sc.webp",256,251,16,0.499,0.9,1,8],"poison_sc":["fx2/poison_sc.webp",256,256,12,0.498,0.9,1,8],"elite_sc":["fx2/elite_sc.webp",256,251,16,0.507,0.9,1,8],"pulse_sc":["fx2/pulse_sc.webp",448,210,11,0.495,0.547,1,8],"target_sc":["fx2/target_sc.webp",448,264,12,0.498,0.487,1,8],"aura_power_sc":["fx2/aura_power_sc.webp",320,276,16,0.503,0.9,1,8],"aura_cry_sc":["fx2/aura_cry_sc.webp",320,175,16,0.498,0.499,1,8],"aura_speed_sc":["fx2/aura_speed_sc.webp",320,182,16,0.5,0.511,1,8],"aura_renew_sc":["fx2/aura_renew_sc.webp",320,324,16,0.5,0.9,1,8],"lvlup_sc":["fx2/lvlup_sc.webp",224,452,16,0.5,0.9,1,8],"potion_sc":["fx2/potion_sc.webp",288,329,13,0.51,0.9,1,8],"beam_sc":["fx2/beam_sc.webp",126,624,16,0.488,0.9,1,8],"rune_sc":["fx2/rune_sc.webp",320,203,16,0.5,0.494,1,8],"ribbon_sc":["fx2/ribbon_sc.webp",448,85,16,0.499,0.471,1,8],"revive_sc":["fx2/revive_sc.webp",320,324,13,0.505,0.9,1,8],"splat":["fx2/splat_sc.webp",160,160,12,0.5,0.5,1,6],"arrow":["fx2/arrow_sc.webp",192,25,1,0.5,0.5,1,1],"portal_town_sc":["fx2/portal_town_sc.webp",224,398,12,0.499,0.501,1,8],"portal_home_sc":["fx2/portal_home_sc.webp",224,399,12,0.501,0.502,1,8],"torch_sc":["fx2/torch_sc.webp",128,334,12,0.496,0.9,1,8],"icefield_sc":["fx2/icefield_sc.webp",448,332,12,0.5,0.489,1,8],"dust_sc":["fx2/dust_sc.webp",288,288,12,0.504,0.505,1,8],"garrow_sc":["fx2/garrow_sc.webp",192,177,8,0.502,0.496,1,8],"gmote_sc":["fx2/gmote_sc.webp",160,164,8,0.502,0.493,1,8]});
+// </FX2>
 // ---- ChatGPT effects (batch 11, hd/fx.py): FX_MAN[name] = [file, frame w, frame h, frames, anchor x, anchor y] (anchor as a fraction of the frame;
 // w and h are the PC file's frame: drawFx reads the frame size from the picture itself, and only the shape from these). A file named with its
 // folder (scar/vanish_smoke_sc.webp: the Rift scar's own strips, scar.js) is under assets/ itself, not assets/fx/.
@@ -6484,9 +6521,12 @@ const FXI = {};
 // Meteor Shower, cataclysm_sc Cataclysm, vanish_sc Vanish, mark_sc Death Mark, plague_sc Plague, lifeblood_sc Lifeblood, bleedbloom_sc
 // Bleeding Bloom, knifebloom_sc Bloom of Knives; Venom Fan's and Second Fan's knives are the knife tinted green and violet (TWIST_KNIFE)
 const FX_SCN = {whirl:'whirl_sc', shock:'shock_sc', fireball:'fireball_sc', boom_fire:'boom_fire_sc', nova:'nova_sc', smoke:'smoke_sc',
-  arcane:'arcane_sc', sing:'sing_sc', cry:'cry_sc', cuts:'cuts_sc', slash:'slash_sc', knife:'knife_sc'};
+  arcane:'arcane_sc', sing:'sing_sc', cry:'cry_sc', cuts:'cuts_sc', slash:'slash_sc', knife:'knife_sc',
+  spark:'spark_sc', acidball:'orb_acid_sc', shadow:'orb_shadow_sc', blood:'orb_blood_sc', boom_acid:'acidburst_sc', lvlup:'lvlup_sc'};   // (2026-12-10, every effect in SpriteCook)
 const FX_SCLOOP = {dome_chain_sc:12, whirl_sc:24, blossom_sc:24, fireball_sc:16, arcane_sc:16, sing_sc:12, lava_sc:8, holy_sc:14,
-  wall_sc:12, tempest_sc:24, gale_sc:16, seek_sc:16, shower_sc:16, mark_sc:10, bleedbloom_sc:24, knifebloom_sc:24};   // the twists' loops (2026-12-04)
+  wall_sc:12, tempest_sc:24, gale_sc:16, seek_sc:16, shower_sc:16, mark_sc:10, bleedbloom_sc:24, knifebloom_sc:24,
+  orb_acid_sc:16, orb_shadow_sc:16, orb_blood_sc:16, target_sc:12, charge_sc:16, frostwave_sc:12, slow_sc:10, acidpool_sc:8, chain_sc:24, frozen_sc:10, stun_sc:12,
+  burn_sc:16, poison_sc:10, elite_sc:12, aura_power_sc:12, aura_cry_sc:12, aura_speed_sc:14, aura_renew_sc:10, beam_sc:10, ribbon_sc:16, icefield_sc:8, portal_town_sc:12, portal_home_sc:12, torch_sc:14, garrow_sc:8, gmote_sc:8};   // every effect in SpriteCook (2026-12-10)   // the twists' loops (2026-12-04)
 const FX_GROW = {vdburst_sc:[0.3, 0.4], shock_sc:[0.35, 0.45], nova_sc:[0.3, 0.45], boom_fire_sc:[0.35, 0.4], smoke_sc:[0.25, 0.45], cry_sc:[0.3, 0.5], blink_sc:[0.3, 0.4],
   lastcry_sc:[0.3, 0.5], dread_sc:[0.3, 0.5], inferno_sc:[0.35, 0.4], cataclysm_sc:[0.35, 0.4], blink2_sc:[0.3, 0.4], shatter_sc:[0.3, 0.4], vanish_sc:[0.3, 0.45], plague_sc:[0.3, 0.45], wave_sc:[0.5, 0.3]};   // (SpriteCook's bursts start at full size)
 // Who draws which strip (2026-12-06, for artLater below, which fetches them ahead of their first use). FX_CLS: the strips one class alone
@@ -6496,7 +6536,7 @@ const FX_GROW = {vdburst_sc:[0.3, 0.4], shock_sc:[0.35, 0.45], nova_sc:[0.3, 0.4
 const FX_FULL = ["vdsmoke_sc", "vdburst_sc", "vdtendril_sc"];
 // FX_LAZY: strips never fetched ahead (the mounts' and pets': mounts.js fetches the ones the hero's own mount uses, mntFxWarm)
 const FX_LAZY = new Set();
-const FX_CLS = {knight:["cry_sc", "dread_sc", "gale_sc", "holy_sc", "lastcry_sc", "rally_sc", "tempest_sc", "wall_sc", "wave_sc", "wrath_sc"], mage:["blink2_sc", "blink_sc", "cataclysm_sc", "fireball_sc", "gice", "inferno_sc", "lava_sc", "nova_sc", "seek_sc", "shatter_sc", "shower_sc", "sing_sc"], rogue:["bleedbloom_sc", "blossom_sc", "cuts_sc", "knifebloom_sc", "lifeblood_sc", "plague_sc", "vanish_sc", "venom_sc"]};
+const FX_CLS = {knight:["cry_sc", "dread_sc", "gale_sc", "holy_sc", "lastcry_sc", "rally_sc", "tempest_sc", "wall_sc", "wave_sc", "wrath_sc"], mage:["blink2_sc", "blink_sc", "cataclysm_sc", "fireball_sc", "icefield_sc", "inferno_sc", "lava_sc", "nova_sc", "seek_sc", "shatter_sc", "shower_sc", "sing_sc"], rogue:["bleedbloom_sc", "blossom_sc", "cuts_sc", "knifebloom_sc", "lifeblood_sc", "plague_sc", "vanish_sc", "venom_sc"]};
 function fxImg(n){ const m = FX_MAN[n]; if(!m || !m[0] || RES <= 1) return null; let im = FXI[n]; if(!im) im = FXI[n] = assetImg(m[0].includes('/') ? m[0] : 'fx/' + m[0]); return im.complete && im.naturalWidth ? im : null; }   // (assetImg, gfx.js: from the phone build's pack where the strip is in one)
 // frame i of effect n with its anchor at (x, y), w world px wide (height keeps the frame's shape), turned by ang, faded by alpha
 // a copy of strip n tinted: '#rrggbb' multiplies (the pale slash and whirlwind take the oil or skill color), 'hue:#rrggbb' keeps the art's light and dark but takes the color's hue
@@ -6635,6 +6675,12 @@ function outLo(){ if(!OUTLO.im){ OUTLO.im = new Image(); OUTLO.im.src = 'assets/
 function townTileIm(fi, fj, Z = TOWN_T){ const k = fi + '_' + fj; let im = Z.im[k]; if(!im){ im = Z.im[k] = new Image(); im.src = 'assets/' + Z.dir + '/' + (Z.pre || '') + 'g_' + k + '.webp'; } return im; }
 // Z: whose pictures (TOWN_TS: winter Palli's, s_g_<i>_<j>.webp, laid over the green at the snow's cover; where one is still loading the
 // green shows through, and Z.all says whether every square came from its own picture this frame)
+// winter Palli's pictures fetched in the 45 s before a snow spell (2026-12-10: on a phone's connection the ~1.3 MB snowy ground squares
+// round the hero and the 2 MB pieces atlas took long enough to arrive that the flakes fell on green ground). Only asked for, not drawn.
+function snowPrefetch(M, cx, cy){ townSnowImgs(); for(const im of Object.values(TOWN_MAN_SNOW.im || {})) if(im && im._src && !im.src) im.src = im._src;   // (the west bank's, the crops' and the props' winter atlases too)
+  const F = TOWN2.ground.file, [fni, fnj] = TOWN2.ground.fn;
+  for(let fj = Math.max(0, Math.floor((cy - 90)/F)); fj <= Math.min(fnj - 1, Math.floor((cy + BH + 90)/F)); fj++)
+    for(let fi = Math.max(0, Math.floor((cx - 90)/F)); fi <= Math.min(fni - 1, Math.floor((cx + BW + 90)/F)); fi++) townTileIm(fi, fj, TOWN_TS); }
 function townTiles(M, cx, cy, Z0, alpha = 1){
   const Z = Z0 || (M.out ? OUT_T : TOWN_T), G2 = M.out ? OUTSK.ground : TOWN2.ground, T = G2.tile, F = G2.file, [ni, nj] = G2.n, [fni, fnj] = G2.fn; if(Z.key !== RES){ Z.key = RES; cvFreeAll(Z.c); }
   for(const k in Z.im){ const u = k.indexOf('_'), fi = +k.slice(0, u), fj = +k.slice(u + 1);   // let go of pictures well behind the hero (Palli's are 2304 px since batch 33: kept all, they'd fill a phone's memory)
@@ -7089,7 +7135,7 @@ function gdNormalLight(P){
     const px = s.mir ? s.dx + s.w - (i + 0.5)*sx : s.dx + (i + 0.5)*sx, py = s.dy + (j + 0.5)*sy;   // this pixel, from the feet
     let lx = k.sun ? -k.dx : -k.dx - px, ly = k.sun ? -k.dy : -k.dy - py; lx *= mir; const ll = Math.hypot(lx, ly, L), dl = (N.nx[o]*lx + N.ny[o]*ly + N.nz[o]*L)/ll - L/ll;   // N.L, less what a flat picture gets
     const up = Math.max(0, dl)*N.ins[o], dn = Math.max(0, -dl);
-    hd[q] = 255*c[0]; hd[q + 1] = 255*c[1]; hd[q + 2] = 255*c[2]; hd[q + 3] = Math.min(150, a*up*str*1.6);
+    hd[q] = 255*c[0]; hd[q + 1] = 255*c[1]; hd[q + 2] = 255*c[2]; hd[q + 3] = Math.min(110, a*up*str*1.1);   // (softer since 2026-12-10: "way too bright")
     ld[q] = 6; ld[q + 1] = 8; ld[q + 2] = 26; ld[q + 3] = Math.min(170, a*dn*str*1.4); }
   gdPut(GD.hi, GD.hiD, w, h); gdPut(GD.lo, GD.loD, w, h);
   const X = P.x + s.dx, Y = P.y + s.dy; b.save(); b.imageSmoothingEnabled = true;   // (the overlay's alpha is the picture's own: nothing spills past the outline)
@@ -7151,16 +7197,31 @@ function fxNearWall(M, f){   // is anything but floor within the effect's reach?
 // starts or ends on a full frame: the Rift scar's smoke played either way, scar.js)
 function sprAlpha(f){ const p = f.t/f.dur; return (f.alpha != null ? f.alpha : 1)*(f.fin ? Math.min(1, p/f.fin) : 1)*(f.fout ? Math.min(1, Math.max(0, 1 - p)/f.fout) : 1); }
 // one ground effect (telegraphs, burns, pools, rings), drawn by render() inside the floor's outline (floorClip)
+// the danger circle's tint: its art is the red-orange of a plain blast; other blows take their own colour's hue
+const teleTint = c => !c || /^#(e43b44|ef7d57)$/i.test(c) ? null : 'hue:' + c;
 function groundFx(f){
     if(f.kind === 'spr'){ if(f.ground){ const fx = f.follow ? f.follow.x : f.x, fy = f.follow ? f.follow.y : f.y, fa = sprAlpha(f);
       if(f.glow){ b.save(); b.globalCompositeOperation = 'lighter'; }   // glowing and see-through: light added to the floor, not paint over it
       drawFx(f.n, (f.rev ? 1 - f.t/f.dur : f.t/f.dur)*FX_MAN[f.n][3], fx, fy, f.w, f.ang || 0, fa, f.tint, f.mirror); if(f.glow) b.restore(); } return; }
-    if(f.kind === 'icefield'){ const a = Math.min(1, f.t/0.25, (f.dur - f.t)/0.6); if(drawFx('gice', 0, f.x, f.y, f.r*2.15, 0, 0.85*a)){ drawFx('nova_sc', 2, f.x, f.y + 2, f.r*2.5, 0, 0.6*a); return; }   // (the new nova's ring before it shatters)
+    if(f.kind === 'icefield'){ const a = Math.min(1, f.t/0.25, (f.dur - f.t)/0.6); if(drawFx('icefield_sc', G.time*FX_SCLOOP.icefield_sc, f.x, f.y, f.r*2.2, 0, 0.9*a)){ drawFx('nova_sc', 2, f.x, f.y + 2, f.r*2.5, 0, 0.6*a); return; }   // (the new nova's ring before it shatters)
       b.globalAlpha = 0.22*a; b.fillStyle = '#86d4ff'; b.beginPath(); b.ellipse(f.x, f.y, f.r, f.r*0.72, 0, 0, 7); b.fill(); b.globalAlpha = 0.7*a; pring(b, f.x, f.y, f.r, '#cbe9ff'); b.globalAlpha = 1; return; }
     if(f.kind === 'holy'){ const a = Math.min(1, (f.dur - f.t)/0.5); f.pts.forEach((q, i) => { const age = G.time - q[2]; if(!drawFx('holy_sc', G.time*FX_SCLOOP.holy_sc + i*5.3, q[0], q[1], f.r*2.3, 0, a*Math.min(1, age/0.12))){ b.globalAlpha = 0.3*a; b.fillStyle = '#ffe9a8'; b.beginPath(); b.ellipse(q[0], q[1], f.r, f.r*0.7, 0, 0, 7); b.fill(); b.globalAlpha = 1; } }); return; }
     if(f.kind === 'burn' && drawFx('lava_sc', G.time*FX_SCLOOP.lava_sc, f.x, f.y, f.r*2.1*Math.min(1, 0.55 + f.t*3), 0, Math.min(1, f.t/0.12, (f.dur - f.t)/0.6))) return;   // the molten pool spreads out under the blast
-    if(f.kind === 'acid' && drawFx('gacid', G.time*6 % 4, f.x, f.y, f.r*2.1, 0, (f.dur - f.t)/0.6)) return;
-    if(f.kind === 'slowzone' && drawFx('gtime', G.time*6 % 4, f.x, f.y, f.r*2.1, 0, Math.min(f.t/0.3, (f.dur - f.t)/0.5))) return;
+    if(f.kind === 'acid' && drawFx('acidpool_sc', G.time*FX_SCLOOP.acidpool_sc, f.x, f.y, f.r*2.15, 0, Math.min(1, f.t/0.2, (f.dur - f.t)/0.6))) return;
+    if(f.kind === 'slowzone' && drawFx('slow_sc', G.time*FX_SCLOOP.slow_sc, f.x, f.y, f.r*2.1*Math.min(1, 0.4 + f.t*2), 0, Math.min(1, f.t/0.3, (f.dur - f.t)/0.5))) return;
+    // the monsters' warnings (SpriteCook, 2026-12-10: Mathis "the circle when the monster is getting ready to explode, it doesn't have an SC effect"): the danger
+    // circle charges up with the warning (its frame is how far along it is) and is tinted to the blow's colour; the meteor's and the pillar's
+    // target, the charge's line, the frost wave's ring
+    if((f.kind === 'tele' || f.kind === 'acidtele') && drawFx('tele_sc', f.t/f.dur*(FX_MAN.tele_sc[3] - 1), f.x, f.y, f.r*2.3, 0, Math.min(1, f.t/0.12), teleTint(f.kind === 'acidtele' ? '#a7f070' : f.color))) return;
+    if(f.kind === 'meteor' && drawFx('target_sc', G.time*FX_SCLOOP.target_sc, f.x, f.y, f.r*2.3*(0.75 + 0.25*f.t/f.dur), 0, Math.min(1, f.t/0.15), 'hue:#ff7a2e')) return;
+    if(f.kind === 'pillar'){ if(f.t >= f.dur || drawFx('target_sc', G.time*FX_SCLOOP.target_sc, f.x, f.y, f.r*2.3*(0.5 + 0.5*f.t/f.dur), 0, 0.5 + 0.5*f.t/f.dur)) return; }
+    if(f.kind === 'line' && drawFx('charge_sc', G.time*FX_SCLOOP.charge_sc, f.x + Math.cos(f.ang)*f.len/2, f.y + Math.sin(f.ang)*f.len/2, f.len, f.ang, 0.45 + 0.55*f.t/f.dur, teleTint(f.color))) return;
+    if(f.kind === 'wave' && fxImg('frostwave_sc')){
+      if(f.t <= f.warn){ drawFx('tele_sc', f.t/f.warn*(FX_MAN.tele_sc[3] - 1), f.x, f.y, (14 + f.t/f.warn*6)*2.3, 0, 1, 'hue:#7df9ff'); return; }
+      const n = Math.max(8, Math.round(Math.PI*2*f.r/24));   // pieces of frost along the ring, none in its gap
+      for(let i = 0; i < n; i++){ const a = i/n*Math.PI*2; let d = Math.abs(((a - f.gap) % (Math.PI*2) + Math.PI*3) % (Math.PI*2) - Math.PI); if(d < f.gw/2) continue;
+        drawFx('frostwave_sc', G.time*FX_SCLOOP.frostwave_sc + i*5, f.x + Math.cos(a)*f.r, f.y + Math.sin(a)*f.r + 5, 34); }
+      return; }
     if(f.kind === 'frost' && drawFx('nova', f.t/f.dur*8, f.x, f.y + 4, f.r*2.2)) return;
     if(f.kind === 'singularity' && drawFx('sing', G.time*10 % 8, f.x, f.y, Math.min(110, f.r*0.75), 0, f.t/0.4)) return;
     if(f.kind === 'tele'){ const k = f.t/f.dur; pring(b, f.x, f.y, f.r, f.color); b.globalAlpha = 0.18 + k*0.3; b.fillStyle = f.color; b.beginPath(); b.ellipse(f.x, f.y, f.r*k, f.r*0.75*k, 0, 0, 7); b.fill(); b.globalAlpha = 1; }
@@ -7210,15 +7271,31 @@ function floorClip(M, cx, cy){
 function airFx(f){
     if(f.kind === 'vdburst' || f.kind === 'vdpuff'){ vdFx(f); return; }   // the Void Demon's smoke (below)
     if(f.kind === 'vdflash') return;   // (drawn on the top layer, vdFlash)
+    if(f.kind === 'spr' && f.wrap && !f.ground){ sprWrap(f, false); return; }   // the front half of one round the hero (sprWrap)
     if(f.kind === 'spr'){ if(!f.ground && !f.behind) drawFx(f.n, (f.rev ? 1 - f.t/f.dur : f.t/f.dur)*FX_MAN[f.n][3], f.follow ? (f.follow.x ?? G.P.x) : f.x, f.follow ? (f.follow.y ?? G.P.y) + 3 : f.y, f.w, f.ang || 0, sprAlpha(f), f.tint, f.mirror); return; }   // (rev: played backwards; mirror: flipped left to right)
     if(f.kind === 'boom' && f.fxn === 'smoke' && f.color === '#b98cff' && drawFx('blink_sc', f.t/f.dur*FX_MAN.blink_sc[3], f.x, f.y, f.r*1.9)) return;   // Blink, Mirror Image: the Mage's arcane blast
     if((f.kind === 'boom' || f.kind === 'ring') && f.fxn && FX_MAN[f.fxn] && drawFx(f.fxn, f.t/f.dur*FX_MAN[f.fxn][3], f.x, f.y + (FX_MAN[f.fxn][5] > 0.9 ? (f.r || f.r1)*0.35 : 0), f.fw || (f.kind === 'ring' ? f.r1 : f.r)*2.2, 0, 1, f.tint)) return;
     if(f.kind === 'slash' && drawFx('slash', f.t/f.dur*4, f.x + Math.cos(f.ang)*f.r*0.55, f.y + Math.sin(f.ang)*f.r*0.55, f.r*1.25, f.ang, 0.9, /^#(f4f4f4|c3cad8|e8e4d8)$/.test(f.color) ? null : f.color, true)) return;   // mirrored: the arc bulges outward
     if(f.kind === 'slash'){ const k = f.t/f.dur; b.globalAlpha = 1 - k; b.strokeStyle = f.color; b.lineWidth = f.wide ? 4 : 2; b.beginPath(); b.arc(f.x, f.y, f.r*(0.6 + 0.4*k), f.ang - f.arc/2, f.ang + f.arc/2); b.stroke(); b.lineWidth = 1; b.strokeStyle = '#fff'; b.beginPath(); b.arc(f.x, f.y, f.r*(0.6 + 0.4*k) - 2, f.ang - f.arc/3, f.ang + f.arc/3); b.stroke(); b.globalAlpha = 1; }
+    if(f.kind === 'ring' && drawFx('pulse_sc', f.t/f.dur*FX_MAN.pulse_sc[3], f.x, f.y, (f.r0 + (f.r1 - f.r0)*Math.min(1, f.t/f.dur*1.6))*2.3, 0, 1, /^#(f4f4f4|fff6c2|ffcd75|ffe9a8|ffffff|e8e4d8)$/i.test(f.color) ? null : f.color)) return;   // a plain ring: SpriteCook's pulse (2026-12-10), tinted
     if(f.kind === 'ring'){ const k = f.t/f.dur; b.globalAlpha = 1 - k; pring(b, f.x, f.y, f.r0 + (f.r1 - f.r0)*k, f.color, 2); b.globalAlpha = 1; }
+    if(f.kind === 'zap' && drawFx('chain_sc', G.time*FX_SCLOOP.chain_sc, (f.x + f.x2)/2, (f.y + f.y2)/2, Math.hypot(f.x2 - f.x, f.y2 - f.y)*1.1, Math.atan2(f.y2 - f.y, f.x2 - f.x), 1 - f.t/f.dur, /^#(ffe14d|ffcd75|fff6c2|f4f4f4)$/i.test(f.color) ? null : 'hue:' + f.color)) return;   // lightning between two points (SpriteCook, 2026-12-10)
     if(f.kind === 'zap'){ b.globalAlpha = 1 - f.t/f.dur; b.beginPath(); b.moveTo(f.x, f.y); for(let s = 1; s < 6; s++){ const q = s/6; b.lineTo(f.x + (f.x2 - f.x)*q + (R() - 0.5)*9, f.y + (f.y2 - f.y)*q + (R() - 0.5)*9); } b.lineTo(f.x2, f.y2); b.strokeStyle = f.color; b.lineWidth = 2; b.stroke(); b.strokeStyle = '#ffffff'; b.lineWidth = 0.7; b.stroke(); b.lineWidth = 1; b.globalAlpha = 1; }
     if(f.kind === 'boom'){ const k = f.t/f.dur; b.globalAlpha = 1 - k; pcircle(b, f.x, f.y, Math.round(f.r*(0.3 + 0.7*k)), f.color); b.globalAlpha = (1 - k)*0.8; pcircle(b, f.x, f.y, Math.round(f.r*0.5*(1 - k)), '#fff6e0'); b.globalAlpha = 1; }
 }
+// a monster's states round its body (Mathis 2026-12-10: it should stand in the ice, not under it): back, the part above its feet (drawn just
+// behind it in the sorted list); else the part below them (drawn over it)
+function monStates(m, back){ if(!(m.elite || (m.poison && m.poison.t > 0) || m.freeze > 0)) return; const w = Math.max(26, m.r*3.2)*(m.boss ? 1.3 : 1), ph = (m.x*0.37 + m.y*0.11) % 16;
+  b.save(); b.beginPath(); if(back) b.rect(m.x - 4000, m.y - 4000, 8000, 4000); else b.rect(m.x - 4000, m.y, 8000, 4000); b.clip();
+  if(m.elite) drawFx('elite_sc', G.time*FX_SCLOOP.elite_sc + ph, m.x, m.y + 2, w, 0, 0.55, m.elite.color && !/^#(e43b44|ef7d57)$/i.test(m.elite.color) ? 'hue:' + m.elite.color : null);
+  if(m.poison && m.poison.t > 0) drawFx(m.poison.fire ? 'burn_sc' : 'poison_sc', G.time*FX_SCLOOP[m.poison.fire ? 'burn_sc' : 'poison_sc'] + ph, m.x, m.y + 2, w*0.9, 0, 0.75*Math.min(1, m.poison.t/0.3));
+  if(m.freeze > 0) drawFx('frozen_sc', G.time*FX_SCLOOP.frozen_sc + ph, m.x, m.y + 3, w, 0, 0.85*Math.min(1, m.freeze/0.25));
+  b.restore(); }
+// an effect round the hero (o.wrap: revive, level up, a potion; Mathis 2026-12-10: the hero should stand in it, not under it): its part
+// above his feet is drawn just behind him in the sorted list, the part below them over him with the other air effects
+function sprWrap(f, back){ const x = f.follow ? (f.follow.x ?? G.P.x) : f.x, fy = f.follow ? (f.follow.y ?? G.P.y) : f.y;
+  b.save(); b.beginPath(); if(back) b.rect(x - 4000, fy - 4000, 8000, 4000); else b.rect(x - 4000, fy, 8000, 4000); b.clip();
+  drawFx(f.n, (f.rev ? 1 - f.t/f.dur : f.t/f.dur)*FX_MAN[f.n][3], x, f.follow ? fy + 3 : f.y, f.w, f.ang || 0, sprAlpha(f), f.tint, f.mirror); b.restore(); }
 function airFoot(f){   // where an effect in the air stands on the ground, and how far it reaches: [x, y, reach] (null: left as it is)
   if(f.kind === 'spr') return f.ground ? null : [f.follow ? (f.follow.x ?? G.P.x) : f.x, f.follow ? (f.follow.y ?? G.P.y) : f.y, f.w*0.75];
   if(f.kind === 'boom' || f.kind === 'ring') return [f.x, f.y, (f.fw ? f.fw*0.6 : (f.kind === 'ring' ? f.r1 : f.r)*1.15) + 6];
@@ -7314,7 +7391,9 @@ function render(){
   if(DA){ depthChunks(M, DA, cx, cy); drawStairsUp(M, DA); }
   else if(M.out){ if(RES > 1) townTiles(M, cx, cy); }
   else if(sw > 0 && sh > 0){ if(M.isTown && hdOK('town_hd.webp')){ const cov = townCover(), win = cov > 0 && townSnowImgs();
-      if(TOWN_V2 && M.v2){ if(!win || cov < 1 || !TOWN_TS.all) townTiles(M, cx, cy); if(win) townTiles(M, cx, cy, TOWN_TS, cov); else TOWN_TS.all = false; drawDome(M, cx, cy); }
+      if(TOWN_V2 && M.v2){ const wg = cov > 0;   // the snowy ground squares wait only for their own pictures (green shows through where one is still coming), not for the 4096 px pieces atlas
+        if(TOWN_MAN_SNOW && G.snowForce === undefined && !wg && wxSnowSoon()) snowPrefetch(M, cx, cy);
+        if(!wg || cov < 1 || !TOWN_TS.all) townTiles(M, cx, cy); if(wg) townTiles(M, cx, cy, TOWN_TS, cov); else TOWN_TS.all = false; drawDome(M, cx, cy); }
       else if(!win || cov < 1) townChunks(HDA['town_hd.webp'], cx, cy);
       if(win && !TOWN_V2){ b.globalAlpha = cov; townChunks(TOWNSNOW.ground, cx, cy); b.globalAlpha = 1; } }
   }   // (never the old pixel map, M.art: dark until the real ground is in)
@@ -7344,6 +7423,7 @@ function render(){
     if(open) b.restore(); }
   for(const f of G.fx){ if(f.kind === 'slide') drawSlideFx(f); else if(f.kind === 'meteor') meteorBall(f); }
   if(gdOn(M)) gdCastShadows(M, cx, cy); else drawCastShadows(M, cx, cy);
+  if(typeof guideGround === 'function') guideGround(M);   // the guidance arrow at the hero's feet (guide.js)
   // co-op: a ring in each hero's color under their feet
   if(coop()){ b.lineWidth = 0.5; G.heroes.forEach((h, i) => { b.globalAlpha = h.down > 0 ? 0.35 : 0.8; b.strokeStyle = HERO_COL[i]; b.beginPath(); b.ellipse(h.x, h.y + 1, 8.5, 3.4, 0, 0, 7); b.stroke(); }); b.globalAlpha = 1; }
   // torches
@@ -7368,9 +7448,10 @@ function render(){
   else if(PANIM.n && Math.abs(G.time - PANIM.chk) > 1){ PANIM.chk = G.time; const out = !!M.out, calm = !townWind();   // sets once the wind has dropped, and any not drawn for 20 s
     panimFree(k => k.startsWith('o_') !== out || calm && k.indexOf('@') >= 0 || Math.abs(G.time - PANIM.k[k].t) > 20); }
   for(const l of G.loot){ if(l.map !== M) continue; drawLoot(l); }
-  for(const m of M.monsters){ if(m.dummy) continue; if(M.vis[Math.floor(m.y/TS)*M.w + Math.floor(m.x/TS)] || m.boss && G.bossSeen) drawList.push({y:m.y, m}); }   // a training dummy is drawn as its town piece
+  for(const m of M.monsters){ if(m.dummy) continue; if(M.vis[Math.floor(m.y/TS)*M.w + Math.floor(m.x/TS)] || m.boss && G.bossSeen){ drawList.push({y:m.y, m}); if(RES > 1 && !m.dead && (m.elite || m.freeze > 0 || m.poison && m.poison.t > 0)) drawList.push({y:m.y - 0.5, ms:m}); } }   // a training dummy is drawn as its town piece
   for(const h of party()) if(G.state !== 'dead' || (RES > 1 && HDP_MAN[h.cls + '_dth1'])) drawList.push({y:h.y, p:h});
   if(typeof petDrawList === 'function') petDrawList(drawList, M);   // the heroes' pets, and a Verdant Sanctuary under everyone (mounts.js)
+  for(const f of G.fx) if(f.kind === 'spr' && f.wrap && !f.ground) drawList.push({y:(f.follow ? f.follow.y : f.y) - 0.5, wf:f});   // the back half of one round the hero (sprWrap)
   for(const f of G.fx) if(f.kind === 'decoy') drawList.push({y:f.y, dc:f});   // twist: Mirror Image   // HD heroes play their death
   if(G.corpses){ G.corpses = G.corpses.filter(c => c.map === M && G.time - c.t0 < (c.boss ? 10 : 3.9)); for(const c of G.corpses) drawList.push({y:c.y - 0.5, c}); }
   if(!M.isTown){ const x0 = Math.max(0, Math.floor(cx/TS)), x1 = Math.min(M.w - 1, Math.floor((cx + BW)/TS)), y0 = Math.max(1, Math.floor(cy/TS)), y1 = Math.min(M.h - 2, Math.floor((cy + BH)/TS));
@@ -7381,21 +7462,26 @@ function render(){
   for(const e of drawList){ const fo = FRONT.on && !e.lip && frontNear(M, e); if(fo) frontOn(); const vo = M.out && e.t && vdOccNear(e); if(vo) vdOccOn();   // (vo: a piece in front of the Void Demon's eyes, below)
     try{ if(e.lip){ drawLip(e.lip[0], e.lip[1], e.lip[2]); continue; } if(e.t) drawTownPlaced(e.t, e.sx); else if(e.cr) critDraw(e.cr); else if(e.dk){ const pr = e.dk[4], S = DEPTH_MAN[M.theme].s;   // a broken urn leaves its shards (once ChatGPT's picture is in), an opened coffin shows its open picture
     if(pr && pr.broken){ if(S[e.dk[0] + '_broken']) depthKey(DA.img, S[e.dk[0] + '_broken'], e.dk[1], e.dk[2], e.dk[3]); }
-    else { const ok = pr && pr.opened && S[e.dk[0] + '_open'] ? e.dk[0] + '_open' : e.dk[0]; depthKey(DA.img, S[ok], e.dk[1], e.dk[2], e.dk[3]); if(pr && ok === e.dk[0]) drawPropState(pr); } } else if(e.o) drawObject(e.o); else if(e.m) drawMonster(e.m); else if(e.c) drawCorpse(e.c); else if(e.dc) drawDecoy(e.dc); else if(e.lf) drawLeaf(e.lf); else if(e.pt){ if(typeof drawPet === 'function') drawPet(e.pt); } else if(e.pz){ if(typeof drawPetZone === 'function') drawPetZone(e.pz); } else drawPlayer(e.p); } finally{ if(vo) vdOccOff(); if(fo) frontOff(); } }
+    else { const ok = pr && pr.opened && S[e.dk[0] + '_open'] ? e.dk[0] + '_open' : e.dk[0]; depthKey(DA.img, S[ok], e.dk[1], e.dk[2], e.dk[3]); if(pr && ok === e.dk[0]) drawPropState(pr); } } else if(e.o) drawObject(e.o); else if(e.m) drawMonster(e.m); else if(e.c) drawCorpse(e.c); else if(e.wf) sprWrap(e.wf, true); else if(e.ms) monStates(e.ms, true); else if(e.dc) drawDecoy(e.dc); else if(e.lf) drawLeaf(e.lf); else if(e.pt){ if(typeof drawPet === 'function') drawPet(e.pt); } else if(e.pz){ if(typeof drawPetZone === 'function') drawPetZone(e.pz); } else drawPlayer(e.p); } finally{ if(vo) vdOccOff(); if(fo) frontOff(); } }
+  if(typeof guideMoteDraw === 'function') guideMoteDraw(M);   // the gold mote over the goal (guide.js)
   // projectiles
   for(const p of G.projs){
     const pa = Math.atan2(p.vy, p.vx), pf = G.time*12 % 4;
     if(p.kind === 'knife' && drawFx('knife', 0, p.x, p.y, 9, p.ang ?? pa, 1, p.psn ? 'hue:#a7f070' : p.fan2 ? 'hue:#b98cff' : null)) continue;   // twists: Venom Fan, Second Fan
     if(p.kind === 'shard' && drawFx('knife', 0, p.x, p.y, 8, p.ang ?? pa, 1, 'hue:#bfefff')) continue;
-    if(p.kind === 'arrow' && drawFx('arrow', 0, p.x, p.y, 12, pa)) continue;
+    if(p.kind === 'arrow' && drawFx('arrow', 0, p.x, p.y, 16, pa)) continue;
     if(p.kind === 'bolt' && drawFx('arcane', pf, p.x, p.y, 15, pa)) continue;
     if(p.kind === 'fire' && p.seek && drawFx('seek_sc', G.time*FX_SCLOOP.seek_sc, p.x, p.y, 20, pa)) continue;   // twist: Seeking Flame, a blue spirit flame
     if(p.kind === 'fire' && drawFx('fireball', pf, p.x, p.y, p.inf ? 26 : 20, pa, 1, p.inf ? 'hue:#e43b44' : null)) continue;   // twist: Inferno, bigger and crimson
-    if(p.kind === 'orb'){ const n = p.color === '#a7f070' ? 'acidball' : p.color === '#b98cff' ? 'shadow' : p.color === '#e43b44' ? 'blood' : p.color === '#ffe14d' ? 'arcane' : null; if(n && drawFx(n, pf, p.x, p.y, 13, pa, 1, n === 'arcane' ? 'hue:#ffe14d' : null)) continue; }   // lightning (Vessa's bolts): the arcane bolt in yellow
+    if(p.kind === 'orb'){ const n = p.color === '#a7f070' ? 'acidball' : p.color === '#b98cff' ? 'shadow' : p.color === '#e43b44' ? 'blood' : p.color === '#ffe14d' ? 'arcane' : 'arcane'; if(n && drawFx(n, pf, p.x, p.y, 13, pa, 1, n === 'arcane' ? 'hue:' + (p.color || '#ffe14d') : null)) continue; }   // any other colour: the arcane bolt in that hue (2026-12-10)   // lightning (Vessa's bolts): the arcane bolt in yellow
     if(p.kind === 'knife'){ b.save(); b.translate(Math.round(p.x), Math.round(p.y)); b.rotate(p.ang); b.fillStyle = '#14121c'; b.fillRect(-4, -2, 8, 3); b.fillStyle = '#e8e4d8'; b.fillRect(-3, -1, 6, 1); b.restore(); }
     else if(p.kind === 'arrow'){ const a = Math.atan2(p.vy, p.vx); b.save(); b.translate(Math.round(p.x), Math.round(p.y)); b.rotate(a); b.fillStyle = '#8a4836'; b.fillRect(-5, 0, 8, 1); b.fillStyle = '#e8e4d8'; b.fillRect(3, -1, 2, 3); b.restore(); }
     else { pcircle(b, p.x, p.y, p.r + 1, '#14121c'); pcircle(b, p.x, p.y, p.r, p.color); pcircle(b, p.x - 1, p.y - 1, Math.max(1, p.r - 2), '#fff6e0'); }
   }
+  // monsters' states in SpriteCook (2026-12-10): an elite's aura in its colour, burning, poisoned, frozen in ice (the part below its feet
+  // over it, the rest behind it in the sorted list, monStates), stars over a stunned head
+  if(RES > 1 && fxImg('frozen_sc')) for(const m of G.M.monsters){ if(m.dead || m.hp <= 0) continue; monStates(m, false);
+    if(m.stun > 0 && !(m.freeze > 0)) drawFx('stun_sc', G.time*FX_SCLOOP.stun_sc + (m.x*0.37 + m.y*0.11) % 16, m.x, m.y - (m.boss ? 40 : 22) - m.r*1.4 - (m.mark > 0 ? 14 : 0), m.boss ? 26 : 18, 0, Math.min(1, m.stun/0.2)); }
   // twist: Death Mark (Shadow Step), a crimson sigil turning over the marked one's head while it lasts
   if(RES > 1 && fxImg('mark_sc')) for(const m of G.M.monsters) if(m.mark > 0 && !m.dead) drawFx('mark_sc', G.time*FX_SCLOOP.mark_sc, m.x, m.y - (m.boss ? 40 : 22) - m.r*1.4, m.boss ? 20 : 14, 0, 0.9*Math.min(1, m.mark/0.4, (5 - m.mark)/0.2));
   // air fx: in front of the walls behind them, but a bottom wall in front of where one stands hides its lower part (wallFront)
@@ -7463,15 +7549,17 @@ function decalClip(M, d){   // the floor tiles a splat lies on when a wall is wi
   let wall = false; for(let ty = y0; ty <= y1; ty++) for(let tx = x0; tx <= x1; tx++){ if(tAt(M, tx, ty) === T_WALL) wall = true; else fl.push([tx, ty]); }
   return d.cl = wall ? fl : null;
 }
+// a dropped item's rarity beam, hh tall, in colour c (SpriteCook's beam tinted, 2026-12-10); false when its picture is not there
+function lootBeam(x, y, hh, c, a){ return drawFx('beam_sc', G.time*FX_SCLOOP.beam_sc + x*0.13, x, y + 2, hh*0.9*FX_MAN.beam_sc[1]/FX_MAN.beam_sc[2], 0, a, c); }
 function drawLoot(l){
   const k = Math.min(1, l.t), x = l.sx + (l.x - l.sx)*k, y = l.sy + (l.y - l.sy)*k - Math.sin(k*Math.PI)*14;
   const hdk = l.gold ? (l.gold < 25 ? 'gold_0' : l.gold < 120 ? 'gold_1' : 'gold_2') : l.pot ? (l.pot === 'hp' ? 'hpot' : 'mpot') : l.carbon ? 'carbon' : l.item ? itemIconKey(l.item) : null, him = hdk && hdIcon(hdk);
   if(him){                            // ChatGPT icon on the floor, about 2/3 of a tile, with the old rarity beam
     const it = l.item, stn = it && it.kind === 'stone', s = it && !stn ? 11 : 9;   // an Aranyan Stone lies at about half a tile
     if(stn){ const c = (STONES[it.el] || STONES.agni).color, hh = it.rarity === 'heroic' ? 70 : it.rarity === 'grand' ? 45 : 30;   // a thin beam in its element's colour, taller for the finer tiers
-      b.globalAlpha = 0.22 + 0.1*Math.sin(G.time*4 + l.x); b.fillStyle = c; b.fillRect(Math.round(x) - 1, Math.round(y) - hh, 3, hh); b.globalAlpha = 1;
+      if(!lootBeam(x, y, hh*0.8, c, 0.7)){ b.globalAlpha = 0.22 + 0.1*Math.sin(G.time*4 + l.x); b.fillStyle = c; b.fillRect(Math.round(x) - 1, Math.round(y) - hh, 3, hh); b.globalAlpha = 1; }
       if(R() < 0.15) G.parts.push({x:x + (R() - 0.5)*6, y:y - R()*12, vx:0, vy:-18, life:0.7, max:0.7, c, g:0, s:1}); }
-    else if(it && it.rarity !== 'typical'){ const rc = rarityDef(it.rarity).color, hh = it.rarity === 'godly' ? 140 : it.rarity === 'heroic' ? 90 : 55; b.globalAlpha = 0.25 + 0.1*Math.sin(G.time*4); b.fillStyle = rc; b.fillRect(Math.round(x) - 2, Math.round(y) - hh, 4, hh); b.globalAlpha = 1; if((it.rarity === 'heroic' && R() < 0.3) || (it.rarity === 'godly' && R() < 0.8)) G.parts.push({x:x + (R() - 0.5)*(it.rarity === 'godly' ? 12 : 6), y:y - R()*(it.rarity === 'godly' ? 40 : 20), vx:0, vy:-25, life:0.8, max:0.8, c:it.rarity === 'godly' && R() < 0.4 ? '#f0d8ff' : rc, g:0, s:1}); }
+    else if(it && it.rarity !== 'typical'){ const rc = rarityDef(it.rarity).color, hh = it.rarity === 'godly' ? 140 : it.rarity === 'heroic' ? 90 : 55; if(!lootBeam(x, y, hh, rc, 0.85)){ b.globalAlpha = 0.25 + 0.1*Math.sin(G.time*4); b.fillStyle = rc; b.fillRect(Math.round(x) - 2, Math.round(y) - hh, 4, hh); b.globalAlpha = 1; } if((it.rarity === 'heroic' && R() < 0.3) || (it.rarity === 'godly' && R() < 0.8)) G.parts.push({x:x + (R() - 0.5)*(it.rarity === 'godly' ? 12 : 6), y:y - R()*(it.rarity === 'godly' ? 40 : 20), vx:0, vy:-25, life:0.8, max:0.8, c:it.rarity === 'godly' && R() < 0.4 ? '#f0d8ff' : rc, g:0, s:1}); }
     const ft = (HD_ICON_FOOT[hdk] || 0)*s, gnd = k >= 1;   // the picture's lowest point rests inside its shadow (gold no longer floats)
     b.fillStyle = 'rgba(3,2,8,.5)'; b.beginPath(); b.ellipse(x, y + 1.5, s*(l.gold ? 0.5 : 0.45), s*0.17, 0, 0, Math.PI*2); b.fill();
     const sm = b.imageSmoothingEnabled; b.imageSmoothingEnabled = true; b.drawImage(him, x - s/2, y - s + 1.5 + ft + (gnd ? 0.6 : 0), s, s); b.imageSmoothingEnabled = sm;
@@ -7483,7 +7571,7 @@ function drawLoot(l){
   if(l.carbon){ const img = getIconSprite('carbon'); b.drawImage(img, Math.round(x - 6), Math.round(y - 10)); if(Math.floor(G.time*3 + l.x) % 4 === 0){ b.fillStyle = '#ffffff'; b.fillRect(Math.round(x) - 1, Math.round(y) - 7, 1, 1); } return; }
   const it = l.item; if(!it || it.kind === 'stone') return;   // (a stone's picture is still loading: no old pixel art for it)
   const rc = rarityDef(it.rarity).color;
-  if(it.rarity !== 'typical'){ const hh = it.rarity === 'godly' ? 140 : it.rarity === 'heroic' ? 90 : 55; b.globalAlpha = 0.25 + 0.1*Math.sin(G.time*4); b.fillStyle = rc; b.fillRect(Math.round(x) - 2, Math.round(y) - hh, 4, hh); b.globalAlpha = 1; if(it.rarity === 'heroic' && R() < 0.3) G.parts.push({x:x + (R() - 0.5)*6, y:y - R()*20, vx:0, vy:-25, life:0.8, max:0.8, c:'#ff4545', g:0, s:1}); }
+  if(it.rarity !== 'typical'){ const hh = it.rarity === 'godly' ? 140 : it.rarity === 'heroic' ? 90 : 55; if(!lootBeam(x, y, hh, rc, 0.85)){ b.globalAlpha = 0.25 + 0.1*Math.sin(G.time*4); b.fillStyle = rc; b.fillRect(Math.round(x) - 2, Math.round(y) - hh, 4, hh); b.globalAlpha = 1; } if(it.rarity === 'heroic' && R() < 0.3) G.parts.push({x:x + (R() - 0.5)*6, y:y - R()*20, vx:0, vy:-25, life:0.8, max:0.8, c:'#ff4545', g:0, s:1}); }
   b.fillStyle = 'rgba(3,2,8,.5)'; b.fillRect(Math.round(x) - 5, Math.round(y) + 1, 10, 2);
   const img = getIconSprite(it.slot === 'weapon' ? it.wtype : it.slot, MATS[it.rarity] || MATS.typical);
   b.drawImage(img, Math.round(x - 6), Math.round(y - 11));
@@ -7504,6 +7592,8 @@ function boonK(bf){
 function drawBoonsUnder(P){
   if(!P.buffs || !P.buffs.length || RES <= 1) return; const t = G.time;
   for(const bf of P.buffs){ if(!BOON_IDS[bf.id]) continue; const k = boonK(bf); if(k <= 0.01) continue;
+    { const n = bf.id === 'power' ? 'aura_power_sc' : bf.id === 'cry' ? 'aura_cry_sc' : bf.id === 'speed' ? 'aura_speed_sc' : 'aura_renew_sc';   // SpriteCook's auras (2026-12-10); twist: Lasting Cry, gold
+      if(fxImg(n) && drawFx(n, t*FX_SCLOOP[n], P.x, P.y + (FX_MAN[n][5] > 0.8 ? 2 : 0), bf.id === 'cry' ? 38 : 32, 0, k, bf.id === 'cry' && bf.gold ? 'hue:#ffc446' : null)) continue; }
     b.save(); b.globalCompositeOperation = 'lighter'; b.lineCap = 'round';
     if(bf.id === 'power'){
       glowEll(P.x, P.y, 12, 4.2, [[0, `rgba(255,96,44,${0.34*k})`], [0.7, `rgba(228,59,68,${0.16*k})`], [1, 'rgba(228,59,68,0)']]);
@@ -7815,6 +7905,14 @@ function slidePts(D, P){ const a = [{x:D.x0, y:D.y0}]; for(const t of D.trail) i
 // the ribbon: thin at the tail and widest at her, lying on the floor (flattened), a soft cyan veil round a white-hot core, glints running along it
 function slideRibbon(pts, fade, t){
   const n = pts.length; if(n < 2 || fade <= 0.01) return;
+  if(fxImg('ribbon_sc')){   // SpriteCook's ribbon (2026-12-10): a piece every ~18 px along the way she came, fainter toward the tail
+    let len = 0; for(let i = 1; i < n; i++) len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y); if(len < 3) return;
+    const at = d => { let i = 1; while(i < n - 1 && d > Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y)){ d -= Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y); i++; } const l = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y) || 1, f = Math.min(1, d/l); return {x:pts[i - 1].x + (pts[i].x - pts[i - 1].x)*f, y:pts[i - 1].y + (pts[i].y - pts[i - 1].y)*f}; };
+    const k = Math.max(1, Math.round(len/18)), sl = len/k;
+    b.save(); b.globalCompositeOperation = 'lighter';
+    for(let j = 0; j < k; j++){ const p0 = at(j*sl), p1 = at((j + 1)*sl), u = (j + 1)/k;
+      drawFx('ribbon_sc', t*FX_SCLOOP.ribbon_sc + j*3, (p0.x + p1.x)/2, (p0.y + p1.y)/2 - 2, Math.hypot(p1.x - p0.x, p1.y - p0.y)*1.25 + 2, Math.atan2(p1.y - p0.y, p1.x - p0.x), fade*(0.25 + 0.75*u)); }
+    b.restore(); return; }
   const L = [], Rt = [];
   for(let i = 0; i < n; i++){
     const p = pts[i], q = pts[Math.min(n - 1, i + 1)], o = pts[Math.max(0, i - 1)];
@@ -7855,6 +7953,7 @@ function slideGhosts(gh, pts, fade){
 }
 // the rune where she set off: two thin rings on the floor and six sparks turning on them, opening out as it fades
 function slideRune(x, y, age, fade){
+  if(age < 0.7 && drawFx('rune_sc', Math.min(1, age/0.7)*(FX_MAN.rune_sc[3] - 1), x, y, 36, 0, fade*Math.min(1, age/0.05))) return;   // SpriteCook's rune (2026-12-10)
   const k = Math.min(1, age/0.55), a = fade*(1 - k)*(age < 0.05 ? age/0.05 : 1); if(a <= 0.01) return;
   const r = 6 + 10*Math.sqrt(k);
   b.save(); b.globalCompositeOperation = 'lighter';
@@ -7882,6 +7981,25 @@ function drawSlideFx(f){
   slideRibbon(f.pts, e, f.age0 + f.t);
   if(f.gh) slideGhosts(f.gh, f.pts, e*0.9);
 }
+// The hero sits in the scene's light like the townsfolk (2026-12-10, Mathis: "The light on the player is way too bright. It doesn't look
+// realistic"). The light a hero carries (lightGrid, who:) sits on the hero's own body, so the hero got its full peak while everyone and
+// everything around got less of it: at dusk beside Ganesh the hero came out a third brighter than he did. The carried light still lights
+// the ground and whoever stands near; on the hero's own picture most of it is taken back here: the picture darkened in proportion
+// (black over the picture's own pixels at alpha d = colour x (1 - d), the same as the light being that much weaker on it).
+const SELF_LIT = {cut:0.85, c:null};   // cut: how much of the carried light the hero's own picture loses
+function heroSelfLight(P){
+  const L = G.lits, s = P._sp; if(!L || L.map !== G.M || !silOK(s, 0.05)) return;
+  const lum = c => 0.3*c[0] + 0.5*c[1] + 0.2*c[2], x = P.x, y = P.y - 18; let tot = lum(L.amb), self = 0;
+  for(const l of L.list){ const dx = x - l.x*TS, dy = y - l.y*TS, rr = (l.r*TS)**2, dd = dx*dx + dy*dy; if(dd >= rr) continue;
+    const q = 1 - dd/rr, w = lum(l.c)*l.i*q*q; tot += w; if(l.who === P) self += w; }
+  const d = Math.min(0.35, SELF_LIT.cut*self/Math.max(0.05, tot)); P._selfDim = d; if(d < 0.02) return;
+  let c = SELF_LIT.c; const w = Math.ceil(s.w), h = Math.ceil(s.h);
+  if(!c || c.width < w || c.height < h){ c = SELF_LIT.c = mkCanvas(Math.max(w, c ? c.width : 0), Math.max(h, c ? c.height : 0)); }
+  const x2 = c.getContext('2d'); x2.globalCompositeOperation = 'copy'; x2.drawImage(s.im, s.sx, s.sy, s.sw, s.sh, 0, 0, s.w, s.h);
+  x2.globalCompositeOperation = 'source-in'; x2.fillStyle = '#000'; x2.fillRect(0, 0, w, h); x2.globalCompositeOperation = 'source-over';
+  const X = P.x + s.dx, Y = P.y + s.dy, a0 = b.globalAlpha; b.save(); b.globalAlpha = a0*d;
+  if(s.mir){ b.translate(X + s.w, Y); b.scale(-1, 1); } else b.translate(X, Y);
+  b.drawImage(c, 0, 0, s.w, s.h, 0, 0, s.w, s.h); b.restore(); }
 function drawPlayer(P){
   const over = playerOver(P);
   const frame = P.walk ? (Math.floor(P.walk) % 4 === 1 ? 1 : Math.floor(P.walk) % 4 === 3 ? 2 : 0) : 0;
@@ -7901,7 +8019,7 @@ function drawPlayer(P){
   const img = P.flash > 0 ? getSprite(P.cls, over, 'white') : getWalk(P.cls, over, frame);
   const behind = Math.sin(P.aim) < -0.3 && (P.swing || P.spin);
   if(RES > 1 && P.dodge && drawDodge(P)){}
-  else if(RES > 1 && drawHero(P, bob)){ if(gdOn(G.M)) gdNormalLight(P); }   // HD test: the user's knight, 1 art pixel per screen pixel
+  else if(RES > 1 && drawHero(P, bob)){ heroSelfLight(P); if(gdOn(G.M)) gdNormalLight(P); }   // HD test: the user's knight, 1 art pixel per screen pixel
   // (no old pixel hero while his pictures load: the loading screen waits for them)
   b.globalAlpha = 1;
   drawBoonsOver(P);
@@ -8041,6 +8159,7 @@ function drawIlvaroth(m){
 const NPC_SPR = {karmara:'karmara', vaidya:'vaidya', ganesh:'ganesh'};
 // the portals: the swirl art (8 frames) has a see-through hole in its middle. A glowing heart fills it, the swirl shines
 // with light added over it, and a halo and a pool of light sit around it (code-drawn light, the art is untouched)
+const PORTAL_W = 15;   // the SpriteCook portal's width in world px
 const PORTAL_FX = {
   tp:{dy:-12.7, rx:3.1, ry:3.6, hi:'236,250,255', mid:'135,205,255', lo:'40,105,225', glow:'95,170,255', spark:['#e8f7ff', '#8fd0ff', '#5fa8ff']},
   homeportal:{dy:-12.8, rx:3.25, ry:3.6, hi:'255,249,226', mid:'255,206,112', lo:'200,118,32', glow:'255,190,80', spark:['#fff6d8', '#ffcd75', '#f2a541']}};
@@ -8051,6 +8170,13 @@ function glowEll(X, Y, rx, ry, stops){   // an elliptical radial glow in the cur
 }
 function drawPortalHD(o, x, y, t){
   const F = PORTAL_FX[o.type], cx = x, cy = y + F.dy, pulse = 0.5 + 0.5*Math.sin(t*3.1), key = (o.type === 'homeportal' ? 'portal_home' : 'portal_town') + (1 + Math.floor(t*10) % 8);
+  const scn = o.type === 'homeportal' ? 'portal_home_sc' : 'portal_town_sc';
+  if(fxImg(scn)){   // SpriteCook's portal (2026-12-10): the swirling vortex itself, light pooled on the ground under it
+    drawShadow(x, y + 1, 14); b.save(); b.globalCompositeOperation = 'lighter';
+    glowEll(x, y + 1, 15, 5, [[0, `rgba(${F.glow},${0.30 + 0.12*pulse})`], [0.55, `rgba(${F.glow},${0.12 + 0.05*pulse})`], [1, `rgba(${F.glow},0)`]]); b.restore();
+    drawFx(scn, t*FX_SCLOOP[scn], cx, cy, PORTAL_W); b.save(); b.globalCompositeOperation = 'lighter'; drawFx(scn, t*FX_SCLOOP[scn], cx, cy, PORTAL_W, 0, 0.15 + 0.12*pulse); b.restore();
+    if(R() < 0.4){ const a = R()*6.283, r = 4 + R()*5.5; G.parts.push({x:cx + Math.cos(a)*r*0.86, y:cy + Math.sin(a)*r, vx:(R() - 0.5)*7, vy:-12 - R()*20, life:0.8 + R()*0.5, max:1.3, c:F.spark[Math.floor(R()*3)], g:0, s:1}); }
+    return; }
   drawShadow(x, y + 1, 14);
   b.save();
   b.globalCompositeOperation = 'lighter';
@@ -8179,7 +8305,7 @@ function drawLighting(cx, cy){
   const pf = heroGlow();
   const lights = [], nHero = party().length;   // the heroes' lights come first (shade.js dims what they cannot see in a straight line)
   const clsLight = M.isTown ? [1, 0.85, 0.65] : [1, 0.8, 0.55];
-  for(const h of party()) lights.push({x:h.x/TS, y:(h.y - 8)/TS, r:(M.isTown && !M.out ? 5 : 6.8)*pf, c:clsLight, i:1.15*tn});
+  for(const h of party()) lights.push({x:h.x/TS, y:(h.y - 8)/TS, r:(M.isTown && !M.out ? 5 : 6.8)*pf, c:clsLight, i:1.15*tn, who:h});   // who: the hero carrying it (heroSelfLight)
   if(M.out) outLights(M, P, lights);
   else if(M.scar && typeof scarLights === 'function') scarLights(M, lights);   // the Rift scar's own lights (scar.js)
   else if(M.lib && typeof libLights === 'function') libLights(M, lights);   // the Buried Library's daylight from the roof and the book's gold (library.js)
@@ -8650,6 +8776,9 @@ function skillTip(el, sk, id){
   const rc = el.getBoundingClientRect(), w = t.offsetWidth, hh = t.offsetHeight;
   t.style.left = Math.max(6, Math.min(innerWidth - w - 6, rc.left + rc.width/2 - w/2)) + 'px'; t.style.top = Math.max(6, rc.top - hh - 8) + 'px';
 }
+// a little mouse with its right button lit, on the slot the right mouse button casts (Mathis 2026-12-10: "give the PC version the ability
+// to see which skill is on the right mouse button"). Keyboard and mouse only: never on touch, hidden while a controller is in use (body.padmode)
+const RMB_ICON = '<span class="rmb" title="Right mouse button"><svg viewBox="0 0 10 14" width="12" height="17"><path d="M5 .6C2.6.6.8 2.4.8 4.8v4.4c0 2.4 1.8 4.2 4.2 4.2s4.2-1.8 4.2-4.2V4.8C9.2 2.4 7.4.6 5 .6z" fill="#1a1713" stroke="#d4cdc4" stroke-width="1"/><path d="M5.4 1.2c1.9.2 3.2 1.7 3.2 3.6v1.1H5.4z" fill="#ffcd75"/><path d="M5 1v5" stroke="#d4cdc4" stroke-width=".8"/><path d="M1.3 6h7.4" stroke="#d4cdc4" stroke-width=".8"/></svg></span>';
 function buildSkillBar(){
   const P = G.P, C = CLASSES[P.cls]; const box = $('skills'); box.innerHTML = ''; P.slots = cleanSlots(P);
   for(let n = 0; n < SLOT_COUNT; n++){
@@ -8658,6 +8787,7 @@ function buildSkillBar(){
     if(!sk){ el.className = 'sk empty'; el.title = ''; el.innerHTML = `<span class="plus">+</span><span class="key">${kn}</span>`; }
     else if(id === 'ult'){ const open = P.lvl >= sk.req; el.className = 'sk ult' + (open ? '' : ' ultlocked'); el.innerHTML = `<img src="${skillIconURL(sk)}" draggable="false"><div class="cd"></div><div class="ct"></div><span class="key">${n + 1}</span><span class="mn">${manaCost(sk, P)}</span>${open ? '' : `<span class="lk">Lv ${sk.req}</span>`}`; }
     else { el.className = 'sk' + (P.skills[sk.id] ? '' : ' locked'); el.innerHTML = `<img src="${skillIconURL(sk)}" draggable="false"><div class="cd"></div><div class="ct"></div><span class="key">${n + 1}</span><span class="mn">${manaCost(sk, P)}</span>`; }
+    if(n === 0 && !isTouch) el.insertAdjacentHTML('beforeend', RMB_ICON);   // PC: the right mouse button casts this slot (main.js), shown by a little mouse
     if(sk && !isTouch){ el.title = ''; el.addEventListener('mouseenter', () => { UI.tipSlot = n; skillTip(el, sk, id); }); el.addEventListener('mouseleave', () => { UI.tipSlot = null; hideSkillTip(); }); }
     el.addEventListener('pointerdown', e => { if(e.pointerType === 'mouse' && e.button !== 0) return; e.stopPropagation(); e.preventDefault(); auInit();
       if(sk) useSlot(n); });   // an empty slot does nothing: no skill tree mid-fight (Mathis 2026-12-07)
@@ -8797,7 +8927,7 @@ function updateHUD(dt){
   if(typeof updateMountButton === 'function') updateMountButton(P);   // the Ride button (mounts.js)
   { const f = (P.lvl >= LEVEL_CAP ? 100 : 100*P.xp/xpNeed(P.lvl)).toFixed(1) + '%', up = isTouch && document.body.classList.contains('upright'); setSty($('xp').firstElementChild, 'width', up ? '100%' : f); setSty($('xp').firstElementChild, 'height', up ? f : '100%'); }   // held upright the bar stands up and fills from the foot
   const C = CLASSES[P.cls];
-  if(UI.glyph !== (p1PadMode() ? PAD.kind || 'ps' : '')){ UI.glyph = p1PadMode() ? PAD.kind || 'ps' : ''; [...$('skills').children].forEach((el, i) => { const k = el.querySelector('.key'); if(k) k.textContent = UI.glyph ? PAD_GLYPH[i] : bindKey('s' + (i + 1)); }); }   // controller buttons on the belt once a pad is in use
+  if(UI.glyph !== (p1PadMode() ? PAD.kind || 'ps' : '')){ UI.glyph = p1PadMode() ? PAD.kind || 'ps' : ''; document.body.classList.toggle('padmode', !!UI.glyph); [...$('skills').children].forEach((el, i) => { const k = el.querySelector('.key'); if(k) k.textContent = UI.glyph ? PAD_GLYPH[i] : bindKey('s' + (i + 1)); }); }   // controller buttons on the belt once a pad is in use
   [...$('skills').children].forEach((el, n) => {
     const id = (P.slots || [])[n], sk = slotSkill(P, id);
     if(el.dataset.id !== (sk ? id : '')){ UI.dirty = true; return; }   // the bar changed under us: rebuild next frame
@@ -8821,7 +8951,7 @@ function updateHUD(dt){
   if(isTouch){ const o = G.nearObj; const act = $('act'); if(o && !uiBlocking()){ act.classList.remove('hide'); if(act._lbl !== interactLabel(o)){ act._lbl = interactLabel(o); act.textContent = act._lbl; } } else act.classList.add('hide'); }
   { const calm = !!M.isTown && !inTraining(); if(document.body._town !== calm){ document.body._town = calm; document.body.classList.toggle('intown', calm); } }   // the training ground lights them up   // in Palli the attack and skill buttons stay, dimmed (they can't be used there)
   minimapT -= dt; if(minimapT <= 0){ minimapT = 0.25; drawMinimap(); }
-  drawMapOver(dt); drawBuffs(dt); drawClock(dt);
+  drawMapOver(dt); drawBuffs(dt); drawClock(dt); if(typeof guideTick === 'function') guideTick(dt);
 }
 function questReady(q){ const P = G.P, Q = QUESTS[q]; return Q.ready ? Q.ready(P) : P.done >= Q.reqDone; }   // (ready: a quest that opens on something else than the depth reached, General Hash's)
 function questAvailable(q){ const P = G.P; return P.quests[q] === 'none' && questReady(q); }
@@ -9543,7 +9673,7 @@ function renderSaves(){
   return panelShell('Load Hero', h + '</div>');
 }
 function renderSettings(){
-  return panelShell('Settings', `${setRows('game')}${gfxRow('refreshPanel()')}${shadeRow('refreshPanel()')}${gdRow('refreshPanel()')}${shakeRow('refreshPanel()')}${zoomRow()}${uiRow()}${hudRow()}${padGuideRow('refreshPanel()')}<div>Music volume</div><input type="range" min="0" max="100" value="${Math.round(AU.musicVol*100)}" oninput="setVolumes(this.value/100, AU.sfxVol);saveSettings()"><div style="margin-top:10px">Sound effects volume</div><input type="range" min="0" max="100" value="${Math.round(AU.sfxVol*100)}" oninput="setVolumes(AU.musicVol, this.value/100);saveSettings();sfx('hit')"><div style="margin-top:10px">Narration volume</div><input type="range" min="0" max="100" value="${Math.round(VO.vol*100)}" oninput="setVoiceVol(this.value/100);saveSettings()"><div class="row" style="margin-top:14px"><button class="btn" onclick="UI.panel=G.state==='play'?'menu':null;if(UI.panel)refreshPanel();else closePanel()">Back</button></div>`);
+  return panelShell('Settings', `${setRows('game')}${gfxRow('refreshPanel()')}${shadeRow('refreshPanel()')}${gdRow('refreshPanel()')}${typeof guideRow === 'function' ? guideRow('refreshPanel()') : ''}${shakeRow('refreshPanel()')}${zoomRow()}${uiRow()}${hudRow()}${padGuideRow('refreshPanel()')}<div>Music volume</div><input type="range" min="0" max="100" value="${Math.round(AU.musicVol*100)}" oninput="setVolumes(this.value/100, AU.sfxVol);saveSettings()"><div style="margin-top:10px">Sound effects volume</div><input type="range" min="0" max="100" value="${Math.round(AU.sfxVol*100)}" oninput="setVolumes(AU.musicVol, this.value/100);saveSettings();sfx('hit')"><div style="margin-top:10px">Narration volume</div><input type="range" min="0" max="100" value="${Math.round(VO.vol*100)}" oninput="setVoiceVol(this.value/100);saveSettings()"><div class="row" style="margin-top:14px"><button class="btn" onclick="UI.panel=G.state==='play'?'menu':null;if(UI.panel)refreshPanel();else closePanel()">Back</button></div>`);
 }
 function saveSettings(){ stSet('md_settings', JSON.stringify({m:AU.musicVol, s:AU.sfxVol, v:VO.vol, mini:UI.miniOn, gq:GFX.q, us:GFX.uis, sh:GFX.sh, cz:GFX.cz, ms:UI.mapShow, ma:UI.mapAlpha, mo:UI.mapOver, mz:UI.mapZoom, kb:BIND, tr:UI.trailerOn, pg:UI.padGuide !== false, gd:UI.gdOff !== true, sk:UI.shakeOff !== true})); }
 // Interface size: 70% to 130% (past that the phone's controls run out of room); the label follows the slider, the size changes when it is let go (on a PC the menus resize with it)
@@ -9938,7 +10068,7 @@ function respec(c){
   C.skills.forEach(s => P.skills[s.id] = 0); P.skills[C.skills[0].id] = 1; P.skillPts = Math.max(0, Math.min(P.lvl, TREE_PTS_TO) - 1) + (P.libBook ? 1 : 0); P.twists = {}; P.roots = ROOTS.map(() => 0); P.slots = cleanSlots(P).map(id => id && slotOpen(P, id) ? id : null);   // (+ libBook: the point Ganesh's book gave is kept, library.js)
   derive(P); sfx('levelup'); toast('Your points have been refunded.', '#a7f070'); UI.dirty = true; refreshPanel();
 }
-function showRiftMenu(){ const P = G.P; if(!UI.riftDiff || !P.unlocked[UI.riftDiff]) UI.riftDiff = 'breeze'; UI.panel = 'rift'; refreshPanel(); $('modal').classList.remove('hide'); }
+function showRiftMenu(){ const P = G.P; if(party().some(h => !(h.story && h.story.d1))) storyWarm('d1'); if(!UI.riftDiff || !P.unlocked[UI.riftDiff]) UI.riftDiff = 'breeze'; UI.panel = 'rift'; refreshPanel(); $('modal').classList.remove('hide'); }
 function renderRift(){
   const P = G.P, d = UI.riftDiff, D = DIFFS[d], max = Math.min(DEMO ? DEMO_LAST : 10, P.prog[d] + 1);
   let h = `<div class="tabs">${DIFF_ORDER.map(k => `<button class="btn${d === k ? ' on' : ''}" style="color:${P.unlocked[k] ? DIFFS[k].color : '#7d7262'};font-size:18px" onclick="UI.riftDiff='${k}';refreshPanel()">${P.unlocked[k] ? '' : '🔒 '}${DIFFS[k].name}</button>`).join('')}</div>`;
@@ -9982,28 +10112,57 @@ function showDialog(who, text, options, kind){
 // btn: the last button's word on the last shot (Rise if none). A picture that fails to load is passed over (only the first one
 // matters: without it there is no cutscene, done(false)).
 const CUT = {on:false, shots:null, i:0, li:0, done:null};
+// Loading (Mathis 2026-12-10, iPhone on the site: entering the Rift showed only black and Ana's line until the still came in): the stills
+// load one after another, the first one first, and a still that isn't in yet is waited for (a quiet "..." over the last picture) instead
+// of showing its lines over black. After 25 s it shows anyway. storyWarm fetches a scene's stills ahead of time (Palli, before Depth 1).
+const CUT_WAIT = 25000;
+function cutLoadFrom(imgs, j){   // start loading still j, then the next ones in order once it is in (one at a time, so the first arrives soonest)
+  if(CUT.imgs !== imgs) return;   // that cutscene is over
+  const im = imgs[j]; if(!im){ if(j < imgs.length) cutLoadFrom(imgs, j + 1); return; }
+  if(im.started) return; im.started = true;
+  const on = ok => { if(im.fin) return; im.fin = true; if(!ok) im.bad = true; const w = im.waiters || []; im.waiters = null; for(const f of w) f(); cutLoadFrom(imgs, j + 1); };
+  im.onload = () => on(true); im.onerror = () => on(false); im.src = im.want;
+  if(im.complete && im.naturalWidth) on(true);
+}
+function cutWhenIn(im, fn){   // fn() once the still is in (or failed, or CUT_WAIT passed)
+  if(!im || im.fin){ fn(); return; }
+  let done = false; const f = () => { if(!done){ done = true; fn(); } };
+  (im.waiters = im.waiters || []).push(f); setTimeout(f, CUT_WAIT);
+}
+const STORY_WARM = {};
+function storyWarm(id){   // fetch a scene's stills into the browser's (and the site's offline) store, one at a time, before it plays
+  if(STORY_WARM[id] || typeof STORY === 'undefined' || !STORY[id]) return; STORY_WARM[id] = 1;
+  const urls = storyShots(id).map(s => s.img);
+  const one = k => { if(k >= urls.length) return; const im = new Image(); im.onload = im.onerror = () => one(k + 1); im.src = urls[k]; };
+  one(0);
+}
 function playCutscene(shots, done){   // shots: [{img, text | lines, btn, seen}]; done() runs once when it ends or is skipped
-  const imgs = shots.map(s => { if(!s.img) return null; const im = new Image(); im.onerror = () => { im.bad = true; }; im.src = s.img; return im; });
-  voStop(); CUT.on = true; CUT.shots = shots; CUT.imgs = imgs; CUT.i = -1; CUT.li = 0; CUT.done = done;
+  const imgs = shots.map(s => { if(!s.img) return null; const im = new Image(); im.want = s.img; return im; });
+  voStop(); CUT.on = true; CUT.shots = shots; CUT.imgs = imgs; CUT.i = -1; CUT.li = 0; CUT.done = done; CUT.wait = false;
   UI.dialog = true; INPUT.attack = false;
   const w = $('dlgwrap'); w.classList.remove('hide');
-  w.innerHTML = '<div class="cut" id="cut"><div class="cbg" id="cutbg"></div><div class="cshot" id="cutshot"></div><div class="cvig"></div><div class="ctx"><div class="cline" id="cutline"></div><div class="row" id="dlgopts"></div></div></div>';
+  w.innerHTML = '<div class="cut" id="cut"><div class="cbg" id="cutbg"></div><div class="cshot" id="cutshot"></div><div class="cvig"></div><div class="cload" id="cutload">...</div><div class="ctx"><div class="cline" id="cutline"></div><div class="row" id="dlgopts"></div></div></div>';
   $('cut').addEventListener('click', e => { if(!e.target.closest('.btn') && !CUT.vid) cutNext(); });   // a tap on a picture moves on; a video only skips with its button
-  let shown = false; const go = () => { if(!shown && CUT.on){ shown = true; cutNext(); } };
-  if(shots[0].video) go();   // a video starts at once, still inside the tap that began the game, so it may play with sound
-  else { imgs[0].onload = go; imgs[0].onerror = () => { imgs[0].bad = true; if(!shown){ shown = true; cutEnd(false); } };   // the picture is missing: no cutscene
-    if(imgs[0].complete && imgs[0].naturalWidth) go(); else setTimeout(go, 3000); }
+  if(shots[0].video){ cutLoadFrom(imgs, 1); cutNext(); }   // a video starts at once, still inside the tap that began the game, so it may play with sound
+  else { cutLoadFrom(imgs, 0); cutLoading(true);
+    cutWhenIn(imgs[0], () => { if(!CUT.on || CUT.imgs !== imgs || CUT.i >= 0) return; cutLoading(false);
+      if(imgs[0].bad) cutEnd(false); else cutNext(); }); }   // the first picture is missing: no cutscene
   requestAnimationFrame(() => { const c = $('cut'); if(c) c.classList.add('on'); });
 }
+function cutLoading(on){ const l = $('cutload'); if(l) l.classList.toggle('on', on); }
 function cutBad(j){ const im = CUT.imgs && CUT.imgs[j]; return !!(im && im.bad); }
 function cutNextShot(){ let j = CUT.i + 1; while(j < CUT.shots.length && cutBad(j)) j++; return j < CUT.shots.length ? j : -1; }
 function cutNext(){
-  if(!CUT.on || CUT.busy) return;
+  if(!CUT.on || CUT.busy || CUT.wait) return;
   const cur = CUT.shots[CUT.i];
   if(cur && cur.lines && CUT.li < cur.lines.length - 1){   // the next line under the same still
     CUT.li++; CUT.busy = true; setTimeout(() => CUT.busy = false, 300); cutLine(); cutButtons(); return; }
   const j = cutNextShot();
   if(j < 0){ cutEnd(true); return; }
+  const im = CUT.imgs[j];
+  if(im && !im.fin && !CUT.shots[j].video){   // not in yet: wait for it over the last picture, then go on
+    const imgs = CUT.imgs; CUT.wait = true; cutLoading(true); cutLoadFrom(imgs, j);
+    cutWhenIn(im, () => { if(CUT.imgs !== imgs || !CUT.wait) return; CUT.wait = false; cutLoading(false); cutNext(); }); return; }
   cutStopVideo();
   CUT.i = j; CUT.li = 0; const sh = CUT.shots[j];
   CUT.busy = true; setTimeout(() => CUT.busy = false, 450);   // a double tap doesn't skip a shot
@@ -10017,9 +10176,8 @@ function cutNext(){
 }
 function cutLine(){   // the current shot's text, or its current line with the speaker's name over it (narration in italics)
   const sh = CUT.shots[CUT.i], ln = $('cutline'), L = sh.lines && sh.lines[CUT.li], who = L && L[0] && STORY_WHO[L[0]];
-  ln.classList.remove('show'); ln.classList.toggle('quick', !!(sh.lines && CUT.li > 0)); ln.classList.toggle('narr', !!(L && !L[0]));
+  ln.classList.toggle('narr', !!(L && !L[0]));   // shown at once, no fade (Mathis 2026-12-10: it faded out and back in)
   ln.innerHTML = L ? (who ? `<span class="cwho" style="color:${who.c}">${who.n}</span>` : '') + esc(L[1]) : esc(sh.text || '');
-  void ln.offsetWidth; ln.classList.add('show');
 }
 function cutButtons(){
   const sh = CUT.shots[CUT.i], end = cutNextShot() < 0 && !(sh.lines && CUT.li < sh.lines.length - 1);
@@ -10041,7 +10199,7 @@ function cutVideo(sh){   // a full-screen video shot (the trailer): plays with i
 }
 function cutStopVideo(){ if(!CUT.vid) return; CUT.vid = false; const v = $('cutvid'); if(v){ try{ v.pause(); v.removeAttribute('src'); v.load(); }catch(e){} } const sb = document.querySelector('.cut .csnd'); if(sb) sb.remove(); musicHold(false); }
 function cutEnd(played){
-  if(!CUT.on) return; cutStopVideo(); CUT.on = false;
+  if(!CUT.on) return; cutStopVideo(); CUT.on = false; CUT.wait = false;
   const c = $('cut'), fin = () => { closeDialog(); const f = CUT.done; CUT.done = null; CUT.shots = CUT.imgs = null; if(f) f(played); };
   if(c && played){ c.classList.remove('on'); setTimeout(fin, 650); } else fin();
 }
@@ -10263,7 +10421,7 @@ function recapHTML(S){
   h += `</div><div class="rf"><button class="btn" data-pback onclick="recapShow(false)">Close</button><button class="btn gold" data-pmain onclick="respawn()">Rise again in Palli</button></div></div>`;
   return h;
 }
-function respawn(){ hideAllScreens(); unfocusIfFree(); G.state = 'play'; for(const P of party()){ P.down = 0; P.revive = 0; derive(P); P.hp = P.d.maxhp; P.mp = P.d.maxmp; P.poisoned = 0; } G.projs = []; G.fx = []; goTown();
+function respawn(){ hideAllScreens(); unfocusIfFree(); G.state = 'play'; if(typeof guideTip === 'function') guideTip('death'); for(const P of party()){ P.down = 0; P.revive = 0; derive(P); P.hp = P.d.maxhp; P.mp = P.d.maxmp; P.poisoned = 0; } G.projs = []; G.fx = []; goTown();
   for(const P of party()){ P.lying = 1.6; P.face = 1; P.aim = Math.PI/2; } }   // back in Palli, the fallen hero gets up off the ground (2026-11-17, Mathis)
 function showEnding(){
   G.state = 'ending';
@@ -10453,6 +10611,200 @@ addEventListener('wheel', e => {
   WHEEL.acc += e.deltaMode === 1 ? e.deltaY*33 : e.deltaY;                                     // a mouse wheel click is ~100; trackpads send many small steps
   if(Math.abs(WHEEL.acc) >= 90){ setCamZoom(GFX.cz + (WHEEL.acc < 0 ? 0.25 : -0.25), true); WHEEL.acc = 0; }
 }, {passive:false});
+
+// ---------------- GUIDANCE FOR NEW PLAYERS (2026-12-10, Mathis: "a small indicator arrow ... the quest can lead the player to", "really small
+// and glows and isn't like the chevrons", "a prompt when the player first spawns in a new game to ask if they want guidance", "small tool-tips
+// here and there ... an option in the tip to turn it off").
+// Each hero keeps its own answer: P.gArrow (the arrow), P.gTips (the tips), P.gAsk (0 = not asked yet: a new hero, asked once the opening
+// has played; heroes from before this were never asked and have both off, Settings > Guidance turns them on), P.tipsSeen (each tip once).
+// The arrow: SpriteCook's small gold arrowhead (fx2/garrow_sc) circling the hero's feet toward whatever the quest line says (questText); once
+// the goal is on screen it fades and SpriteCook's gold mote (fx2/gmote_sc) hovers over the goal instead. In the depths it never gives the
+// layout away: a goal not yet uncovered on the map is reached through the nearest uncovered edge of the map on the way there.
+// The tips: one small stone card at a time at the top of the screen, each the first time its moment comes, never pausing the game, with
+// "Got it" and "Turn off tips". Their words follow the controls in use (keyboard and mouse, controller or touch).
+const GUIDE = {a:null, ang:0, alpha:0, mote:0, fr:null, frT:0, frKey:'', tip:null, tipT:0, q:[], pollT:0};
+
+function guideOn(k){ const P = G.P; return !!(P && (k === 'tips' ? P.gTips : P.gArrow)); }
+// asked once, when a new hero first stands in Palli (core.js startNew, after the opening and the Prologue)
+function guideAsk(){
+  const P = G.P; if(!P || P.gAsk) return;
+  showDialog('', 'Would you like some guidance?\n\nA small glowing arrow will point the way to your next goal, and short tips will explain the basics as you play.\n\nYou can change this any time in Settings.', [
+    {label:'Yes, guide me', fn:() => { P.gAsk = 1; P.gArrow = P.gTips = true; closeDialog(); saveGame(); guideTip('move'); guideTip('talk'); }},
+    {label:"No, I'll find my way", fn:() => { P.gAsk = 1; P.gArrow = P.gTips = false; closeDialog(); saveGame(); }}], 'guide');
+}
+// Settings > Guidance (the pause menu's settings: a hero is playing)
+function guideRow(after){
+  const P = G.P; if(!P || G.state !== 'play') return '';
+  const r = (lab, sub, k) => `<div class="row" style="justify-content:space-between;margin:10px 0"><span>${lab}<div class="sub" style="font-size:14px">${sub}</div></span><button class="btn sm" onclick="guideSet('${k}');${after}">${P[k] ? 'On' : 'Off'}</button></div>`;
+  return r('Guidance arrow', 'A small glowing arrow points to your next goal', 'gArrow') + r('Tips', 'Short tips explain the basics as you play', 'gTips');
+}
+function guideSet(k){ const P = G.P; if(!P) return; P[k] = !P[k]; P.gAsk = 1; if(k === 'gTips' && !P.gTips) tipClose(); saveGame(); }
+
+// ---- where the arrow points: the same goal as the quest line (hud.js questText), as a place in this map
+function npcAt(M, id){ return M.objects.find(o => o.type === 'npc' && o.id === id); }
+function objAt(M, type){ return M.objects.find(o => o.type === type); }
+function guideRect(R){ return R ? {x:(R[0] + R[2])/2, y:(R[1] + R[3])/2} : null; }
+// the way to a person or place in another of the three open maps (Palli, the Outskirts); null if it is down in the depths
+function guideToward(M, where, find){
+  const out = where === 'out';
+  if(M.isTown && !!M.out === out){ const o = find(M); return o ? {x:o.x, y:o.y, up:o.type === 'npc' ? 36 : 18} : null; }
+  if(M.isTown) return guideRect(M.out ? OUTSK.exitE : M.exitW);   // the road between Palli and the Outskirts
+  const up = objAt(M, 'stairsup');   // in the depths: up to Palli from the first one, else nothing (the town portal is the way back)
+  return up && (M.level <= 1 || M.scar <= 1 || M.lib) ? {x:up.x, y:up.y, up:14} : null;
+}
+function guideGoal(){
+  const P = G.P, M = G.M; if(!P || !M) return null;
+  const npc = (id, where) => guideToward(M, where || 'palli', m => npcAt(m, id));
+  const giver = q => npc(QUESTS[q].giver, QUESTS[q].where ? 'out' : 'palli');
+  if(P.won && P.endingSeen) return M.isTown ? guideToward(M, 'palli', m => objAt(m, 'rift')) : null;
+  if(P.won) return npc('ganesh');
+  if(!P.talked.ganesh) return npc('ganesh');
+  for(const q in QUESTS) if(P.quests[q] === 'killed') return giver(q);
+  if(!M.isTown){
+    const tile = (tx, ty, up) => ({x:tx*TS + 8, y:ty*TS + 8, up, tx, ty, hide:!M.explored[ty*M.w + tx]});
+    if(M.bossMon && !M.bossMon.dead && M.arena) return tile(M.arena.cx, M.arena.cy, 20);
+    if(M.questMon && !M.questMon.dead && P.quests[M.quest] === 'active' && M.questRoom) return tile(M.questRoom.cx, M.questRoom.cy, 20);
+    if(M.lib){ const b = !P.libBook && objAt(M, 'libbook'); if(b) return {x:b.x, y:b.y, up:20}; const u = objAt(M, 'stairsup'); return u ? {x:u.x, y:u.y, up:14} : null; }
+    if(M.scar && M.scar >= M.scarOf){ const u = objAt(M, 'stairsup'); return u ? {x:u.x, y:u.y, up:14} : null; }
+    if(!M.scar && M.level >= 10) return null;   // "Return to Palli": the town portal
+    return M.exit ? tile(M.exit.x, M.exit.y, 14) : null;
+  }
+  if(npcHasNews('ganesh')) return npc('ganesh');
+  if(greyNews()) return npc('greystone');
+  for(const q in QUESTS) if(questAvailable(q)) return giver(q);
+  const d = UI.riftDiff && P.unlocked[UI.riftDiff] ? UI.riftDiff : 'breeze';
+  if(DEMO && P.done > 0 && P.prog[d] >= DEMO_LAST) return null;
+  return guideToward(M, 'palli', m => objAt(m, 'rift'));
+}
+// a goal in the depths not uncovered yet: the uncovered floor's edge on the way to it (walked from the hero over uncovered floor; the edge
+// nearest by that walk plus the straight way on from it). Worked out again when the hero moves to another tile or the map uncovers more.
+function guideFrontier(M, g){
+  const P = G.P, sx = Math.floor(P.x/TS), sy = Math.floor(P.y/TS), key = M.level + ':' + sx + ',' + sy + ':' + g.tx + ',' + g.ty;
+  if(key === GUIDE.frKey && G.time - GUIDE.frT < 1.5) return GUIDE.fr;
+  GUIDE.frKey = key; GUIDE.frT = G.time; GUIDE.fr = null;
+  const W = M.w, seen = new Int32Array(W*M.h).fill(-1), q = [sy*W + sx]; seen[sy*W + sx] = 0; let best = 1e9;
+  const open = (x, y) => walkable(M, x, y);
+  for(let h = 0; h < q.length && h < 30000; h++){
+    const n = q[h], x = n % W, y = (n - x)/W, d = seen[n];
+    let edge = false;
+    for(const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const X = x + dx, Y = y + dy; if(X < 0 || Y < 0 || X >= W || Y >= M.h || !open(X, Y)) continue; const k = Y*W + X;
+      if(!M.explored[k]){ edge = true; continue; } if(seen[k] < 0){ seen[k] = d + 1; q.push(k); } }
+    if(edge){ const s = d + Math.hypot(g.tx - x, g.ty - y); if(s < best){ best = s; GUIDE.fr = {x:x*TS + 8, y:y*TS + 8}; } }
+  }
+  return GUIDE.fr;
+}
+function guideArrowOK(){ return guideOn('arrow') && G.state === 'play' && !uiBlocking() && !(typeof CUT !== 'undefined' && CUT.on) && !(G.heroes && G.heroes.length > 1); }
+function guideUpdate(dt){
+  const M = G.M, P = G.P; let a = null, mote = null;
+  if(guideArrowOK()){
+    const g = guideGoal();
+    if(g){ let to = g;
+      if(g.hide){ const f = guideFrontier(M, g); to = f; } else mote = g;
+      if(to){ const dx = to.x - P.x, dy = to.y - P.y, d = Math.hypot(dx, dy);
+        const cam = G.cam, onScr = mote && mote.x > cam.x + 10 && mote.x < cam.x + BW - 10 && mote.y > cam.y + 10 && mote.y < cam.y + BH - 6;   // (its feet in view)
+        if(onScr) a = null; else if(d > 24) a = Math.atan2(dy, dx);
+        if(mote && Math.hypot(mote.x - P.x, mote.y - P.y) < 30) mote = null;
+        if(!onScr) mote = null; } else mote = null; }
+  }
+  GUIDE.a = a; GUIDE.goal = mote;
+  if(a != null){ if(GUIDE.alpha <= 0.02) GUIDE.ang = a; let da = a - GUIDE.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); GUIDE.ang += da*Math.min(1, dt*8); }
+  GUIDE.alpha += ((a != null ? 1 : 0) - GUIDE.alpha)*Math.min(1, dt*5);
+  GUIDE.mote += ((mote ? 1 : 0) - GUIDE.mote)*Math.min(1, dt*5);
+  if(mote) GUIDE.mpos = mote;
+}
+// drawn on the ground under the hero (render.js, after the ground effects): small, soft, never over the hero
+function guideGround(M){
+  if(GUIDE.alpha < 0.03 || !G.P) return; const P = G.P, a = GUIDE.ang, br = 0.9 + 0.1*Math.sin(G.time*2.4);
+  drawFx('garrow_sc', G.time*FX_SCLOOP.garrow_sc, P.x + Math.cos(a)*15, P.y + 1 + Math.sin(a)*8, 13, a, 0.78*GUIDE.alpha*br);
+}
+// the gold mote over the goal (after everything standing, so it is never hidden behind a house)
+function guideMoteDraw(M){
+  if(GUIDE.mote < 0.03 || !GUIDE.mpos) return; const g = GUIDE.mpos;
+  drawFx('gmote_sc', G.time*FX_SCLOOP.gmote_sc, g.x, g.y - g.up - 6 + Math.sin(G.time*2.2)*2, 11, 0, 0.85*GUIDE.mote);
+}
+
+// ---- tips
+// k(a): the key, button or touch words for an action, in whatever the player uses now
+function guideMode(){ return typeof p1PadMode === 'function' && p1PadMode() ? 'pad' : isTouch ? 'touch' : 'kb'; }
+const TIP_PAD = {interact:'X', hp:'DOWN', mp:'UP', map:'LEFT', portal:'PORTAL', inv:'OPT', dodge:'O', attack:'R2', oils:'RIGHT'};
+const TIP_PADW = {DOWN:'D-pad ↓', UP:'D-pad ↑', LEFT:'D-pad ←', RIGHT:'D-pad →'};
+function tipKey(a){
+  const m = guideMode();
+  if(m === 'pad'){ const b = TIP_PAD[a]; if(b) return TIP_PADW[b] || padG(b); if(a === 'skills' || a === 'char') return `${padG('OPT')} (${padG('L1')}/${padG('R1')} to switch pages)`; return padG('OPT'); }
+  return bindKey(a);
+}
+// each: when (polled 4 times a second, or asked for by name with guideTip), and its words: kb, pad, touch (or one for all)
+const TIPS = {
+  move:   {kb:() => `Move with ${bindKey('up')} ${bindKey('left')} ${bindKey('down')} ${bindKey('right')}. Left-click to attack, right-click to use your first skill, ${bindKey('dodge')} to dodge.`,
+           pad:() => `The left stick moves and the right stick aims. ${padG('R2')} attacks, ${padG('O')} dodges, and ${PAD_GLYPH.slice(0, 4).join(' ')} use your skills.`,
+           touch:() => 'Drag on the left of the screen to move. The buttons on the right attack and use your skills.'},
+  talk:   {all:() => `People with a gold ! over them have something to tell you. Walk up to them and ${guideMode() === 'touch' ? 'tap the button that appears' : 'press ' + tipKey('interact')}.`},
+  loot:   {all:() => `Something dropped! Walk over it and ${guideMode() === 'touch' ? 'tap the button that appears' : 'press ' + tipKey('interact')} to pick it up.`},
+  bag:    {all:() => `You picked up gear. Open your bag (${guideMode() === 'touch' ? 'the bag button' : tipKey('inv')}) to wear it. Better gear makes you stronger.`},
+  bagfull:{all:() => 'Your bag is full. Sell what you don\'t need to the townsfolk, or keep it in the Shared Chest in Palli.'},
+  potion: {all:() => `Your life is low! Drink a health potion (${guideMode() === 'touch' ? 'tap the red flask' : tipKey('hp')}).`},
+  skillpt:{all:() => `You have a skill point. Open the Tree of Aranya (${guideMode() === 'touch' ? 'the skills button' : tipKey('skills')}) to learn or improve a skill.`},
+  statpt: {all:() => `You have stat points to spend. Open your Character page (${guideMode() === 'touch' ? 'the character button' : tipKey('char')}).`},
+  danger: {all:() => `A glowing circle on the ground means a big hit is coming. Step out of it${guideMode() === 'touch' ? '' : ', or dodge (' + tipKey('dodge') + ')'}!`},
+  elite:  {all:() => 'That glowing monster is an elite: tougher, with powers of its own, and it drops better loot.'},
+  boss:   {all:() => 'A boss! Its big attacks show a warning first. Keep moving and watch for them.'},
+  depth:  {all:() => guideMode() === 'touch' ? 'The map shows where you have been. A town portal takes you back to Palli and brings you back here.'
+                    : `Open the map with ${tipKey('map')}. A town portal (${tipKey('portal')}) takes you back to Palli and brings you back here.`},
+  karmara:{all:() => 'Karmara the blacksmith repairs your gear, and upgrades and reforges it with Carbon.'},
+  vaidya: {all:() => 'Vaidya the healer brews oils that empower your weapon for a minute.'},
+  stash:  {all:() => 'The Shared Chest keeps items and gold safe. Every hero you make can use it.'},
+  rift:   {all:() => 'The Rift leads down into the Depths. Harder difficulties open as you beat their bosses.'},
+  shrine: {all:() => 'A shrine! Use it for a short blessing.'},
+  chest:  {all:() => 'A chest! Open it for gear and gold.'},
+  carbon: {all:() => 'You found Carbon. Karmara uses it to upgrade your gear.'},
+  oil:    {all:() => `You have a weapon oil. Use it (${guideMode() === 'touch' ? 'the oil button' : tipKey('oils')}) to empower your weapon for a minute.`},
+  death:  {all:() => 'You fell, but nothing was lost. Rest up and head back into the Rift.'}
+};
+function guideTip(id){ const P = G.P; if(!guideOn('tips') || !TIPS[id] || (P.tipsSeen = P.tipsSeen || {})[id] || GUIDE.q.includes(id) || GUIDE.tip === id) return; GUIDE.q.push(id); }
+function tipText(id){ const T = TIPS[id], m = guideMode(); return (T[m] || T.all || T.kb)(); }
+function tipShow(id){
+  const el = $('gtip'); if(!el) return; GUIDE.tip = id; GUIDE.tipT = 0; (G.P.tipsSeen = G.P.tipsSeen || {})[id] = 1;
+  el.innerHTML = `<div class="gt">Tip</div><div class="gx">${esc(tipText(id))}</div><div class="row"><button class="btn sm gold" onclick="tipClose()">Got it</button><button class="btn sm" onclick="tipsOff()">Turn off tips</button></div>`;
+  el.classList.remove('hide'); el.classList.add('fadein'); tipPlace();
+}
+// at the top in the middle; where the area name and quest line reach under it (phones), just below them
+function tipPlace(){ const el = $('gtip'), a = $('areainfo'); if(!el || !a || el.classList.contains('hide')) return; el.style.top = '';
+  const r = el.getBoundingClientRect(), q = a.getBoundingClientRect(); if(q.width && r.left < q.right && q.left < r.right && r.top < q.bottom) el.style.top = Math.round(q.bottom + 6) + 'px'; }
+function tipClose(){ const el = $('gtip'); GUIDE.tip = null; if(el){ el.classList.add('hide'); el.innerHTML = ''; } }
+function tipsOff(){ const P = G.P; if(P){ P.gTips = false; P.gAsk = 1; saveGame(); } GUIDE.q = []; tipClose(); toast('Tips are off. You can turn them back on in Settings.', '#ffe7a0', 3.5); }
+// what makes each tip come (4 times a second)
+function guidePoll(){
+  const P = G.P, M = G.M; if(!P || !M) return;
+  if(P.skillPts > 0) guideTip('skillpt');
+  if(P.statPts > 0) guideTip('statpt');
+  if(P.hp < P.d.maxhp*0.4 && !M.isTown) guideTip('potion');
+  if(P.carbon > 0) guideTip('carbon');
+  if(Object.values(P.oils || {}).some(n => n > 0)) guideTip('oil');
+  if(P.inv.some(Boolean)) guideTip('bag');
+  if(P.inv.every(Boolean)) guideTip('bagfull');
+  if((G.loot || []).some(l => l.map === M && l.item && Math.hypot(l.x - P.x, l.y - P.y) < 120)) guideTip('loot');
+  if(!M.isTown) guideTip('depth');
+  if(G.fx.some(f => f.kind === 'tele')) guideTip('danger');
+  for(const m of M.monsters) if(!m.dead && Math.hypot(m.x - P.x, m.y - P.y) < 160){ if(m.boss) guideTip('boss'); else if(m.elite) guideTip('elite'); }
+  for(const o of M.objects){ if(Math.hypot(o.x - P.x, o.y - P.y) > 70) continue;
+    if(o.type === 'npc' && (o.id === 'karmara' || o.id === 'vaidya')) guideTip(o.id);
+    else if(o.type === 'stash' || o.type === 'rift') guideTip(o.type);
+    else if((o.type === 'shrine' || o.type === 'chest') && !o.used) guideTip(o.type); }
+}
+// every frame from the HUD (hud.js): the arrow's aim, the tips' queue and timer. A tip waits while a window or talk is open, stays 8 s
+// (longer ones a little more), and the next comes 1.5 s after.
+function guideTick(dt){
+  guideUpdate(dt);
+  const el = $('gtip'); if(!el) return;
+  const busy = uiBlocking() || G.state !== 'play' || (typeof CUT !== 'undefined' && CUT.on);
+  if(!guideOn('tips')){ if(GUIDE.tip) tipClose(); GUIDE.q = []; return; }
+  el.classList.toggle('dim', busy && !!GUIDE.tip);
+  if(busy) return;
+  GUIDE.pollT -= dt; if(GUIDE.pollT <= 0){ GUIDE.pollT = 0.25; guidePoll(); }
+  if(GUIDE.tip){ GUIDE.tipT += dt; if((GUIDE.tipT*4 | 0) !== ((GUIDE.tipT - dt)*4 | 0)) tipPlace(); if(GUIDE.tipT > 8 + tipText(GUIDE.tip).length/40){ tipClose(); GUIDE.gap = 1.5; } return; }
+  if(GUIDE.gap > 0){ GUIDE.gap -= dt; return; }
+  const id = GUIDE.q.shift(); if(id) tipShow(id);
+}
 
 
 
@@ -11159,12 +11511,12 @@ function placeParty(lead, M){
 function heroDown(P){
   P.hp = 0; P.down = 1; P.revive = 0; P.downT = 0; P.deaths++;
   P.spin = P.dash = P.ult = P.cast = P.swing = P.dodge = null; P.poisoned = 0; P.regenPot = null;
-  sfx('pdeath', P); burst(P.x, P.y - 8, 40, ['#e43b44', '#b13e53', '#5d275d'], 100, 140, 1.2);
+  sfx('pdeath', P); burst(P.x, P.y - 8, 40, ['#e43b44', '#b13e53', '#5d275d'], 100, 140, 1.2); fxSpr('mist_sc', P.x, P.y - 8, 44, 0.8);
   toast(`${P.name} has fallen! Stand beside them to bring them back.`, '#ff8a8a', 5);
 }
 function reviveHero(h, frac, quiet){
   h.down = 0; h.revive = 0; h.downT = 0; derive(h); h.hp = Math.max(1, Math.round(h.d.maxhp*frac)); h.invuln = 2; h.lying = 0.8;
-  if(!quiet){ sfx('revive', h); burst(h.x, h.y - 8, 24, ['#ffcd75', '#fff6c2', '#a7f070'], 50, -40, 0.9); toast(`${h.name} is back on their feet.`, '#a7f070'); }
+  if(!quiet){ sfx('revive', h); fxSpr('revive_sc', h.x, h.y, 42, 0.9, {follow:h, wrap:true}); burst(h.x, h.y - 8, 24, ['#ffcd75', '#fff6c2', '#a7f070'], 50, -40, 0.9); toast(`${h.name} is back on their feet.`, '#a7f070'); }
 }
 const DOWN_WAIT = 30;
 function coopTick(dt){
