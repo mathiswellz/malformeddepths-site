@@ -61,8 +61,8 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
 #banner .s{font-size:20px;color:#dcd3c8;text-shadow:2px 2px 0 #000}
 #bottom{position:absolute;left:0;right:0;bottom:0;padding:0 calc(6px + var(--sr)) calc(6px + var(--sb)) calc(6px + var(--sl));display:flex;flex-direction:column;align-items:center}
 /* the experience bar: hammered gold in a dark iron channel (code-drawn: gradients, a fine diagonal grain, a bright top edge) */
-#xp{width:min(460px,80vw);height:8px;background:linear-gradient(#0c0805,#1c130a);border:1px solid #000;border-radius:4px;box-shadow:0 0 0 1px #5a4122,inset 0 1px 2px rgba(0,0,0,.9);margin-bottom:5px;overflow:hidden}
-#xp i{display:block;height:100%;width:0;border-radius:3px 2px 2px 3px;
+#xp,#p2hud .xp{width:min(460px,80vw);height:8px;background:linear-gradient(#0c0805,#1c130a);border:1px solid #000;border-radius:4px;box-shadow:0 0 0 1px #5a4122,inset 0 1px 2px rgba(0,0,0,.9);margin-bottom:5px;overflow:hidden}
+#xp i,#p2hud .xp i{display:block;height:100%;width:0;border-radius:3px 2px 2px 3px;
   background:repeating-linear-gradient(115deg,rgba(255,250,220,.22) 0 1px,rgba(0,0,0,0) 1px 3px,rgba(90,50,10,.18) 3px 4px,rgba(0,0,0,0) 4px 6px),
     linear-gradient(#fff2bf 0%,#ffd468 28%,#e7a83c 58%,#a8691e 85%,#6e4212 100%);
   box-shadow:inset 0 1px 0 rgba(255,255,240,.7),inset 0 -1px 0 rgba(70,38,8,.7),inset -1px 0 0 rgba(255,236,170,.9)}
@@ -283,6 +283,8 @@ body.touchui.upright #xp i{width:100%;border-radius:2px 2px 4px 4px;
 .dslot .cell{width:100%}
 .dslot .cell.empty{border-style:dashed;border-color:#443d34;background:rgba(15,12,9,.55)}
 .dslot .cell .lbl{bottom:auto;top:50%;transform:translateY(-50%);font-size:11px}
+/* a pet's two pieces of gear (mounts.js petPageHTML): slots of their own size, empty ones dashed as the hero's */
+.pgear{width:68px;text-align:center}.pgear .cell{width:100%}.pgear .cell.empty{border-style:dashed;border-color:#443d34;background:rgba(15,12,9,.55)}.pgear .cell .lbl{bottom:auto;top:50%;transform:translateY(-50%);font-size:11px}
 @container (max-width:600px){
   .invcols{flex-direction:column;align-items:stretch;gap:8px}
   .dollcol{order:-1;width:min(58%,250px);margin:0 auto}
@@ -313,6 +315,9 @@ body.touchui.upright #xp i{width:100%;border-radius:2px 2px 4px 4px;
 .cell.sel{outline:2px solid #fff}
 .cell .lbl{position:absolute;bottom:0;left:0;right:0;font-size:12px;color:#7b7165;text-align:center;line-height:1}
 .cell .brk{position:absolute;top:1px;right:3px;color:var(--blood);font-size:14px}
+.cell .ptn{position:absolute;bottom:-1px;left:2px;font-size:13px;line-height:1;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;pointer-events:none}
+.card .ptnr{font-size:17px}
+.giverow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:-2px 0 6px}.giverow .sub{margin-right:2px}.giverow .btn.sm{padding:2px 7px;font-size:15px}
 .cell .pl{position:absolute;top:0;left:3px;font-size:14px;color:var(--gold);text-shadow:1px 1px 0 #000,-1px 0 0 #000}
 /* a Notch (batch 35): the iron disc in the cell's bottom-right corner, its stone laid in the hollow (tools_stones.py: 48.6%, 46.6%, r 32.6%) */
 .cell .nt,.ntc{position:absolute;right:0;bottom:0;width:46%;height:46%;pointer-events:none}
@@ -327,7 +332,7 @@ body.touchui.upright #xp i{width:100%;border-radius:2px 2px 4px 4px;
 .card .af{color:#8ab0ff}
 .card .bad{color:#ff7a7a}.card .good{color:#a7f070}
 .stat{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #2b251f;font-size:20px}
-.stat .pl{width:34px;height:34px;padding:0;font-size:22px}
+.stat .pl{width:34px;height:34px;padding:0;font-size:22px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 /* ---- the Tree of Aranya (tree.js): the skill page, over the whole window, the tree in a meadow at dusk (Mathis, 2026-11-29). tree.js draws
    the meadow and the wood on the view's canvas (.twood; .tview's own colours only show while its pictures load) and moves the world (.tworld: nodes, names, blossoms) over it with a plain shift; the zoom (--z) places and
    sizes each thing in it on its own (--x, --y: its middle in world px), so the world is never one big scaled layer: Safari keeps a
@@ -606,27 +611,30 @@ body.padguide #dodgeb{overflow:visible}
 body.padguide #act[data-pg]::before{bottom:auto;top:50%;left:auto;right:calc(100% + 4px);transform:translateY(-50%)}
 body.padguide #oilb .k,body.padguide #joyhint{display:none}
 body.touchui.padguide #skills .sk .key{display:block;left:50%;top:2px;transform:translateX(-50%);font-size:12px;line-height:13px;padding:0 3px;color:#ffe3a0;background:rgba(15,12,9,.94);border:1px solid rgba(255,205,117,.75);border-radius:7px;white-space:nowrap;text-shadow:none;z-index:3}
-body.nohud #topbar,body.nohud #minimap,body.nohud #bossbar,body.nohud #toasts,body.nohud #banner,body.nohud #p2hud,body.nohud #oilb,body.nohud #mapover,body.nohud #xp,body.nohud .flask{visibility:hidden}
+body.nohud #topbar,body.nohud #minimap,body.nohud #bossbar,body.nohud #toasts,body.nohud #banner,body.nohud #p2hud,body.nohud #oilb,body.nohud #mapover,body.nohud #xp,body.nohud .flask,body.nohud .ptag{visibility:hidden}
 body.nohud:not(.touchui) #bottom{visibility:hidden}
 body.nohud.touchui #touch,body.nohud.touchui #skills{opacity:.22}
 body.nohud.touchui #hudeye{display:block;position:fixed;top:calc(8px + var(--st));right:calc(8px + var(--sr));pointer-events:auto;opacity:.5;font:18px VT323,monospace;color:#e8e0d0;background:rgba(11,9,7,.6);border:1px solid #564d42;border-radius:6px;padding:4px 10px}
 /* ---- couch co-op + controllers (coop.js) ---- */
-#p2hud{position:absolute;right:calc(10px + var(--sr));bottom:calc(10px + var(--sb));width:290px;background:rgba(11,9,7,.8);border:2px solid rgba(125,249,255,.55);border-radius:4px;padding:6px 8px 7px;pointer-events:none;box-shadow:0 0 0 1px #000}
-#p2hud .nm{font-size:18px;color:#d8f8ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#p2hud .nm b{color:#7df9ff;font-weight:normal;background:rgba(125,249,255,.15);padding:0 4px;margin-right:2px}
-#p2hud .bar{position:relative;height:13px;background:#1a1713;border:1px solid #000;margin-top:3px}
-#p2hud .bar i{position:absolute;left:0;top:0;bottom:0;display:block}
-#p2hud .hp i{background:linear-gradient(#e43b44,#8f1f2a)}
-#p2hud .hp.poison i{background:linear-gradient(#9cff6a,#3fa01e)} #p2hud .mp i{background:linear-gradient(#4f8fff,#20407f)}
-#p2hud .bar span{position:absolute;inset:0;font-size:13px;line-height:13px;text-align:center;text-shadow:1px 1px 0 #000}
-#p2hud .sks{display:flex;gap:4px;margin-top:5px}
-#p2hud .s{position:relative;width:44px;height:44px;border:2px solid #000;background:#1a1713;overflow:hidden;box-shadow:inset 0 0 0 1px #564d42}
-#p2hud .s img{width:100%;height:100%;display:block;image-rendering:auto}
-#p2hud .s .cd{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.72)}
-#p2hud .s span{position:absolute;left:2px;top:0;font-size:13px;color:#d8f8ff;text-shadow:1px 1px 0 #000}
-#p2hud .s.off{opacity:.35} #p2hud .s.empty{border:2px dashed #3a5a64;background:rgba(26,23,19,.5);box-shadow:none} #p2hud .s.nomana img{filter:saturate(.3) brightness(.6)} #p2hud .s.u{border-color:#5d275d}
-#p2hud .pots{font-size:15px;margin-top:4px;display:flex;gap:8px;flex-wrap:wrap}
-#p2hud .dn{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:8px;background:rgba(40,0,8,.78);color:#ffb0b0;font-size:20px}
+/* couch co-op (Mathis 2026-12-11): Player 1's belt on the left, Player 2's on the right, the same flasks, skill bar and XP bar for both */
+#p2hud{position:absolute;right:calc(6px + var(--sr));bottom:calc(6px + var(--sb));display:flex;flex-direction:column;align-items:center;pointer-events:none}
+#p2hud .belt{display:flex;align-items:flex-end;gap:4px}
+#p2hud .flask{position:relative!important}
+#p2hud .sks{display:flex;gap:4px;padding:5px;background:rgba(13,11,9,.85);border:2px solid var(--edge);border-radius:6px;margin-bottom:4px;box-shadow:0 3px 0 #000}
+#p2hud .sk .key{color:#d8f8ff}
+#p2hud .sk.off img{filter:grayscale(1) brightness(.35)}
+#p2hud .xp{width:100%;box-sizing:border-box}
+#p2hud .xp i{background:repeating-linear-gradient(115deg,rgba(235,252,255,.22) 0 1px,rgba(0,0,0,0) 1px 3px,rgba(10,60,90,.18) 3px 4px,rgba(0,0,0,0) 4px 6px),linear-gradient(#e4fbff 0%,#7df9ff 28%,#3cb8d6 58%,#1e6f8f 85%,#124a61 100%)}
+.ptag{font-size:18px;line-height:1.15;padding:1px 10px 2px;margin-bottom:4px;background:rgba(13,11,9,.85);border:2px solid var(--edge);border-radius:6px;box-shadow:0 2px 0 #000;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;color:#f1e6cf}
+.ptag b{font-weight:normal;margin-right:4px;color:#ffcd75}.ptag.p2{color:#d8f8ff;border-color:rgba(125,249,255,.55)}.ptag.p2 b{color:#7df9ff}
+.ptag .oil{margin-left:8px}
+#p2hud .dn{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:8px;background:rgba(40,0,8,.78);color:#ffb0b0;font-size:20px;border-radius:6px}
+body.coop2 #bottom{right:auto}
+body.coop2 #xp{width:100%;box-sizing:border-box}
+@media (pointer:fine){body.coop2 #oilb{right:auto;left:calc(456px + var(--sl));bottom:calc(14px + var(--sb))}}
+#padlost{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(5,4,10,.72)}
+#padlost .box{max-width:min(560px,90vw);text-align:center;padding:22px 28px;background:linear-gradient(#1c1814,#110e0b);border:2px solid rgba(125,249,255,.6);border-radius:8px;box-shadow:0 0 0 2px #000,0 10px 40px rgba(0,0,0,.8)}
+#padlost h2{color:#7df9ff;margin:0 0 8px;font-size:34px;font-weight:normal}#padlost .sub{font-size:20px;margin-bottom:14px}
 #padcur,#padcur2{position:fixed;z-index:99;width:34px;height:34px;margin:-3px 0 0 -3px;pointer-events:none;display:none;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M2 2 L2 19 L7 14.5 L10.5 22 L13.5 20.6 L10 13.2 L16.5 13.2 Z' fill='%23ffcd75' stroke='%23000' stroke-width='1.6' stroke-linejoin='round'/></svg>") no-repeat 0 0/100% 100%;filter:drop-shadow(0 0 5px rgba(255,205,117,.75))}
 #padcur.p2,#padcur2{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M2 2 L2 19 L7 14.5 L10.5 22 L13.5 20.6 L10 13.2 L16.5 13.2 Z' fill='%237df9ff' stroke='%23000' stroke-width='1.6' stroke-linejoin='round'/></svg>");filter:drop-shadow(0 0 5px rgba(125,249,255,.8))}
 .padhot{outline:2px solid #ffcd75!important;outline-offset:2px;filter:brightness(1.18)}
@@ -682,6 +690,7 @@ body.nohud.touchui #hudeye{display:block;position:fixed;top:calc(8px + var(--st)
     <button id="dodgeb">Roll</button>
   </div>
   <div id="bottom">
+    <div id="p1tag" class="ptag hide"></div>
     <div id="xp"><i></i></div>
     <div id="belt">
       <div class="flask" id="hpf"><canvas width="32" height="41"></canvas><div class="v"></div><div class="c"></div></div>
@@ -789,7 +798,7 @@ setTimeout(stInit, 0);
 // ---- Report a bug / share an idea. Each report is posted to Mathis's Google Form (its answers fill a Google Sheet that Claude reads).
 // REPORT.form: the form's /formResponse address; REPORT.f: the entry ids of its questions. Empty = not wired yet: reports wait on the device.
 const REPORT = {form:'https://docs.google.com/forms/d/e/1FAIpQLScxkx9EH5JrIl3sv-kmJCeBhfmK7VFl6_9q2C7KEp91dp3fpg/formResponse', f:{kind:'entry.1266972860', text:'entry.559001655', contact:'entry.927686679', info:'entry.1743785591'}};
-const GAME_VER = '0.1.83';
+const GAME_VER = '0.1.84';
 const ERRLOG = [];
 window.addEventListener('error', e => { ERRLOG.push(String(e.message || e).slice(0, 160) + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '')); if(ERRLOG.length > 5) ERRLOG.shift(); });
 // A picture that isn't there (undefined/null) is skipped instead of stopping the whole frame, and where it was asked for goes to ERRLOG
@@ -1762,7 +1771,7 @@ function getWalk(name, over, frame, mode){
 }
 const ICON_CACHE = {};
 // ChatGPT icons (batches 09/10, hd/icons.py): items, potions, oils, Carbon, gold, notes, skills, menu buttons, flasks
-const HD_ICONS = new Set(["u_eye_malformity", "u_aldren_breastplate", "u_last_hour", "u_hands_hundred", "u_healers_lullaby", "u_shapers_rod", "a_cloth_boots_0", "a_cloth_boots_1", "a_cloth_boots_2", "a_cloth_boots_h", "a_cloth_chest_0", "a_cloth_chest_1", "a_cloth_chest_2", "a_cloth_chest_3", "a_cloth_chest_h", "a_cloth_gloves_0", "a_cloth_gloves_1", "a_cloth_gloves_2", "a_cloth_gloves_h", "a_cloth_helm_0", "a_cloth_helm_1", "a_cloth_helm_2", "a_cloth_helm_3", "a_cloth_helm_h", "a_heavy_boots_0", "a_heavy_boots_1", "a_heavy_boots_2", "a_heavy_boots_h", "a_heavy_chest_0", "a_heavy_chest_1", "a_heavy_chest_2", "a_heavy_chest_3", "a_heavy_chest_h", "a_heavy_gloves_0", "a_heavy_gloves_1", "a_heavy_gloves_2", "a_heavy_gloves_h", "a_heavy_helm_0", "a_heavy_helm_1", "a_heavy_helm_2", "a_heavy_helm_3", "a_heavy_helm_h", "a_leather_boots_0", "a_leather_boots_1", "a_leather_boots_2", "a_leather_boots_h", "a_leather_chest_0", "a_leather_chest_1", "a_leather_chest_2", "a_leather_chest_3", "a_leather_chest_h", "a_leather_gloves_0", "a_leather_gloves_1", "a_leather_gloves_2", "a_leather_gloves_h", "a_leather_helm_0", "a_leather_helm_1", "a_leather_helm_2", "a_leather_helm_3", "a_leather_helm_h", "btn_bag", "btn_char", "btn_journal", "btn_map", "btn_menu", "btn_portal", "btn_ritual", "btn_skill", "carbon", "flask_hp_empty", "flask_hp_full", "flask_mp_empty", "flask_mp_full", "gold_0", "gold_1", "gold_2", "hpot", "j_amulet_0", "j_amulet_1", "j_amulet_2", "j_amulet_3", "j_amulet_h", "j_ring_0", "j_ring_1", "j_ring_2", "j_ring_3", "j_ring_h", "mpot", "note", "oil_bleed", "oil_cold", "oil_fire", "oil_lightning", "oil_malformed", "oil_poison", "oil_slime", "skill_bash", "skill_blink", "skill_blossom", "skill_charge", "skill_cry", "skill_cuts", "skill_fan", "skill_fireball", "skill_meteor", "skill_nova", "skill_singularity", "skill_step", "skill_venom", "skill_whirl", "skill_wrath", "w_axe_0", "w_axe_1", "w_axe_2", "w_axe_3", "w_axe_4", "w_axe_h", "w_dagger_0", "w_dagger_1", "w_dagger_2", "w_dagger_3", "w_dagger_4", "w_dagger_h", "w_mace_0", "w_mace_1", "w_mace_2", "w_mace_3", "w_mace_4", "w_mace_h", "w_staff_0", "w_staff_1", "w_staff_2", "w_staff_3", "w_staff_4", "w_staff_h", "w_sword_0", "w_sword_1", "w_sword_2", "w_sword_3", "w_sword_4", "w_sword_h", "w_wand_0", "w_wand_1", "w_wand_2", "w_wand_3", "w_wand_4", "w_wand_h", "stone_prithvi_0", "stone_jala_0", "stone_agni_0", "stone_vayu_0", "stone_prithvi_1", "stone_jala_1", "stone_agni_1", "stone_vayu_1", "stone_prithvi_h", "stone_jala_h", "stone_agni_h", "stone_vayu_h", "notch", "pet_barding_0", "pet_barding_1", "pet_barding_2", "pet_barding_3", "pet_barding_h", "pet_talisman_0", "pet_talisman_1", "pet_talisman_2", "pet_talisman_3", "pet_talisman_h"]);
+const HD_ICONS = new Set(["u_eye_malformity", "u_aldren_breastplate", "u_last_hour", "u_hands_hundred", "u_healers_lullaby", "u_shapers_rod", "a_cloth_boots_0", "a_cloth_boots_1", "a_cloth_boots_2", "a_cloth_boots_h", "a_cloth_chest_0", "a_cloth_chest_1", "a_cloth_chest_2", "a_cloth_chest_3", "a_cloth_chest_h", "a_cloth_gloves_0", "a_cloth_gloves_1", "a_cloth_gloves_2", "a_cloth_gloves_h", "a_cloth_helm_0", "a_cloth_helm_1", "a_cloth_helm_2", "a_cloth_helm_3", "a_cloth_helm_h", "a_heavy_boots_0", "a_heavy_boots_1", "a_heavy_boots_2", "a_heavy_boots_h", "a_heavy_chest_0", "a_heavy_chest_1", "a_heavy_chest_2", "a_heavy_chest_3", "a_heavy_chest_h", "a_heavy_gloves_0", "a_heavy_gloves_1", "a_heavy_gloves_2", "a_heavy_gloves_h", "a_heavy_helm_0", "a_heavy_helm_1", "a_heavy_helm_2", "a_heavy_helm_3", "a_heavy_helm_h", "a_leather_boots_0", "a_leather_boots_1", "a_leather_boots_2", "a_leather_boots_h", "a_leather_chest_0", "a_leather_chest_1", "a_leather_chest_2", "a_leather_chest_3", "a_leather_chest_h", "a_leather_gloves_0", "a_leather_gloves_1", "a_leather_gloves_2", "a_leather_gloves_h", "a_leather_helm_0", "a_leather_helm_1", "a_leather_helm_2", "a_leather_helm_3", "a_leather_helm_h", "btn_bag", "btn_char", "btn_journal", "btn_map", "btn_menu", "btn_portal", "btn_ritual", "btn_skill", "carbon", "flask_hp_empty", "flask_hp_full", "flask_mp_empty", "flask_mp_full", "gold_0", "gold_1", "gold_2", "hpot", "j_amulet_0", "j_amulet_1", "j_amulet_2", "j_amulet_3", "j_amulet_h", "j_ring_0", "j_ring_1", "j_ring_2", "j_ring_3", "j_ring_h", "mpot", "note", "oil_bleed", "oil_cold", "oil_fire", "oil_lightning", "oil_malformed", "oil_poison", "oil_slime", "skill_bash", "skill_blink", "skill_blossom", "skill_charge", "skill_cry", "skill_cuts", "skill_fan", "skill_fireball", "skill_meteor", "skill_nova", "skill_singularity", "skill_step", "skill_venom", "skill_whirl", "skill_wrath", "w_axe_0", "w_axe_1", "w_axe_2", "w_axe_3", "w_axe_4", "w_axe_h", "w_dagger_0", "w_dagger_1", "w_dagger_2", "w_dagger_3", "w_dagger_4", "w_dagger_h", "w_mace_0", "w_mace_1", "w_mace_2", "w_mace_3", "w_mace_4", "w_mace_h", "w_staff_0", "w_staff_1", "w_staff_2", "w_staff_3", "w_staff_4", "w_staff_h", "w_sword_0", "w_sword_1", "w_sword_2", "w_sword_3", "w_sword_4", "w_sword_h", "w_wand_0", "w_wand_1", "w_wand_2", "w_wand_3", "w_wand_4", "w_wand_h", "stone_prithvi_0", "stone_jala_0", "stone_agni_0", "stone_vayu_0", "stone_prithvi_1", "stone_jala_1", "stone_agni_1", "stone_vayu_1", "stone_prithvi_h", "stone_jala_h", "stone_agni_h", "stone_vayu_h", "notch", "pet_barding_0", "pet_barding_1", "pet_barding_2", "pet_barding_3", "pet_barding_h", "pet_talisman_0", "pet_talisman_1", "pet_talisman_2", "pet_talisman_3", "pet_talisman_h", "btn_companion"]);
 const HDI = {};
 // how much empty space (fraction of the icon) lies under the picture in each item icon, so things on the ground sit on their shadow
 const HD_ICON_FOOT = {"a_cloth_boots_0":0.164,"a_cloth_boots_1":0.156,"a_cloth_boots_2":0.094,"a_cloth_boots_h":0.031,"a_cloth_gloves_0":0.086,"a_cloth_gloves_1":0.094,"a_cloth_gloves_2":0.094,"a_cloth_gloves_h":0.086,"a_cloth_helm_1":0.297,"a_cloth_helm_3":0.125,"a_heavy_boots_0":0.07,"a_heavy_boots_1":0.086,"a_heavy_boots_2":0.094,"a_heavy_boots_h":0.062,"a_heavy_gloves_0":0.109,"a_heavy_gloves_1":0.117,"a_heavy_gloves_2":0.117,"a_heavy_gloves_h":0.109,"a_heavy_helm_0":0.117,"a_leather_boots_0":0.133,"a_leather_boots_1":0.094,"a_leather_gloves_0":0.078,"a_leather_gloves_1":0.078,"a_leather_gloves_2":0.078,"a_leather_gloves_h":0.07,"btn_bag":0.039,"btn_map":0.102,"carbon":0.039,"gold_0":0.141,"gold_1":0.156,"gold_2":0.109,"note":0.141,"stone_prithvi_0":0.131,"stone_jala_0":0.1,"stone_agni_0":0.1,"stone_vayu_0":0.109,"stone_prithvi_1":0.098,"stone_jala_1":0.05,"stone_agni_1":0.05,"stone_vayu_1":0.087,"stone_prithvi_h":0.026};
@@ -3391,7 +3400,12 @@ function manaCost(sk, P = G.P, rank){
   const r0 = rank != null ? rank : (P.skills[sk.id] || 0), r = Math.max(1, r0 + (r0 && P.d && P.d.powers ? P.d.powers.allskills : 0));
   return Math.round(sk.mana*MANA_MULT*(1 + MANA_PER_RANK*(r - 1))*(rt && rt.still ? 0.92 : 1));   // roots: Still Water
 }
-function addBuff(id, dur, extra = {}){ const P = G.P; P.buffs = P.buffs.filter(b => b.id !== id); P.buffs.push({id, t:dur, dur, ...extra}); derive(P); }
+function giveBuff(P, id, dur, extra = {}){ P.buffs = (P.buffs || []).filter(b => b.id !== id); P.buffs.push({id, t:dur, dur, ...extra}); derive(P); }
+function addBuff(id, dur, extra = {}){ giveBuff(G.P, id, dur, extra); }
+// couch co-op (Mathis 2026-12-11): a shrine, and a boon from a class skill (War Cry, Shield Wall, Venom, Rally), is for every hero, whoever
+// touched or cast it. The heroes still standing get it; the one who cast it too, as before
+function partyBuff(id, dur, extra = {}){ for(const h of party()) if(!(h.down > 0)) giveBuff(h, id, dur, extra); }
+function partyUp(){ return party().filter(h => !(h.down > 0)); }
 
 // ---------------- messages & fx helpers ----------------
 function ftext(x, y, s, c, size = 1){ G.texts.push({x, y, s:String(s), c, t:0, size}); }
@@ -3405,10 +3419,12 @@ function whenFree(fn){ if(UI.dialog || UI.panel || G.state !== 'play') setTimeou
 
 // ---------------- monsters ----------------
 // the depth a map counts as: its level, or out in the Outskirts the section the hero is in (core.js outSect)
-function mapDepth(){ const M = G.M; return M && M.out ? (G.outD || 3) : (M && M.level) || 1; }
+// (Mathis 2026-12-11: the Outskirts and the scar under them come after Depth 10, so they count as Depths 11-16: depthFloor runs on past
+// the difficulty's band there, and monLevel lets them past its top)
+function mapDepth(){ const M = G.M; return M && M.out ? (G.outD || OUT_SECT.road.d) : (M && (M.dep || M.level)) || 1; }
 function depthFloor(L, diff){ const [lo, hi] = DIFFS[diff].band; return Math.round(lo + (hi - lo)*(L - 1)/9); }
 function monLevel(){
-  const L = mapDepth(), diff = curDiff(), hi = DIFFS[diff].band[1], f = depthFloor(L, diff);
+  const L = mapDepth(), diff = curDiff(), f = depthFloor(L, diff), hi = L > 10 ? LEVEL_CAP : DIFFS[diff].band[1];
   return clamp(G.P.lvl, f, Math.min(f + 4, hi));
 }
 // Malformed tricks (batch 04): splitters come apart into two lesser copies, the rest act on death or on hit.
@@ -3431,7 +3447,7 @@ function makeMonster(type, x, y, elite, forceKind){
   const d = MONS[type], diff = curDiff(), D = DIFFS[diff], L = mapDepth();
   let lvl;
   if(d.final) lvl = D.band[1] + 1;
-  else if(d.world) lvl = depthFloor(7, diff) + 2;   // the Outskirts' Void Demon: two above the scar's banks
+  else if(d.world) lvl = depthFloor(OUT_SECT.banks.d, diff) + 2;   // the Outskirts' Void Demon: two above the scar's banks
   else if(d.boss) lvl = depthFloor(L, diff) + (d.quest ? 2 : 1);
   else lvl = monLevel() + (elite ? 1 : 0);
   lvl = Math.min(LEVEL_CAP, lvl);
@@ -3670,6 +3686,7 @@ function dummyDps(m){ if(!m.log.length || G.time - m.log[m.log.length - 1][0] > 
 function hurtPlayer(amt, src, melee, elem, how){
   const P = G.P; if(P.invuln > 0 || P.down > 0 || G.state !== 'play') return;
   if(CHEAT && CHEAT.god) return;   // cheat: god mode
+  if(G.M && G.M.out && typeof OUT_CAMP !== 'undefined' && Math.hypot(P.x - OUT_CAMP[0], P.y - OUT_CAMP[1]) < OUT_CAMP_R) return;   // nothing hurts a hero inside the Outskirts' encampment (Mathis 2026-12-11)
   P.lastBy = src && src.name ? String(src.name) : elem || 'unknown';   // for the death stat
   const S = P.d.stone;
   if(S && S.evade && R() < S.evade){ ftext(P.x, P.y - 28, 'Evaded', '#d6e2f0'); burst(P.x, P.y - 8, 8, ['#d6e2f0', '#ffffff', '#9fb4cc'], 50, -20, 0.5); sfx('dodge'); return; }   // three Vayu: Eye of the Storm
@@ -3977,7 +3994,7 @@ function aimAngle(){
 }
 function basicAttack(){
   const P = G.P, C = CLASSES[P.cls], B = C.basic;
-  if(P.atkT > 0 || P.spin || P.dash || P.cast) return;
+  if(P.down > 0 || P.atkT > 0 || P.spin || P.dash || P.cast) return;
   if(P._ride && typeof rideOff === 'function') rideOff(P);   // in the saddle: down at once, and the blow goes ahead (mounts.js)
   const ang = aimAngle(); P.aim = ang; P.face = Math.cos(ang) >= 0 ? 1 : -1;
   P.atkT = B.cd/P.d.as;
@@ -4016,14 +4033,14 @@ function setSlot(id, n){
 }
 function swapSlots(a, b){ const P = G.P; P.slots = cleanSlots(P); [P.slots[a], P.slots[b]] = [P.slots[b], P.slots[a]]; UI.dirty = true; }
 function useSlot(n){
-  const P = G.P; if(G.state !== 'play') return;
+  const P = G.P; if(G.state !== 'play' || P.down > 0) return;   // (a fallen hero does nothing until back up, Mathis 2026-12-11: "I can still use my skills when I'm dead in couch coop")
   const id = (P.slots || [])[n];
   if(!id) return;   // an empty slot does nothing (key, pad or tap): no toast, no sound, no skill tree (Mathis 2026-12-07)
   if(id === 'ult') return useUltimate();
   const i = CLASSES[P.cls].skills.findIndex(s => s.id === id); if(i >= 0) useSkill(i);
 }
 function useSkill(i){
-  const P = G.P; if(G.state !== 'play') return;
+  const P = G.P; if(G.state !== 'play' || P.down > 0) return;
   if(G.M && G.M.isTown && !inTraining()){ toast(noFightMsg() || 'Skills cannot be used in Palli, except at the training ground.', '#94b0c2'); return; }
   const sk = CLASSES[P.cls].skills[i]; if(!sk) return;
   if(!P.skills[sk.id]){ toast(`${sk.name} is not learned yet. Open the skill tree.`, '#94b0c2'); sfx('error'); return; }
@@ -4046,13 +4063,13 @@ function useSkill(i){
         for(let k = 1; k <= 3; k++) later(0.06*k, () => fxSpr('wave_sc', cx + Math.cos(ang)*(30 + k*40), cy + Math.sin(ang)*(30 + k*40) + 4, 66 + k*8, 0.34, {ang}));   // its own wave rolling on (SpriteCook, 2026-12-04)
         hitProps(cx + Math.cos(ang)*110, cy + Math.sin(ang)*110, 60); for(const m of G.M.monsters.slice()){ const d = Math.hypot(m.x - cx, m.y - cy); if(d >= 52 + m.r && d < 172 + m.r && Math.abs(angDiff(Math.atan2(m.y - cy, m.x - cx), ang)) < 0.4) hitMonster(m, rollDamage(1.2*s), {kb:40, stun:0.5, fx:cx, fy:cy}); }
       }
-      if(twistOn('bash', 'b')) addBuff('wall', 4);   // twist: Shield Wall
+      if(twistOn('bash', 'b')) partyBuff('wall', 4);   // twist: Shield Wall
       break; }
     case 'charge': {
       sfx('charge'); P.dash = {vx:dirx*520, vy:diry*520, t:0, dur:0.26, hit:new Set(), mult:2.0*s, kind:'charge', trail:twistOn('charge', 'a') ? P.d.avg*0.6*s : 0, rally:twistOn('charge', 'b') ? 5 : 0}; P.invuln = 0.3; break; }   // twists: Trail of Light, Rally (sim.js)
     case 'whirl': { sfx('whirl'); const it = twistOn('whirl', 'a'); P.spin = {t:0, dur:it ? 3 : 2.0, tick:0, every:0.25, r:48, mult:0.72*s, color:'#e8e4d8', speed:it ? 1 : 0.75, pull:twistOn('whirl', 'b'), tempest:it}; break; }   // twists: Iron Tempest, Pulling Gale
     case 'cry': {
-      sfx('cry'); G.shake = 4; addBuff('cry', twistOn('cry', 'a') ? 14 : 8, {dmg:0.3 + 0.06*rank, arm:25 + 8*rank, gold:twistOn('cry', 'a')});   // twist: Lasting Cry (its glow is gold)
+      sfx('cry'); G.shake = 4; partyBuff('cry', twistOn('cry', 'a') ? 14 : 8, {dmg:0.3 + 0.06*rank, arm:25 + 8*rank, gold:twistOn('cry', 'a')});   // twist: Lasting Cry (its glow is gold)
       if(P.d.powers.crusader){ const h = Math.round(P.d.maxhp*P.d.powers.crusader); P.hp = Math.min(P.d.maxhp, P.hp + h); ftext(P.x, P.y - 34, '+' + h, '#7bd36b', 1.2); }   // heroic: Crusader
       fxSpr(twistOn('cry', 'a') ? 'lastcry_sc' : twistOn('cry', 'b') ? 'dread_sc' : 'cry', P.x, P.y, 270, 0.7, {ground:true, follow:P, glow:true, alpha:twistOn('cry', 'a') ? 0.5 : 0.72});   // twists: Lasting Cry a golden ring, Dread a violet one   // the shockwave rises around his feet and moves with him; 270 wide, so at its widest the ring reaches the 130 the cry frightens
       { const dread = twistOn('cry', 'b'); for(const m of G.M.monsters) if(dist(m, P) < 130){ if(dread) m.dread = 8; else if(!m.boss) m.fear = 2; m.alert = true; } }   // twist: Dread, they stay but hit softer (bosses too)
@@ -4116,7 +4133,7 @@ function useSkill(i){
       burst(P.x, P.y - 8, 18, ['#8e4ba8', '#5d275d'], 50, 0, 0.6);
       if(twistOn('step', 'a')){ addBuff('vanish', 2); P.critNext = G.time + 6; fxSpr('vanish_sc', P.x, P.y - 8, 74, 0.55); }   // twist: Vanish (monsters: sim.js, coop.js monTarget)
       P.invuln = 0.3; break; }
-    case 'venom': { sfx('venom'); addBuff('venom', P.d.powers.venomlord ? 16 : 8); burst(P.x, P.y - 8, 24, ['#a7f070', '#38b764'], 60, -30, 0.8); break; }
+    case 'venom': { sfx('venom'); partyBuff('venom', P.d.powers.venomlord ? 16 : 8); for(const h of partyUp()) burst(h.x, h.y - 8, 24, ['#a7f070', '#38b764'], 60, -30, 0.8); break; }
     case 'blossom': { sfx('blossom'); P.spin = {t:0, dur:2.5, tick:0, every:0.14, r:58, mult:0.45*s, color:'#e43b44', speed:0.9, blades:true, bleed:twistOn('blossom', 'a') ? P.d.avg*0.1*s : 0, ring:twistOn('blossom', 'b')}; break; }   // twists: Bleeding Bloom, Bloom of Knives (sim.js)
   }
   uiDirty();
@@ -4124,7 +4141,7 @@ function useSkill(i){
 function ultScale(){ return 1 + 0.04*Math.max(0, G.P.lvl - 30); }
 function ultCd(){ return ULTIMATES[G.P.cls].cd*(1 - G.P.d.cdr)*(1 - (G.P.d.root ? G.P.d.root.ult : 0)); }
 function useUltimate(){
-  const P = G.P; if(G.state !== 'play') return;
+  const P = G.P; if(G.state !== 'play' || P.down > 0) return;
   if(G.M && G.M.isTown && !inTraining()){ toast(noFightMsg() || 'Skills cannot be used in Palli, except at the training ground.', '#94b0c2'); return; }
   const U = ULTIMATES[P.cls];
   if(P.lvl < U.req){ toast(`Your ultimate, ${U.name}, unlocks at level ${U.req}.`, '#94b0c2'); sfx('error'); return; }
@@ -4178,7 +4195,7 @@ function dodge(){
   sfx(P.cls === 'knight' ? 'roll' : 'dodge'); uiDirty(); return true;
 }
 function drinkPotion(kind){
-  const P = G.P; if(G.state !== 'play') return;
+  const P = G.P; if(G.state !== 'play' || P.down > 0) return;
   if(P.pots[kind] <= 0){ toast(kind === 'hp' ? 'No health potions! Buy them from Vaidya.' : 'No mana potions! Buy them from Vaidya.', '#94b0c2'); sfx('error'); return; }
   if(kind === 'hp' && P.hp >= P.d.maxhp){ toast('Your health is already full.', '#94b0c2', 1.4); return; } if(kind === 'mp' && P.mp >= P.d.maxmp){ toast('Your mana is already full.', '#94b0c2', 1.4); return; }
   if(typeof P.potCd !== 'object' || !P.potCd) P.potCd = {hp:0, mp:0};
@@ -4194,7 +4211,7 @@ function drinkPotion(kind){
 
 // ---------------- town portal ----------------
 function castTownPortal(){
-  const P = G.P; if(G.state !== 'play') return;
+  const P = G.P; if(G.state !== 'play' || P.down > 0) return;
   if(G.M.isTown && !G.M.out){ toast('You are already in Palli.', '#94b0c2'); return; }
   if(P.cast) return;
   if(P._ride && typeof rideOff === 'function') rideOff(P);   // down from the saddle to cast it (mounts.js)
@@ -4322,10 +4339,11 @@ function goTownFromOut(){ goTown(false, {x:44, y:452}); G.P.face = 1; }
 // the old shrine by the road: once per hero, five stat points for good (respec keeps them: hud.js respec)
 function useOutShrine(o){
   const P = G.P;
-  if(P.shrineGift){ toast('The shrine is quiet. It has already given you its gift.', '#94b0c2', 3); return; }
-  P.shrineGift = 1; P.statPts += 5; uiDirty(); sfx('levelup'); G.shake = 0.6;
+  const got = party().filter(h => !h.shrineGift);   // every hero who has not had it yet, whoever touched it (Mathis 2026-12-11)
+  if(!got.length){ toast('The shrine is quiet. It has already given you its gift.', '#94b0c2', 3); return; }
+  for(const h of got){ h.shrineGift = 1; h.statPts += 5; } uiDirty(); sfx('levelup'); G.shake = 0.6;
   ring(o.x, o.y - 14, 70, '#ffe7a0', 0.9); burst(o.x, o.y - 18, 26, ['#fff4c4', '#ffcd75', '#a7f070'], 50, 80, 1.1);
-  G.banner = {text:'The shrine bestowed upon you a gift.', sub:'You gained 5 permanent stat points.', t:0, gift:true};
+  G.banner = {text:'The shrine bestowed upon you a gift.', sub:got.length > 1 ? 'Each hero gained 5 permanent stat points.' : `${coop() ? got[0].name : 'You'} gained 5 permanent stat points.`, t:0, gift:true};
   saveGame();
 }
 function goDungeon(L, diff){
@@ -4411,7 +4429,7 @@ function interactLabel(o){
   return {npc:'Talk', papyrus:'Read', corpse:'Search', chest:'Open', rift:'Enter Rift', tp:'Enter Portal', stone:'Portal Stone', homeportal:'Return to Palli', shrine:'Touch Shrine', stash:'Open Chest', seal:'Inspect Seal', sarc:'Open Sarcophagus', oshrine:'Touch the shrine', ogate:'Inspect the gate', oscar:'Inspect the scar'}[o.type] || 'Use';
 }
 function interact(o){
-  if(!o) return; if(o.type === 'loot'){ takeLoot(o.l); return; }
+  if(!o || (G.P && G.P.down > 0)) return; if(o.type === 'loot'){ takeLoot(o.l); return; }
   const P = G.P; sfx('click');
   switch(o.type){
     case 'npc': talkTo(o.id); break;
@@ -4433,9 +4451,10 @@ function interact(o){
     case 'seal': toast(QUESTS[G.M.quest].seal, '#b98cff', 6); break;
     case 'shrine': {
       o.used = true; sfx('shrine', o);
-      if(o.kind === 'power'){ addBuff('power', 30); toast('Shrine of Power: +25% damage for 30 seconds.', '#ef7d57'); }
-      if(o.kind === 'speed'){ addBuff('speed', 30); toast('Shrine of Haste: faster movement and attacks for 30 seconds.', '#7df9ff'); }
-      if(o.kind === 'life'){ P.hp = P.d.maxhp; P.mp = P.d.maxmp; addBuff('renew', 4); toast('Shrine of Life: you are fully restored.', '#a7f070'); }   // renew: only its look, for a few seconds
+      const all = coop() ? ' for both heroes' : '';   // a shrine is for every hero, whoever touched it (Mathis 2026-12-11)
+      if(o.kind === 'power'){ partyBuff('power', 30); toast(`Shrine of Power: +25% damage${all} for 30 seconds.`, '#ef7d57'); }
+      if(o.kind === 'speed'){ partyBuff('speed', 30); toast(`Shrine of Haste: faster movement and attacks${all} for 30 seconds.`, '#7df9ff'); }
+      if(o.kind === 'life'){ for(const h of partyUp()){ h.hp = h.d.maxhp; h.mp = h.d.maxmp; } partyBuff('renew', 4); toast(coop() ? 'Shrine of Life: both heroes are fully restored.' : 'Shrine of Life: you are fully restored.', '#a7f070'); }   // renew: only its look, for a few seconds
       ring(o.x, o.y, 60, {power:'#ef7d57', speed:'#7df9ff', life:'#a7f070'}[o.kind] || '#ffcd75', 0.6); break; }
   }
 }
@@ -4485,7 +4504,7 @@ function readNote(L, n, o){
   if(fresh){ gainXP(15 + L*10); saveGame(); }
 }
 function pickupLoot(){   // gold, Carbon and potions are scooped up underfoot; gear waits for the pick-up button (lootNear / takeLoot)
-  const P = G.P;
+  const P = G.P; if(P.down > 0) return;
   for(const l of G.loot.slice()){
     if(l.map !== G.M || l.t < 0.35) continue;
     const d = Math.hypot(l.x - P.x, l.y - (P.y - 2));
@@ -4502,7 +4521,7 @@ function lootNear(reach = LOOT_REACH){   // the closest piece of gear within rea
 }
 function lootObj(l){ const o = l.io || (l.io = {type:'loot', l}); o.x = l.x; o.y = l.y; return o; }   // gear on the ground, as something to interact with
 function takeLoot(l){
-  const P = G.P; if(!l || G.loot.indexOf(l) < 0) return false;
+  const P = G.P; if(!l || G.loot.indexOf(l) < 0 || P.down > 0) return false;
   const i = P.inv.indexOf(null);
   if(i < 0){ toast('Your inventory is full.', '#e43b44'); return true; }
   P.inv[i] = l.item; sfx('pickup'); G.loot.splice(G.loot.indexOf(l), 1);
@@ -4717,7 +4736,7 @@ function startNew(slot, cls, name){
 
 // ---------------- weapon oils ----------------
 function useOil(k){
-  const P = G.P, O = OILS[k]; if(!O || G.state !== 'play') return;
+  const P = G.P, O = OILS[k]; if(!O || G.state !== 'play' || P.down > 0) return;
   if(!(P.oils[k] > 0)){ toast(`No ${O.name}. Vaidya brews them in Palli.`, '#94b0c2'); sfx('error'); return; }
   P.oils[k]--; P.imbue = {k, t:OIL_DUR};
   sfx('oil'); toast(`${O.name}: your weapon is imbued for 1 minute`, O.color);
@@ -5228,7 +5247,7 @@ function updatePlayer(dt){
     const steps = 4; for(let s = 0; s < steps; s++){ const ox = P.x, oy = P.y; moveEnt(P, D.vx*dt/steps, D.vy*dt/steps); if(ox === P.x && oy === P.y){ D.t = D.dur; break; } }
     G.parts.push({x:P.x + (R() - 0.5)*8, y:P.y - 8 + (R() - 0.5)*12, vx:-D.vx*0.05, vy:-D.vy*0.05, life:0.4, max:0.4, c:rpick(['#ffcd75', '#fff6c2']), g:0, s:2});
     hitProps(P.x, P.y, 16); for(const m of M.monsters.slice()){ if(D.hit.has(m)) continue; if(Math.hypot(m.x - P.x, m.y - P.y) < m.r + 16){ D.hit.add(m); hitMonster(m, rollDamage(D.mult), {kb:80, stun:0.6, holy:D.kind === 'charge', punch:D.kind === 'charge' ? 'heavy' : null});
-      if(D.rally > 0){ D.rally--; const h = Math.round(P.d.maxhp*0.03); P.hp = Math.min(P.d.maxhp, P.hp + h); ftext(P.x, P.y - 30, '+' + h, '#a7f070', 0.9); fxSpr('rally_sc', P.x, P.y, 34, 0.7, {follow:P}); } } }   // twist: Rally
+      if(D.rally > 0){ D.rally--; for(const q of partyUp()){ const h = Math.round(q.d.maxhp*0.03); q.hp = Math.min(q.d.maxhp, q.hp + h); ftext(q.x, q.y - 30, '+' + h, '#a7f070', 0.9); fxSpr('rally_sc', q.x, q.y, 34, 0.7, {follow:q, wrap:true}); } } } }   // twist: Rally
     if(D.trail){ if(!D.tf){ D.tf = {kind:'holy', pts:[], r:17, t:0, dur:3.3, dps:D.trail, tick:0.2}; G.fx.push(D.tf); }   // twist: Trail of Light, one strip of holy ground (an enemy in it burns once a tick, however many pieces it touches)
       const q = D.tf.pts, l = q[q.length - 1]; if(!l || Math.hypot(P.x - l[0], P.y - l[1]) >= 12) q.push([P.x, P.y, G.time]); }
     if(D.t >= D.dur){ if(D.kind === 'charge') fxSpr('shock', P.x, P.y + 2, 96, 0.4, {ground:true}); P.dash = null; }
@@ -5454,7 +5473,9 @@ function updateProjectiles(dt){
   const old = G.projs; G.projs = [];   // shots made during this update (bone shards of a malformed skeleton a bolt kills) land in the fresh list instead of being dropped
   const kept = old.filter(p => p.owner && p.owner !== G.P && G.heroes && G.heroes.includes(p.owner) ? asHero(p.owner, () => projOne(p, dt)) : projOne(p, dt));
   G.projs = kept.concat(G.projs);
-  for(const h of heroesUp()) if(h.poisoned > 0) asHero(h, () => { const P = G.P; P.poisoned -= dt; if(P.poisoned <= 0) P.poisonDur = 0;
+  for(const h of heroesUp()) if(h.poisoned > 0) asHero(h, () => { const P = G.P; P.poisoned -= dt;
+    if(G.M.out && typeof OUT_CAMP !== 'undefined' && Math.hypot(P.x - OUT_CAMP[0], P.y - OUT_CAMP[1]) < OUT_CAMP_R) P.poisoned = 0;   // the encampment: poison wears off at its wall
+    if(P.poisoned <= 0){ P.poisonDur = 0; return; }
     const full = dt*(2 + P.lvl*0.4)*DIFFS[curDiff()].dmg, amt = full*(1 - (P.d.res ? P.d.res.poison : 0)/100), hp0 = P.hp;
     if(!(CHEAT && CHEAT.god)){ P.hp -= amt; dlogDot(P, amt, 'poison', P.poisonBy, P.poisonHow || 'Poison', full - amt, hp0); }   // the death recap keeps the drain, by who poisoned them
     if(R() < 0.1) burst(P.x, P.y - 10, 2, ['#a7f070'], 20, -30, 0.5); if(P.hp <= 0) playerDie(); });
@@ -5480,6 +5501,8 @@ function projOne(p, dt){
       }
       if(M.urns) for(const u of M.urns) if(!u.broken && Math.hypot(u.x - p.x, u.y - 5 - p.y) < 6 + p.r){ breakUrn(u); if(p.explode){ explodeProj(p); return false; } if(p.pierce-- <= 0) return false; }
     } else {
+      // the Outskirts' encampment: a monster's shot breaks on its wall and never flies inside (Mathis 2026-12-11)
+      if(M.out && typeof OUT_CAMP !== 'undefined' && Math.hypot(p.x - OUT_CAMP[0], p.y + 6 - OUT_CAMP[1]) < OUT_CAMP_R){ burst(p.x, p.y, 6, [p.color, '#8a6a4a'], 40, 0, 0.35); return false; }
       for(const h of heroesUp()) if(Math.hypot(h.x - p.x, h.y - 8 - p.y) < h.r + p.r + 2){
         asHero(h, () => hurtPlayer(p.dmg, p.src, false, p.elem || (p.poison ? 'poison' : null), p.how || 'Shot'));
         if(p.poison) poisonHero(h, 3, p.src, p.how);
@@ -6458,6 +6481,7 @@ function drawDepthHD(M, A, cx, cy, vw = BW, vh = BH){   // the static floor and 
     else if(kk === 2){ g.drawImage(img, F[0] + (x % 6)*fw, F[1], fw, F[3], x*TS, y*TS, TS, TS); const dc = H.decs.get(y*W + x); if(dc) depthKey(img, S['dec' + dc], (x + 0.5)*TS, (y + 1)*TS - 1); }
   }
   g.fillStyle = A.pt; g.fill(tops); g.fillStyle = 'rgba(6,4,10,.4)'; g.fill(tops);   // darker tops so rooms read clearly against the wall mass
+  if(M.edgeSoft) depthEdges(M, H, A, g, x0, y0, x1, y1, tall, tops);
   const kAt = (x, y) => x < 0 || y < 0 || x >= W || y >= M.h ? 1 : H.k[y*W + x];
   for(let y = y0; y <= y1; y++) for(let x = x0; x <= x1; x++){            // dark edges and a soft shadow under each wall face
     const kk = H.k[y*W + x]; if(kk !== 1 && kk !== 2) continue; const X = x*TS, Y = y*TS;
@@ -6468,6 +6492,41 @@ function drawDepthHD(M, A, cx, cy, vw = BW, vh = BH){   // the static floor and 
     if(kk === 2){ g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(X, Y + TS, TS, 2.2); }
   }
 }
+// soft room edges, for a map with edgeSoft (the Buried Library; Mathis 2026-12-11, "this looks weird": the floor and the shelves ended
+// in hard straight lines on black). The floor darkens toward every wall, the rock around the room gets a lip of its own texture, lit
+// where it meets the room and fading into the dark, and a run of shelves fades into shadow where it ends. Each band is the room's
+// edges stroked several times, narrower each time (a soft fall-off in steps); round caps join one stroke's pieces into one band, so
+// corners round off and no spot is darkened twice. Drawn into the cached map pieces, edges a tile past the piece included, so the
+// bands carry across the pieces' seams.
+function depthEdges(M, H, A, g, x0, y0, x1, y1, tall, tops){
+  const W = M.w, Hh = M.h, inM = (x, y) => x >= 0 && y >= 0 && x < W && y < Hh, kAt = (x, y) => inM(x, y) ? H.k[y*W + x] : 1;
+  const floor = (x, y) => inM(x, y) && H.k[y*W + x] === 0;
+  const open = (x, y) => inM(x, y) && (kAt(x, y) !== 1 || (tall && kAt(x, y + 1) === 2));   // all but the rock seen from above (a tall face covers the top above it)
+  const edges = has => { const P = new Path2D();
+    for(let y = y0 - 1; y <= y1 + 1; y++) for(let x = x0 - 1; x <= x1 + 1; x++){ if(!has(x, y)) continue; const X = x*TS, Y = y*TS;
+      if(!has(x - 1, y)){ P.moveTo(X, Y); P.lineTo(X, Y + TS); }
+      if(!has(x + 1, y)){ P.moveTo(X + TS, Y); P.lineTo(X + TS, Y + TS); }
+      if(!has(x, y - 1)){ P.moveTo(X, Y); P.lineTo(X + TS, Y); }
+      if(!has(x, y + 1)){ P.moveTo(X, Y + TS); P.lineTo(X + TS, Y + TS); } }
+    return P; };
+  const band = (P, clip, style, w, a, n) => { g.save(); g.clip(clip); g.strokeStyle = style; g.lineCap = 'round'; g.lineJoin = 'round'; g.globalAlpha = a;
+    for(let i = 0; i < n; i++){ g.lineWidth = 2*w*(n - i)/n; g.stroke(P); }
+    g.restore(); };
+  const rim = edges(open);
+  band(rim, tops, A.pt, EDGE_SOFT.lip, EDGE_SOFT.lipA, 7);   // the lip: the rock's own texture without the darkening, strongest at the edge
+  band(rim, tops, EDGE_SOFT.hi, EDGE_SOFT.hiW, 1, 1);         // and its worn top catching the light (the dark line drawn next covers its first 0.7 px)
+  const fl = new Path2D(); for(let y = y0; y <= y1; y++) for(let x = x0; x <= x1; x++) if(floor(x, y)) fl.rect(x*TS, y*TS, TS, TS);
+  band(edges(floor), fl, EDGE_SOFT.dark, EDGE_SOFT.ao, EDGE_SOFT.aoA, 7);   // the floor in the walls' shadow
+  const D = EDGE_SOFT.end;
+  for(let y = y0; y <= y1 + 1 && y < Hh; y++) for(let x = x0; x <= x1; x++){ if(H.k[y*W + x] !== 2) continue;   // a run of shelves ends in shadow
+    const top = (tall ? y - 1 : y)*TS, h = (tall ? 2 : 1)*TS;
+    for(const s of [-1, 1]){ if(kAt(x + s, y) === 2) continue;
+      const X = s < 0 ? x*TS : (x + 1)*TS, gr = g.createLinearGradient(X, 0, X - s*D, 0);
+      gr.addColorStop(0, `rgba(${EDGE_SOFT.endC},${EDGE_SOFT.endA})`); gr.addColorStop(1, `rgba(${EDGE_SOFT.endC},0)`);
+      g.fillStyle = gr; g.fillRect(s < 0 ? X : X - D, top, D, h); }
+  }
+}
+const EDGE_SOFT = {lip:7, lipA:0.2, hi:'rgba(214,190,150,.2)', hiW:2, ao:11, aoA:0.11, dark:'rgb(5,3,4)', end:5, endA:0.6, endC:'5,3,4'};   // how wide (world px) and strong each band is
 // the dungeon floor and walls cut into 8x8-tile pieces, each drawn once at the current sharpness and then reused: redrawing
 // the whole map every frame was one of the heaviest jobs on phones. Cleared when the map, sharpness or stairs change.
 const MCH = 8*TS, MAPC = {key:'', map:null, chunks:new Map()};
@@ -6503,7 +6562,7 @@ function drawTorchHD(t){ const X = t.x*TS + 8, Y = t.y*TS + 8;
   drawFlameHD(X, Y - 5, t.seed || t.x); }
 const FX_MAN = {"dome_chain_sc":["dome_chain_sc.webp",512,107,16,0.501,0.507,1,8],"arcane":[null,160,108,4,0.664,0.5],"fireball":[null,192,125,4,0.673,0.5],"blood":[null,160,81,4,0.746,0.5],"shadow":[null,160,116,4,0.636,0.5],"acidball":[null,160,81,4,0.748,0.5],"knife":[null,96,30,1,0.5,0.5],"arrow":[null,128,42,1,0.5,0.5],"meteor_sc":["meteor_sc.webp",320,124,8,0.83,0.52,1,8],"boom_fire":[null,256,223,8,0.5,0.5],"boom_acid":[null,256,247,8,0.5,0.988],"spark":[null,128,125,4,0.5,0.5],"slash":[null,192,131,4,0.5,0.5],"whirl":[null,288,278,8,0.5,0.5],"nova":[null,345,201,8,0.5,0.5],"sing":[null,320,220,8,0.5,0.5],"cuts":[null,190,192,8,0.5,0.5],"shock":[null,320,165,8,0.5,0.5],"cry":[null,320,214,8,0.5,0.63],"smoke":[null,224,212,8,0.5,0.988],"lvlup":[null,148,256,8,0.5,0.99],"gacid":[null,413,247,4,0.5,0.5,1.1971],"gtime":[null,414,275,4,0.5,0.5,1.1965],"splat":[null,121,128,12,0.5,0.5],"bracket":["bracket.webp",66,160,1,0.5,0.5],"flame":[null,67,96,8,0.5,0.988],"gice":[null,826,494,1,0.5,0.5,1.1971],"whirl_sc":["whirl_sc.webp",384,252,16,0.502,0.496,1,8],"blossom_sc":["blossom_sc.webp",384,262,16,0.502,0.474,1,8],"fireball_sc":["fireball_sc.webp",256,148,16,0.832,0.512,1.35,8],"boom_fire_sc":["boom_fire_sc.webp",384,384,11,0.498,0.495,0.85,8],"nova_sc":["nova_sc.webp",448,447,9,0.5,0.507,1,8],"shock_sc":["shock_sc.webp",384,275,15,0.499,0.497,1,8],"smoke_sc":["smoke_sc.webp",288,288,12,0.506,0.9,1,8],"vdsmoke_sc":["vdsmoke_sc.webp",180,320,8,0.5,0.97,1,8],"vdburst_sc":["vdburst_sc.webp",384,216,16,0.5,0.5,1,8],"vdtendril_sc":["vdtendril_sc.webp",320,180,16,0.15,0.5,1,8],"lava_sc":["lava_sc.webp",448,318,12,0.499,0.499,1.1,8],"arcane_sc":["arcane_sc.webp",224,96,16,0.749,0.508,1.7,8],"blink_sc":["blink_sc.webp",320,320,10,0.498,0.498,1,8],"sing_sc":["sing_sc.webp",416,270,16,0.498,0.498,1,8],"cry_sc":["cry_sc.webp",448,304,14,0.504,0.513,1,8],"wrath_sc":["wrath_sc.webp",224,398,15,0.485,0.797,1,8],"holy_sc":["holy_sc.webp",320,211,16,0.507,0.51,1,8],"cuts_sc":["cuts_sc.webp",256,252,14,0.492,0.494,1,8],"venom_sc":["venom_sc.webp",320,326,16,0.5,0.9,1,8],"slash_sc":["slash_sc.webp",288,282,5,0.516,0.501,1,5],"knife_sc":["knife_sc.webp",160,21,1,0.553,0.5,1.584,1],"wave_sc":["wave_sc.webp",384,216,13,0.506,0.517,1,8],"wall_sc":["wall_sc.webp",320,282,16,0.494,0.503,1,8],"rally_sc":["rally_sc.webp",256,338,14,0.503,0.9,1,8],"tempest_sc":["tempest_sc.webp",384,264,16,0.5,0.49,1,8],"gale_sc":["gale_sc.webp",448,343,16,0.498,0.499,1,8],"lastcry_sc":["lastcry_sc.webp",448,329,12,0.499,0.492,1,8],"dread_sc":["dread_sc.webp",448,343,13,0.497,0.519,1,8],"inferno_sc":["inferno_sc.webp",384,384,11,0.498,0.498,0.85,8],"seek_sc":["seek_sc.webp",256,114,16,0.891,0.662,1.35,8],"shatter_sc":["shatter_sc.webp",320,321,12,0.498,0.5,1,8],"blink2_sc":["blink2_sc.webp",320,320,16,0.497,0.5,1,8],"shower_sc":["shower_sc.webp",256,82,16,0.889,0.689,1,8],"cataclysm_sc":["cataclysm_sc.webp",448,448,16,0.502,0.498,0.85,8],"vanish_sc":["vanish_sc.webp",288,290,10,0.503,0.494,1,8],"mark_sc":["mark_sc.webp",192,192,16,0.5,0.498,1,8],"lifeblood_sc":["lifeblood_sc.webp",320,402,14,0.508,0.9,1,8],"plague_sc":["plague_sc.webp",288,288,12,0.502,0.505,1,8],"bleedbloom_sc":["bleedbloom_sc.webp",384,281,16,0.5,0.5,1,8],"knifebloom_sc":["knifebloom_sc.webp",384,244,16,0.5,0.502,1,8]};
 // <FX2> every effect still drawn in code or old art, remade with SpriteCook (2026-12-10, Mathis: "every little effect is made in SC"); tools_fx_sc.py and tools_fx_world.py write it
-Object.assign(FX_MAN, {"tele_sc":["fx2/tele_sc.webp",448,243,16,0.499,0.503,1,8],"strike_sc":["fx2/strike_sc.webp",320,320,13,0.515,0.864,1,8],"hands_sc":["fx2/hands_sc.webp",320,340,15,0.496,0.9,1,8],"slam_sc":["fx2/slam_sc.webp",448,340,13,0.492,0.495,1,8],"charge_sc":["fx2/charge_sc.webp",512,96,16,0.499,0.496,1,8],"frostwave_sc":["fx2/frostwave_sc.webp",320,180,16,0.495,0.9,1,8],"slow_sc":["fx2/slow_sc.webp",384,244,16,0.5,0.499,1,8],"acidpool_sc":["fx2/acidpool_sc.webp",384,269,12,0.5,0.508,1,8],"acidburst_sc":["fx2/acidburst_sc.webp",384,382,12,0.502,0.497,1,8],"spark_sc":["fx2/spark_sc.webp",192,189,12,0.499,0.477,1,8],"mist_sc":["fx2/mist_sc.webp",288,288,13,0.495,0.498,1,8],"bonedust_sc":["fx2/bonedust_sc.webp",288,288,14,0.498,0.498,1,8],"spirit_sc":["fx2/spirit_sc.webp",288,286,12,0.502,0.503,1,8],"orb_acid_sc":["fx2/orb_acid_sc.webp",256,139,16,0.743,0.528,1.35,8],"orb_shadow_sc":["fx2/orb_shadow_sc.webp",256,126,16,0.834,0.485,1.35,8],"orb_blood_sc":["fx2/orb_blood_sc.webp",256,124,16,0.815,0.475,1.35,8],"chain_sc":["fx2/chain_sc.webp",448,97,16,0.499,0.5,1,8],"frozen_sc":["fx2/frozen_sc.webp",256,171,16,0.497,0.9,1,8],"stun_sc":["fx2/stun_sc.webp",192,115,16,0.509,0.496,1,8],"burn_sc":["fx2/burn_sc.webp",256,251,16,0.499,0.9,1,8],"poison_sc":["fx2/poison_sc.webp",256,256,12,0.498,0.9,1,8],"elite_sc":["fx2/elite_sc.webp",256,251,16,0.507,0.9,1,8],"pulse_sc":["fx2/pulse_sc.webp",448,210,11,0.495,0.547,1,8],"target_sc":["fx2/target_sc.webp",448,264,12,0.498,0.487,1,8],"aura_power_sc":["fx2/aura_power_sc.webp",320,276,16,0.503,0.9,1,8],"aura_cry_sc":["fx2/aura_cry_sc.webp",320,175,16,0.498,0.499,1,8],"aura_speed_sc":["fx2/aura_speed_sc.webp",320,182,16,0.5,0.511,1,8],"aura_renew_sc":["fx2/aura_renew_sc.webp",320,324,16,0.5,0.9,1,8],"lvlup_sc":["fx2/lvlup_sc.webp",224,452,16,0.5,0.9,1,8],"potion_sc":["fx2/potion_sc.webp",288,329,13,0.51,0.9,1,8],"beam_sc":["fx2/beam_sc.webp",126,624,16,0.488,0.9,1,8],"rune_sc":["fx2/rune_sc.webp",320,203,16,0.5,0.494,1,8],"ribbon_sc":["fx2/ribbon_sc.webp",448,85,16,0.499,0.471,1,8],"revive_sc":["fx2/revive_sc.webp",320,324,13,0.505,0.9,1,8],"splat":["fx2/splat_sc.webp",160,160,12,0.5,0.5,1,6],"arrow":["fx2/arrow_sc.webp",192,25,1,0.5,0.5,1,1],"portal_town_sc":["fx2/portal_town_sc.webp",224,398,12,0.499,0.501,1,8],"portal_home_sc":["fx2/portal_home_sc.webp",224,399,12,0.501,0.502,1,8],"torch_sc":["fx2/torch_sc.webp",128,334,12,0.496,0.9,1,8],"icefield_sc":["fx2/icefield_sc.webp",448,332,12,0.5,0.489,1,8],"dust_sc":["fx2/dust_sc.webp",288,288,12,0.504,0.505,1,8],"garrow_sc":["fx2/garrow_sc.webp",192,177,8,0.502,0.496,1,8],"gmote_sc":["fx2/gmote_sc.webp",160,164,8,0.502,0.493,1,8]});
+Object.assign(FX_MAN, {"tele_sc":["fx2/tele_sc.webp",448,243,16,0.499,0.503,1,8],"strike_sc":["fx2/strike_sc.webp",320,320,13,0.515,0.864,1,8],"hands_sc":["fx2/hands_sc.webp",320,340,15,0.496,0.9,1,8],"slam_sc":["fx2/slam_sc.webp",448,340,13,0.492,0.495,1,8],"charge_sc":["fx2/charge_sc.webp",512,96,16,0.499,0.496,1,8],"frostwave_sc":["fx2/frostwave_sc.webp",320,180,16,0.495,0.9,1,8],"slow_sc":["fx2/slow_sc.webp",384,244,16,0.5,0.499,1,8],"acidpool_sc":["fx2/acidpool_sc.webp",384,269,12,0.5,0.508,1,8],"acidburst_sc":["fx2/acidburst_sc.webp",384,382,12,0.502,0.497,1,8],"spark_sc":["fx2/spark_sc.webp",192,189,12,0.499,0.477,1,8],"mist_sc":["fx2/mist_sc.webp",288,288,13,0.495,0.498,1,8],"bonedust_sc":["fx2/bonedust_sc.webp",288,288,14,0.498,0.498,1,8],"spirit_sc":["fx2/spirit_sc.webp",288,286,12,0.502,0.503,1,8],"orb_acid_sc":["fx2/orb_acid_sc.webp",256,139,16,0.743,0.528,1.35,8],"orb_shadow_sc":["fx2/orb_shadow_sc.webp",256,126,16,0.834,0.485,1.35,8],"orb_blood_sc":["fx2/orb_blood_sc.webp",256,124,16,0.815,0.475,1.35,8],"chain_sc":["fx2/chain_sc.webp",448,97,16,0.499,0.5,1,8],"frozen_sc":["fx2/frozen_sc.webp",256,171,16,0.497,0.9,1,8],"stun_sc":["fx2/stun_sc.webp",192,115,16,0.509,0.496,1,8],"burn_sc":["fx2/burn_sc.webp",256,251,16,0.499,0.9,1,8],"poison_sc":["fx2/poison_sc.webp",256,256,12,0.498,0.9,1,8],"elite_sc":["fx2/elite_sc.webp",256,251,16,0.507,0.9,1,8],"pulse_sc":["fx2/pulse_sc.webp",448,210,11,0.495,0.547,1,8],"target_sc":["fx2/target_sc.webp",448,264,12,0.498,0.487,1,8],"aura_power_sc":["fx2/aura_power_sc.webp",320,276,16,0.503,0.9,1,8],"aura_cry_sc":["fx2/aura_cry_sc.webp",320,175,16,0.498,0.499,1,8],"aura_speed_sc":["fx2/aura_speed_sc.webp",320,182,16,0.5,0.511,1,8],"aura_renew_sc":["fx2/aura_renew_sc.webp",320,324,16,0.5,0.9,1,8],"lvlup_sc":["fx2/lvlup_sc.webp",224,452,16,0.5,0.9,1,8],"potion_sc":["fx2/potion_sc.webp",288,329,13,0.51,0.9,1,8],"beam_sc":["fx2/beam_sc.webp",126,624,16,0.488,0.9,1,8],"rune_sc":["fx2/rune_sc.webp",320,203,16,0.5,0.494,1,8],"ribbon_sc":["fx2/ribbon_sc.webp",448,85,16,0.499,0.471,1,8],"revive_sc":["fx2/revive_sc.webp",320,324,13,0.505,0.9,1,8],"splat":["fx2/splat_sc.webp",160,160,12,0.5,0.5,1,6],"arrow":["fx2/arrow_sc.webp",192,25,1,0.5,0.5,1,1],"portal_town_sc":["fx2/portal_town_sc.webp",224,398,12,0.499,0.505,1,8],"portal_home_sc":["fx2/portal_home_sc.webp",224,399,12,0.499,0.498,1,8],"torch_sc":["fx2/torch_sc.webp",128,334,12,0.496,0.9,1,8],"icefield_sc":["fx2/icefield_sc.webp",448,332,12,0.5,0.489,1,8],"dust_sc":["fx2/dust_sc.webp",288,288,12,0.504,0.505,1,8],"garrow_sc":["fx2/garrow_sc.webp",192,177,8,0.502,0.496,1,8],"gmote_sc":["fx2/gmote_sc.webp",160,164,8,0.502,0.493,1,8]});
 // </FX2>
 // ---- ChatGPT effects (batch 11, hd/fx.py): FX_MAN[name] = [file, frame w, frame h, frames, anchor x, anchor y] (anchor as a fraction of the frame;
 // w and h are the PC file's frame: drawFx reads the frame size from the picture itself, and only the shape from these). A file named with its
@@ -7293,9 +7352,9 @@ function monStates(m, back){ if(!(m.elite || (m.poison && m.poison.t > 0) || m.f
   b.restore(); }
 // an effect round the hero (o.wrap: revive, level up, a potion; Mathis 2026-12-10: the hero should stand in it, not under it): its part
 // above his feet is drawn just behind him in the sorted list, the part below them over him with the other air effects
-function sprWrap(f, back){ const x = f.follow ? (f.follow.x ?? G.P.x) : f.x, fy = f.follow ? (f.follow.y ?? G.P.y) : f.y;
-  b.save(); b.beginPath(); if(back) b.rect(x - 4000, fy - 4000, 8000, 4000); else b.rect(x - 4000, fy, 8000, 4000); b.clip();
-  drawFx(f.n, (f.rev ? 1 - f.t/f.dur : f.t/f.dur)*FX_MAN[f.n][3], x, f.follow ? fy + 3 : f.y, f.w, f.ang || 0, sprAlpha(f), f.tint, f.mirror); b.restore(); }
+function sprWrap(f, back){ const x = f.follow ? (f.follow.x ?? G.P.x) : f.x, fy = f.follow ? (f.follow.y ?? G.P.y) : f.y, i = (f.rev ? 1 - f.t/f.dur : f.t/f.dur)*FX_MAN[f.n][3], y = (f.follow ? fy + 3 : f.y) + (f.drop || 0), a = sprAlpha(f);
+  const part = (top, al) => { b.save(); b.beginPath(); if(top) b.rect(x - 4000, fy - 4000, 8000, 4000); else b.rect(x - 4000, fy, 8000, 4000); b.clip(); drawFx(f.n, i, x, y, f.w, f.ang || 0, al, f.tint, f.mirror); b.restore(); };
+  if(back) part(true, a); else { part(false, a); part(true, a*0.28); } }   // (and a little of the part above his feet over him too, so he is inside its light, not only in front of it)
 function airFoot(f){   // where an effect in the air stands on the ground, and how far it reaches: [x, y, reach] (null: left as it is)
   if(f.kind === 'spr') return f.ground ? null : [f.follow ? (f.follow.x ?? G.P.x) : f.x, f.follow ? (f.follow.y ?? G.P.y) : f.y, f.w*0.75];
   if(f.kind === 'boom' || f.kind === 'ring') return [f.x, f.y, (f.fw ? f.fw*0.6 : (f.kind === 'ring' ? f.r1 : f.r)*1.15) + 6];
@@ -7993,13 +8052,15 @@ function heroSelfLight(P){
   for(const l of L.list){ const dx = x - l.x*TS, dy = y - l.y*TS, rr = (l.r*TS)**2, dd = dx*dx + dy*dy; if(dd >= rr) continue;
     const q = 1 - dd/rr, w = lum(l.c)*l.i*q*q; tot += w; if(l.who === P) self += w; }
   const d = Math.min(0.35, SELF_LIT.cut*self/Math.max(0.05, tot)); P._selfDim = d; if(d < 0.02) return;
-  let c = SELF_LIT.c; const w = Math.ceil(s.w), h = Math.ceil(s.h);
+  // The dark copy is made at the screen's own sharpness (RES), like the picture under it. (0.1.83 made it one dot per game pixel and
+  // stretched it 6 times over the hero: big dark squares round every edge, "massive pixelation on the player", Mathis 2026-12-11.)
+  let c = SELF_LIT.c; const pw = s.w*RES, ph = s.h*RES, w = Math.ceil(pw), h = Math.ceil(ph);
   if(!c || c.width < w || c.height < h){ c = SELF_LIT.c = mkCanvas(Math.max(w, c ? c.width : 0), Math.max(h, c ? c.height : 0)); }
-  const x2 = c.getContext('2d'); x2.globalCompositeOperation = 'copy'; x2.drawImage(s.im, s.sx, s.sy, s.sw, s.sh, 0, 0, s.w, s.h);
+  const x2 = c.getContext('2d'); x2.imageSmoothingEnabled = b.imageSmoothingEnabled; x2.globalCompositeOperation = 'copy'; x2.drawImage(s.im, s.sx, s.sy, s.sw, s.sh, 0, 0, pw, ph);
   x2.globalCompositeOperation = 'source-in'; x2.fillStyle = '#000'; x2.fillRect(0, 0, w, h); x2.globalCompositeOperation = 'source-over';
-  const X = P.x + s.dx, Y = P.y + s.dy, a0 = b.globalAlpha; b.save(); b.globalAlpha = a0*d;
+  const X = P.x + s.dx, Y = P.y + s.dy, a0 = b.globalAlpha; b.save(); b.globalAlpha = a0*d; SELF_LIT.px = pw/s.w;
   if(s.mir){ b.translate(X + s.w, Y); b.scale(-1, 1); } else b.translate(X, Y);
-  b.drawImage(c, 0, 0, s.w, s.h, 0, 0, s.w, s.h); b.restore(); }
+  b.drawImage(c, 0, 0, pw, ph, 0, 0, s.w, s.h); b.restore(); }
 function drawPlayer(P){
   const over = playerOver(P);
   const frame = P.walk ? (Math.floor(P.walk) % 4 === 1 ? 1 : Math.floor(P.walk) % 4 === 3 ? 2 : 0) : 0;
@@ -8159,7 +8220,8 @@ function drawIlvaroth(m){
 const NPC_SPR = {karmara:'karmara', vaidya:'vaidya', ganesh:'ganesh'};
 // the portals: the swirl art (8 frames) has a see-through hole in its middle. A glowing heart fills it, the swirl shines
 // with light added over it, and a halo and a pool of light sit around it (code-drawn light, the art is untouched)
-const PORTAL_W = 15;   // the SpriteCook portal's width in world px
+const PORTAL_W = 20, PORTAL_K = PORTAL_W/15;   // the SpriteCook portal's width in world px: a doorway taller than the heroes (Mathis 2026-12-11: it was smaller than them), ~36 high
+function portalDy(o){ return PORTAL_FX[o.type].dy*(fxImg(o.type === 'homeportal' ? 'portal_home_sc' : 'portal_town_sc') ? PORTAL_K : 1); }   // its middle above the ground
 const PORTAL_FX = {
   tp:{dy:-12.7, rx:3.1, ry:3.6, hi:'236,250,255', mid:'135,205,255', lo:'40,105,225', glow:'95,170,255', spark:['#e8f7ff', '#8fd0ff', '#5fa8ff']},
   homeportal:{dy:-12.8, rx:3.25, ry:3.6, hi:'255,249,226', mid:'255,206,112', lo:'200,118,32', glow:'255,190,80', spark:['#fff6d8', '#ffcd75', '#f2a541']}};
@@ -8169,13 +8231,13 @@ function glowEll(X, Y, rx, ry, stops){   // an elliptical radial glow in the cur
   b.fillStyle = g; b.beginPath(); b.arc(0, 0, rx, 0, 7); b.fill(); b.restore();
 }
 function drawPortalHD(o, x, y, t){
-  const F = PORTAL_FX[o.type], cx = x, cy = y + F.dy, pulse = 0.5 + 0.5*Math.sin(t*3.1), key = (o.type === 'homeportal' ? 'portal_home' : 'portal_town') + (1 + Math.floor(t*10) % 8);
+  const F = PORTAL_FX[o.type], cx = x, cy = y + portalDy(o), pulse = 0.5 + 0.5*Math.sin(t*3.1), key = (o.type === 'homeportal' ? 'portal_home' : 'portal_town') + (1 + Math.floor(t*10) % 8);
   const scn = o.type === 'homeportal' ? 'portal_home_sc' : 'portal_town_sc';
   if(fxImg(scn)){   // SpriteCook's portal (2026-12-10): the swirling vortex itself, light pooled on the ground under it
-    drawShadow(x, y + 1, 14); b.save(); b.globalCompositeOperation = 'lighter';
-    glowEll(x, y + 1, 15, 5, [[0, `rgba(${F.glow},${0.30 + 0.12*pulse})`], [0.55, `rgba(${F.glow},${0.12 + 0.05*pulse})`], [1, `rgba(${F.glow},0)`]]); b.restore();
+    drawShadow(x, y + 1, 14*PORTAL_K); b.save(); b.globalCompositeOperation = 'lighter';
+    glowEll(x, y + 1, 15*PORTAL_K, 5*PORTAL_K, [[0, `rgba(${F.glow},${0.30 + 0.12*pulse})`], [0.55, `rgba(${F.glow},${0.12 + 0.05*pulse})`], [1, `rgba(${F.glow},0)`]]); b.restore();
     drawFx(scn, t*FX_SCLOOP[scn], cx, cy, PORTAL_W); b.save(); b.globalCompositeOperation = 'lighter'; drawFx(scn, t*FX_SCLOOP[scn], cx, cy, PORTAL_W, 0, 0.15 + 0.12*pulse); b.restore();
-    if(R() < 0.4){ const a = R()*6.283, r = 4 + R()*5.5; G.parts.push({x:cx + Math.cos(a)*r*0.86, y:cy + Math.sin(a)*r, vx:(R() - 0.5)*7, vy:-12 - R()*20, life:0.8 + R()*0.5, max:1.3, c:F.spark[Math.floor(R()*3)], g:0, s:1}); }
+    if(R() < 0.4){ const a = R()*6.283, r = (4 + R()*5.5)*PORTAL_K; G.parts.push({x:cx + Math.cos(a)*r*0.86, y:cy + Math.sin(a)*r, vx:(R() - 0.5)*7, vy:-12 - R()*20, life:0.8 + R()*0.5, max:1.3, c:F.spark[Math.floor(R()*3)], g:0, s:1}); }
     return; }
   drawShadow(x, y + 1, 14);
   b.save();
@@ -8200,12 +8262,12 @@ function drawPortalGlow(cx0, cy0){   // after the darkness: a soft halo, so the 
   if(GFX.low || RES <= 1) return;
   const M = G.M, t = G.time; let on = false;
   for(const o of M.objects){ if(o.type !== 'tp' && o.type !== 'homeportal') continue;
-    const F = PORTAL_FX[o.type], x = Math.round(o.x), y = Math.round(o.y) + F.dy;
+    const F = PORTAL_FX[o.type], x = Math.round(o.x), y = Math.round(o.y) + portalDy(o), pk = fxImg('portal_town_sc') ? PORTAL_K : 1;
     if(x < cx0 - 40 || x > cx0 + BW + 40 || y < cy0 - 40 || y > cy0 + BH + 40) continue;
     if(!M.isTown && !M.vis[Math.floor(o.y/TS)*M.w + Math.floor(o.x/TS)]) continue;
     if(!on){ b.save(); b.translate(-cx0, -cy0); b.globalCompositeOperation = 'lighter'; on = true; }
     const k = (M.isTown && townOK() ? 0.45 + 0.55*townNight() : 1)*(0.85 + 0.15*Math.sin(t*3.1));
-    glowEll(x, y, 17, 21, [[0, `rgba(${F.glow},${0.26*k})`], [0.45, `rgba(${F.glow},${0.1*k})`], [1, `rgba(${F.glow},0)`]]);
+    glowEll(x, y, 17*pk, 21*pk, [[0, `rgba(${F.glow},${0.26*k})`], [0.45, `rgba(${F.glow},${0.1*k})`], [1, `rgba(${F.glow},0)`]]);
   }
   if(on) b.restore();
 }
@@ -8323,7 +8385,7 @@ function drawLighting(cx, cy){
     if(f.kind === 'decoy') lights.push({x:f.x/TS, y:(f.y - 8)/TS, r:2.4, c:[0.5, 0.85, 1], i:0.55}); }
   for(const f of G.fx){ if(f.kind === 'slowzone') lights.push({x:f.x/TS, y:f.y/TS, r:2.6, c:[0.5, 0.95, 1], i:0.7}); if(f.kind === 'acid') lights.push({x:f.x/TS, y:f.y/TS, r:2.4, c:[0.6, 1, 0.4], i:0.6}); }
   if(M.sealTiles && !M.sealOpen){ const so = M.objects.find(o => o.type === 'seal'); if(so) lights.push({x:so.x/TS, y:so.y/TS, r:3, c: M.theme === 'flesh' ? [1, 0.4, 0.5] : [0.75, 0.5, 1], i:0.8}); }
-  for(const o of M.objects){ if(o.type === 'stash') lights.push({x:o.x/TS, y:o.y/TS, r:2.5, c:[0.5, 0.95, 1], i:0.7}); if(o.type === 'rift') lights.push({x:o.x/TS, y:o.y/TS, r:6, c:[0.75, 0.35, 1], i:1.1}); if(o.type === 'tp' || o.type === 'homeportal') lights.push({x:o.x/TS, y:(o.y - 11)/TS, r:4.4, c: o.type === 'homeportal' ? [1, 0.78, 0.42] : [0.42, 0.68, 1], i:1.25 + 0.1*Math.sin(G.time*3.1)}); if(o.type === 'shrine' && !o.used) lights.push({x:o.x/TS, y:o.y/TS, r:3, c:[1, 0.8, 0.5], i:0.8}); if(o.type === 'papyrus' && !o.read) lights.push({x:o.x/TS, y:o.y/TS, r:2, c:[1, 0.85, 0.5], i:0.6}); }
+  for(const o of M.objects){ if(o.type === 'stash') lights.push({x:o.x/TS, y:o.y/TS, r:2.5, c:[0.5, 0.95, 1], i:0.7}); if(o.type === 'rift') lights.push({x:o.x/TS, y:o.y/TS, r:6, c:[0.75, 0.35, 1], i:1.1}); if(o.type === 'tp' || o.type === 'homeportal') lights.push({x:o.x/TS, y:(o.y + portalDy(o))/TS, r:4.4*PORTAL_K, c: o.type === 'homeportal' ? [1, 0.78, 0.42] : [0.42, 0.68, 1], i:1.25 + 0.1*Math.sin(G.time*3.1)}); if(o.type === 'shrine' && !o.used) lights.push({x:o.x/TS, y:o.y/TS, r:3, c:[1, 0.8, 0.5], i:0.8}); if(o.type === 'papyrus' && !o.read) lights.push({x:o.x/TS, y:o.y/TS, r:2, c:[1, 0.85, 0.5], i:0.6}); }
   if(NEW && M.v2 && M.dome){ const [X, Y, R] = M.dome, n = Math.round(6.2832*R/40);   // the dome's wall of light glows cool where it is near
     for(let q = 0; q < n; q++){ const a = q/n*6.2832, x = X + Math.cos(a)*R, y = Y + Math.sin(a)*R; if(x < X - 250 && Math.abs(x - P.x) < 260 && Math.abs(y - P.y) < 200) lights.push({x:x/TS, y:y/TS, r:3.4, c:[0.45, 0.8, 1], i:0.5 + 0.35*tn}); } }
   if(NEW && M.v2){ M.houses.forEach(h => { if(Math.abs(h.x + h.w/2 - P.x/TS) < 24 && Math.abs(h.y + h.h - P.y/TS) < 18) lights.push({x:h.x + h.w/2, y:h.y + h.h - 0.6, r:2.4, c:[1, 0.7, 0.35], i:0.8*tn}); }); }   // its lit windows
@@ -8417,20 +8479,24 @@ function drawHiRes(cx, cy){
   G.nearObj = near;
   const labs = [], tgt = near && near.l;
   for(const l of G.loot){ l.lab = null; if(UI.noHud || l.map !== M || !l.item || l.t < 1) continue; const d = Math.hypot(l.x - P.x, l.y - P.y); if(d > 90 && l.item.rarity === 'typical') continue; if(d > 160) continue;
-    const [sx, sy] = ws(l.x, l.y - 18), nm = itemName(l.item); labs.push({l, sx, sy, nm, tw:ctx.measureText(nm).width + fs*0.6}); }
+    const [sx, sy] = ws(l.x, l.y - 18), nm = itemName(l.item);
+    // couch co-op: who it would be an upgrade for (▲P1 ▲P2 in each hero's colour, after the name)
+    let up = ''; if(coop()){ if(!l.upT || G.time - l.upT > 1 || G.time < l.upT){ l.upT = G.time; l.up = G.heroes.map((h, i) => betterFor(l.item, h) ? i : -1).filter(i => i >= 0); } up = l.up.map(i => ' ▲P' + (i + 1)).join(''); }
+    labs.push({l, sx, sy, nm, up, nw:ctx.measureText(nm).width, tw:ctx.measureText(nm + up).width + fs*0.6}); }
   // names never cover each other: the one a press would grab keeps its place, the rest step up out of the way
   labs.sort((a, c) => (c.l === tgt) - (a.l === tgt) || c.sy - a.sy);
   const lh = fs*1.2, placed = [];
   for(const L of labs){ let y = L.sy; for(let n = 0; n < 8; n++){ const q = placed.find(q => Math.abs(q.sx - L.sx) < (q.tw + L.tw)/2 + 2 && Math.abs(q.y - y) < lh + 2); if(!q) break; y = q.y - lh - 2; } L.y = y; placed.push(L); }
   for(let i = labs.length - 1; i >= 0; i--){ const L = labs[i], x0 = L.sx - L.tw/2, y0 = L.y - fs*0.6;   // the target is drawn last, on top
     ctx.fillStyle = 'rgba(8,6,12,.75)'; ctx.fillRect(x0, y0, L.tw, lh); ctx.fillStyle = rarityDef(L.l.item.rarity).color;
-    if(L.l.item.rarity === 'godly'){ ctx.shadowColor = '#b46bff'; ctx.shadowBlur = Z*(2.5 + 1.5*Math.sin(G.time*4)); ctx.fillText(L.nm, L.sx, L.y); ctx.shadowBlur = 0; ctx.fillStyle = '#e6d0ff'; }   // Godly: the name glows
-    ctx.fillText(L.nm, L.sx, L.y);
+    if(L.l.item.rarity === 'godly' && !L.up){ ctx.shadowColor = '#b46bff'; ctx.shadowBlur = Z*(2.5 + 1.5*Math.sin(G.time*4)); ctx.fillText(L.nm, L.sx, L.y); ctx.shadowBlur = 0; ctx.fillStyle = '#e6d0ff'; }   // Godly: the name glows
+    if(L.up){ const al = ctx.textAlign, uw = (L.tw - fs*0.6 - L.nw)/L.l.up.length; ctx.textAlign = 'left'; let x = x0 + fs*0.3; ctx.fillText(L.nm, x, L.y); x += L.nw; for(const i of L.l.up){ ctx.fillStyle = HERO_COL[i]; ctx.fillText(' ▲P' + (i + 1), x, L.y); x += uw; } ctx.textAlign = al; }
+    else ctx.fillText(L.nm, L.sx, L.y);
     L.l.lab = [x0, y0, L.tw, lh];   // where its name sits on screen (a click there picks it up)
     if(L.l === tgt){ ctx.lineWidth = Math.max(1, Z*0.45); ctx.strokeStyle = '#ffcd75'; ctx.strokeRect(x0, y0, L.tw, lh); } }
   // NPC & elite names
   ctx.font = `${Math.round(fs*1.05)}px VT323, monospace`;
-  if(!UI.noHud) for(const o of M.objects){ if(o.type !== 'npc' && o.type !== 'rift' && o.type !== 'tp') continue; const [sx, sy] = ws(o.x, o.y - (o.type === 'npc' ? (o.labelUp || 34) : 30));
+  if(!UI.noHud) for(const o of M.objects){ if(o.type !== 'npc' && o.type !== 'rift' && o.type !== 'tp') continue; const [sx, sy] = ws(o.x, o.y - (o.type === 'npc' ? (o.labelUp || 34) : o.type === 'tp' ? 4 - 2*portalDy(o) : 30));
     ctx.lineWidth = Z*0.9; ctx.strokeStyle = '#05040a'; const lab = o.type === 'npc' ? o.name : o.type === 'rift' ? 'The Rift' : (o.label || 'Town Portal'); ctx.strokeText(lab, sx, sy); ctx.fillStyle = o.type === 'npc' ? '#ffcd75' : '#b98cff'; ctx.fillText(lab, sx, sy);
     if(o.type === 'npc'){ ctx.font = `${Math.round(fs*0.85)}px VT323, monospace`; ctx.strokeText(o.role, sx, sy + fs); ctx.fillStyle = '#a8a0b8'; ctx.fillText(o.role, sx, sy + fs); ctx.font = `${Math.round(fs*1.05)}px VT323, monospace`;
       if(npcHasNews(o.id)){ const bob = Math.sin(G.time*4)*Z*1.5; ctx.font = `bold ${fs*2}px VT323, monospace`; ctx.strokeText('!', sx, sy - fs*1.4 + bob); ctx.fillStyle = '#ffcd75'; ctx.fillText('!', sx, sy - fs*1.4 + bob); ctx.font = `${Math.round(fs*1.05)}px VT323, monospace`; } } }
@@ -8939,7 +9005,7 @@ function updateHUD(dt){
     el.classList.toggle('nomana', P.mp < manaCost(sk, P) && !!P.skills[sk.id]);
   });
   setTxt($('aname'), M.out ? 'The Outskirts' : M.isTown ? 'Palli' : M.name);
-  setHtml($('alv'), (coop() ? `<span style="color:${HERO_COL[0]}">P1</span> ` : '') + `${esc(P.name)} · Lv ${P.lvl} ${C.name}` + (M.isTown || M.lib ? '' : `<br>${M.scar ? 'Rift scar, floor ' + M.scar : 'Depth ' + M.level} · <span style="color:${DIFFS[M.diff].color}">${DIFFS[M.diff].name}</span>`));
+  setHtml($('alv'), (coop() ? '' : `${esc(P.name)} · Lv ${P.lvl} ${C.name}`) + (M.isTown || M.lib ? '' : `${coop() ? '' : '<br>'}${M.scar ? 'Rift scar, floor ' + M.scar : 'Depth ' + M.level} · <span style="color:${DIFFS[M.diff].color}">${DIFFS[M.diff].name}</span>`));
   setTxt($('quest'), questText());
   const bm = G.activeBoss;
   if(bm && !bm.dead){ $('bossbar').classList.remove('hide'); setTxt($('bossname'), bm.name); setSty($('bosshp'), 'width', (100*Math.max(0, bm.hp)/bm.maxhp).toFixed(1) + '%'); } else $('bossbar').classList.add('hide');
@@ -9169,7 +9235,9 @@ function drawFullMap(){
 // ---------------- panels ----------------
 // couch co-op: the bag, the character sheet and the skill tree open for both heroes at once, side by side. Each side keeps its own
 // page and selection; whatever a click, tap or controller press lands in acts for that side's hero (the keyboard is Player 1's).
-const DUO_PANELS = ['inv', 'char', 'skills'], DUO_KEYS = ['panel', 'sel', 'armSlot', 'slotMsg', 'dndMsg', 'sortBy', 'sortDir'];
+const DUO_PANELS = ['inv', 'char', 'skills'], DUO_KEYS = ['panel', 'sel', 'armSlot', 'slotMsg', 'dndMsg', 'sortBy', 'sortDir'];   // (mounts.js adds the Companion window)
+const DUO_NAMES = {inv:'Bag', char:'Character', companion:'Companion', skills:'Skills'};
+function duoCycle(){ return DUO_PANELS.filter(p => p !== 'companion' || (typeof companionShown === 'function' && companionShown(G.P))); }   // L1 / R1 on each side: the Companion window once that hero owns a mount
 function duoSave(){ const D = UI.duo; if(!D) return; const s = D.sides[D.active]; for(const k of DUO_KEYS) s[k] = UI[k]; }
 function duoLoad(i){ const D = UI.duo, s = D.sides[i]; D.active = i; for(const k of DUO_KEYS) UI[k] = s[k] ?? null; G.P = G.heroes[i]; INPUT = G.P.inp || INPUT1; UI.owner = UI.padOwner = G.P; }
 function duoActive(i){ const D = UI.duo; if(!D || D.active === i || !G.heroes || !G.heroes[i]) return; duoSave(); duoLoad(i); }
@@ -9192,7 +9260,7 @@ $('modal').addEventListener('pointerdown', e => { if(e.target.id === 'modal') cl
 // one player on a wide screen: item details open in their own window to the left of the bag, so they never cover it
 function sideDetails(wide){ if(coop()) return false; const z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui')) || 1; return innerWidth/z >= (wide ? 760 : 960) && innerHeight/z >= (wide ? 300 : 420); }   // wide: the chest, which is side by side already, puts the details beside it on a phone held sideways too
 function panelShell(title, body, foot, side){
-  const head = `<div class="ph"><h2>${coopTag()}${title}</h2>${UI.duo ? '<span class="sub duoh">L1 / R1: Bag · Character · Skills</span>' : ''}<button class="x" onclick="closePanel()">✕</button></div>`;
+  const head = `<div class="ph"><h2>${coopTag()}${title}</h2>${UI.duo ? `<span class="sub duoh">L1 / R1: ${duoCycle().map(p => DUO_NAMES[p] || p).join(' · ')}</span>` : ''}<button class="x" onclick="closePanel()">✕</button></div>`;
   if(side && sideDetails(side === 'wide')) return `<div class="sidewin">${foot || '<div class="sub">Select an item to see its details here.</div>'}</div><div class="panel">${head}<div class="pb">${body}</div></div>`;
   return `<div class="panel">${head}<div class="pb">${body}</div>${foot ? `<div class="pf">${foot}</div>` : ''}</div>`;
 }
@@ -9259,12 +9327,21 @@ addEventListener('pointerdown', e => {
   const el = $('ipop'); if(!el || el.classList.contains('hide') || el.contains(e.target) || c) return;
   popClose();   // a tap anywhere else closes the details (and still does whatever it tapped)
 }, true);
+// details shown in the panel itself (its foot, or the window beside the bag: a controller plugged in, couch co-op, a wide screen): a click
+// on anything that is not an item, a button or the details themselves lets the item go, as the floating details already did
+// (Mathis 2026-12-11: "when I was clicking off of a gear piece it didn't close the description of the item")
+addEventListener('click', e => {
+  const s = UI.sel; if(!UI.panel || !s || typeof s !== 'object' || !('eq' in s || 'inv' in s || 'stash' in s || 'shop' in s)) return;
+  const t = e.target; if(!t || !t.closest || !t.closest('#modal') || t.id === 'modal') return;
+  if(t.closest('.cell:not(.empty), .li, .pf, .sidewin, .tcard, button, .btn, input, select, a, [onclick], [data-drag]')) return;
+  UI.sel = null; UI.sellAsk = null; UI.salvAsk = null; refreshPanel();
+});
 function rarColor(it){ return rarityDef(it.rarity).color; }
 function cellHTML(it, sel, onclick, opts = {}){
   const P = G.P, dd = (opts.drop ? ` data-drop="${opts.drop}"` : '') + (it && opts.drag ? ` data-drag="${opts.drag}"` : '') + (it && opts.sell != null ? ` data-sell="${opts.sell}"` : '');
   if(!it) return `<button class="cell empty${sel ? ' sel' : ''}"${dd} onclick="${onclick}">${opts.label ? `<span class="lbl">${opts.label}</span>` : ''}</button>`;
   const bad = it.slot && !canEquip(it), dup = opts.dup ? ' dup' : '';
-  return `<button class="cell${sel ? ' sel' : ''}${dup}${it.rarity === 'godly' ? ' godly' : ''}"${dd}${opts.dup ? ' title="Its heroic power is not counting: another piece you wear has the same one"' : ''} style="border-color:${rarColor(it)}aa" onclick="${onclick}"><img src="${itemIcon(it)}" draggable="false">${notchHTML(it)}${it.plus ? `<span class="pl">+${it.plus}</span>` : ''}${bad ? '<span class="brk">✕</span>' : it.maxDur && it.dur === 0 ? '<span class="brk">!</span>' : ''}</button>`;
+  return `<button class="cell${sel ? ' sel' : ''}${dup}${it.rarity === 'godly' ? ' godly' : ''}"${dd}${opts.dup ? ' title="Its heroic power is not counting: another piece you wear has the same one"' : ''} style="border-color:${rarColor(it)}aa" onclick="${onclick}"><img src="${itemIcon(it)}" draggable="false">${notchHTML(it)}${it.plus ? `<span class="pl">+${it.plus}</span>` : ''}${bad ? '<span class="brk">✕</span>' : it.maxDur && it.dur === 0 ? '<span class="brk">!</span>' : ''}${opts.drag && opts.drag.startsWith('inv:') && typeof partnerTag === 'function' && partnerTag(it, P) ? `<span class="ptn" style="color:${HERO_COL[G.heroes.indexOf(partner(P))]}">▲</span>` : ''}</button>`;
 }
 function itemCard(it, ctx){
   const P = G.P; if(!it) return '';
@@ -9274,6 +9351,7 @@ function itemCard(it, ctx){
   let h = `<div class="card"><div class="nm${it.rarity === 'godly' ? ' godly' : ''}" style="color:${rar.color}">${esc(itemName(it))}</div>${it.uniq && UNIQUES[it.uniq] ? `<div class="sub" style="font-style:italic;color:#c9b3e6">${esc(UNIQUES[it.uniq].lore)}</div>` : ''}<div class="sub">${rar.name} ${SLOT_NAMES[it.slot]}${it.wtype ? ' · ' + it.wtype[0].toUpperCase() + it.wtype.slice(1) : ''} · Item level ${it.ilvl}</div>`;
   if(it.cls) h += `<div class="${it.cls === P.cls ? 'sub' : 'bad'}">${CLASSES[it.cls].name} only</div>`;
   h += `<div class="${(it.req || 1) > P.lvl ? 'bad' : 'sub'}">Requires level ${it.req || 1}</div>`;
+  { const Q = typeof partnerTag === 'function' && ctx !== 'shop' ? partnerTag(it, P) : null; if(Q) h += `<div class="ptnr" style="color:${HERO_COL[G.heroes.indexOf(Q)]}">▲ Better for ${esc(Q.name)} than what they wear</div>`; }   // couch co-op
   const place = eqWhere(it, P), tgt = place ? null : eqTarget(it, P), eq = tgt ? P.eq[tgt] : null; const cmp = eq && eq !== it;   // against the piece it would replace (two rings, two daggers: the weaker)
   if(it.slot === 'weapon'){ const avg = (itMin(it) + itMax(it))/2; let diff = ''; if(cmp){ const d = avg - (itMin(eq) + itMax(eq))/2; diff = ` <span class="${d >= 0 ? 'good' : 'bad'}">(${d >= 0 ? '+' : ''}${d.toFixed(1)})</span>`; } h += `<div>Damage: ${itMin(it)}–${itMax(it)}${diff}</div><div class="sub">Attack speed: ${it.speed.toFixed(2)}</div>`; }
   if(it.armor){ let diff = ''; if(cmp){ const d = itArmor(it) - itArmor(eq); diff = ` <span class="${d >= 0 ? 'good' : 'bad'}">(${d >= 0 ? '+' : ''}${d})</span>`; } h += `<div>Armor: ${itArmor(it)}${diff}</div>`; }
@@ -9328,7 +9406,7 @@ function stonesHTML(P = G.P){
   if(!any) h += '<div class="sub" style="font-size:15px">No stones worn yet.</div>';
   return h + '</div>';
 }
-function moneyRow(){ const P = G.P; return `<div class="row" style="justify-content:space-between;margin-bottom:6px"><span style="color:var(--gold)">${P.gold} gold</span><span style="color:#c3cad8">${P.carbon} Carbon</span></div>`; }
+function moneyRow(){ const P = G.P; return `<div class="row" style="justify-content:space-between;margin-bottom:6px"><span style="color:var(--gold)">${P.gold} gold</span><span style="color:#c3cad8">${P.carbon} Carbon</span></div>` + (UI.panel === 'inv' && typeof giveRow === 'function' ? giveRow() : ''); }
 // ---------- the Inventory (2026-11-17, Mathis): the backpack on the left, the gear worn on a faded silhouette of the hero's body on the right
 // (a man's for the Knight and the Rogue, a woman's for the Mage). The how-to line that used to sit under it lives in Help & FAQ now.
 // Slots are placed in % of the figure's box (3:5, the size ChatGPT's batch 21 bodies are drawn at: head at the top, feet at the bottom).
@@ -9362,9 +9440,9 @@ function invDetails(){
   const P = G.P, fl = floatDet(); let det = '';
   if(UI.sel){
     if(UI.sel.eq){ const it = P.eq[UI.sel.eq]; if(it) det = itemCard(it) + stonePick(UI.sel) + `<div class="row" style="margin-top:8px"><button class="btn" onclick="unequip('${UI.sel.eq}');UI.sel=null;refreshPanel()">Unequip</button></div>`; }
-    else if(isStone(P.inv[UI.sel.inv])) det = stoneCard(P.inv[UI.sel.inv]) + stoneSetRow(UI.sel.inv) + `<div class="row" style="margin-top:8px"><button class="btn red" onclick="dropInv(${UI.sel.inv});UI.sel=null;refreshPanel()">Drop</button></div>`;
+    else if(isStone(P.inv[UI.sel.inv])) det = stoneCard(P.inv[UI.sel.inv]) + stoneSetRow(UI.sel.inv) + `<div class="row" style="margin-top:8px">${giveBtn(UI.sel.inv)}<button class="btn red" onclick="dropInv(${UI.sel.inv});UI.sel=null;refreshPanel()">Drop</button></div>`;
     else { const it = P.inv[UI.sel.inv]; if(it && it.pet && typeof petGearDet === 'function') det = petGearDet(UI.sel.inv); else if(it){ const why = equipBlock(it), tgt = eqTarget(it, P), cur = tgt && P.eq[tgt];
-      det = itemCard(it) + stonePick(UI.sel) + (cur && !why && !fl ? `<div class="sub" style="margin-top:6px">${eqPlaces(it, P).length > 1 ? `Would replace your ${EQ_NAMES[tgt].toLowerCase()} (the weaker one):` : 'Currently equipped:'}</div>` + itemCard(cur) : '') + (why ? `<div class="bad" style="margin-top:6px;color:#ff7a7a">${esc(why)}</div>` : '') + `<div class="row" style="margin-top:8px">${!why ? `<button class="btn gold" onclick="equipItem(${UI.sel.inv});UI.sel=null;refreshPanel()">Equip</button>` : ''}<button class="btn red" onclick="dropInv(${UI.sel.inv});UI.sel=null;refreshPanel()">Drop</button></div>`; } }
+      det = itemCard(it) + stonePick(UI.sel) + (cur && !why && !fl ? `<div class="sub" style="margin-top:6px">${eqPlaces(it, P).length > 1 ? `Would replace your ${EQ_NAMES[tgt].toLowerCase()} (the weaker one):` : 'Currently equipped:'}</div>` + itemCard(cur) : '') + (why ? `<div class="bad" style="margin-top:6px;color:#ff7a7a">${esc(why)}</div>` : '') + `<div class="row" style="margin-top:8px">${!why ? `<button class="btn gold" onclick="equipItem(${UI.sel.inv});UI.sel=null;refreshPanel()">Equip</button>` : ''}${giveBtn(UI.sel.inv)}<button class="btn red" onclick="dropInv(${UI.sel.inv});UI.sel=null;refreshPanel()">Drop</button></div>`; } }
   }
   if(UI.dndMsg && !fl){ det = `<div class="bad" style="color:#ff7a7a;margin-bottom:4px">${esc(UI.dndMsg)}</div>` + det; UI.dndMsg = null; }
   return det;
@@ -9507,7 +9585,10 @@ function dndDrop(src, dst){
   const m = $('modal');
   const ghost = () => { let g = $('dndghost'); if(!g){ g = document.createElement('div'); g.id = 'dndghost'; document.body.appendChild(g); } return g; };
   // the innermost target under the pointer that takes this drag (a gloves item over the chest cell falls through to the whole equipment grid)
-  const at = (x, y, tok) => { let el = document.elementFromPoint(x, y); const root = DND.p ? DND.p.root : m; while(el && el.closest){ el = el.closest('[data-drop]'); if(!el || !root.contains(el)) return null; if(!tok || dndOK(tok, el.dataset.drop)) return el; el = el.parentElement; } return null; };
+  const at = (x, y, tok) => { let el = document.elementFromPoint(x, y); const root = DND.p ? DND.p.root : m;
+    // couch co-op: a bag item held over the other hero's bag is a gift (giveItem, coop.js)
+    if(UI.duo && tok && tok.startsWith('inv:') && el && el.closest){ const sd = el.closest('#modal .side[data-hero]'); if(sd && sd !== root){ const c = el.closest('[data-drop^="inv:"], [data-drop="bag"]'); return c && sd.contains(c) ? c : null; } }
+    while(el && el.closest){ el = el.closest('[data-drop]'); if(!el || !root.contains(el)) return null; if(!tok || dndOK(tok, el.dataset.drop)) return el; el = el.parentElement; } return null; };
   function lights(on){
     m.querySelectorAll('.dndok, .dndno, .dndhov, .dndsrc').forEach(e => e.classList.remove('dndok', 'dndno', 'dndhov', 'dndsrc'));
     if(!on) return; const d = DND.p; const src = d.root.querySelector(`[data-drag="${d.tok}"]`); if(src) src.classList.add('dndsrc');
@@ -9541,6 +9622,7 @@ function dndDrop(src, dst){
       return; }
     lights(false); UI.clickBlock = performance.now() + (d.touch ? 350 : 80);
     const t = drop ? at(d.x, d.y, d.tok) : null;
+    if(t && UI.duo && !d.root.contains(t)){ const who = +d.root.dataset.hero; duoActive(who); const dk = t.dataset.drop.split(':'); giveItem(+d.tok.split(':')[1], dk[0] === 'inv' ? +dk[1] : null); return; }   // dropped in the other hero's bag
     if(t) dndDrop(d.tok, t.dataset.drop);
   }
   m.addEventListener('pointerdown', e => {
@@ -9581,7 +9663,6 @@ function dndDrop(src, dst){
 })();
 function selStash(j){ if(floatDet() && UI.sel && UI.sel.stash === j){ popClose(); return; } UI.sel = G.stash.items[j] ? {stash:j} : null; refreshPanel(); }
 function renderChar(){
-  { const pg = typeof charPage === 'function' ? charPage() : null; if(pg) return pg; }   // the Companion tab (mounts.js)
   const P = G.P, d = P.d, C = CLASSES[P.cls];
   const names = {str:'Strength', dex:'Dexterity', int:'Intelligence', vit:'Vitality'};
   // each hero's damage grows with one stat; say which, plainly, so a Rogue knows Strength is armor only for them (report 2026-11-18)
@@ -9589,16 +9670,46 @@ function renderChar(){
   const help = {}; for(const k in base) help[k] = k === C.primary ? `<span style="color:var(--gold)">Damage</span> · ${base[k]}` : base[k] + (k !== 'vit' ? ` <span style="opacity:.75">(no damage for a ${C.name})</span>` : '');
   let h = `<div class="row" style="gap:12px;margin-bottom:6px"><img src="${heroFace(P.cls, 3, playerOver(P))}" style="height:72px;border:2px solid rgba(192,138,62,.6);border-radius:4px;background:#171310;image-rendering:auto"><div><div style="font-size:24px;color:var(--gold)">${esc(P.name)}</div><div>Level ${P.lvl} ${C.name}${P.lvl >= LEVEL_CAP ? ' (max)' : ''}</div><div class="sub">${P.lvl >= LEVEL_CAP ? 'Maximum level reached' : `XP ${P.xp}/${xpNeed(P.lvl)}`}</div></div></div>`;
   h += `<div style="color:var(--gold);margin:6px 0">${P.statPts > 0 ? `${P.statPts} stat points to spend` : 'No unspent stat points'}</div><div class="sub" style="font-size:15px;margin:-2px 0 6px">A ${C.name}'s damage grows with ${names[C.primary]}: each point adds 1.5%.</div>`;
-  ['str', 'dex', 'int', 'vit'].forEach(s => h += `<div class="stat"><div><b${s === C.primary ? ' style="color:var(--gold)"' : ''}>${names[s]}</b> ${d.stats[s]}${d.stats[s] !== P.stats[s] ? ` <span class="sub">(${P.stats[s]} base)</span>` : ''}<div class="sub" style="font-size:15px">${help[s]}</div></div>${P.statPts > 0 ? `<button class="btn pl" onclick="addStat('${s}')">+</button>` : ''}</div>`);
+  ['str', 'dex', 'int', 'vit'].forEach(s => h += `<div class="stat"><div><b${s === C.primary ? ' style="color:var(--gold)"' : ''}>${names[s]}</b> ${d.stats[s]}${d.stats[s] !== P.stats[s] ? ` <span class="sub">(${P.stats[s]} base)</span>` : ''}<div class="sub" style="font-size:15px">${help[s]}</div></div>${P.statPts > 0 ? `<button class="btn pl" data-stat="${s}" onclick="addStat('${s}')">+</button>` : ''}</div>`);
   const pw = d.powers, pws = [];
   if(pw.allskills) pws.push(`+${pw.allskills} to all skills`); if(pw.lifesteal) pws.push(`${Math.round(pw.lifesteal*100)}% life steal`); if(pw.thorns) pws.push(`${Math.round(pw.thorns*100)}% thorns`); if(pw.shock) pws.push(`${Math.round(pw.shock*100)}% shockwave`); if(pw.secondwind) pws.push('Second Wind'); if(pw.greed) pws.push(`+${Math.round(pw.greed*100)}% gold & Carbon`); if(pw.wellspring) pws.push(`${Math.round(pw.wellspring*100)}% free casts`); if(pw.executioner) pws.push(`+${Math.round(pw.executioner*100)}% damage to the dying`); if(pw.ward) pws.push("Warden's Ward"); if(pw.rime) pws.push(`${Math.round(pw.rime*100)}% frost when hit`); if(pw.bloodrush) pws.push('Bloodrush');
   if(pw.manasiphon) pws.push('Mana Siphon'); if(pw.giantsbane) pws.push(`+${Math.round(pw.giantsbane*100)}% damage to bosses & elites`); if(pw.ironskin) pws.push(`${Math.round(pw.ironskin*100)}% less damage taken`); if(pw.swiftness) pws.push(`+${Math.round(pw.swiftness*100)}% move speed`); if(pw.chainspark) pws.push('Chain Spark'); if(pw.corpseburst) pws.push('Corpse Burst');
   if(pw.bulwark) pws.push('Bulwark'); if(pw.crusader) pws.push('Crusader'); if(pw.pyre) pws.push('Pyre'); if(pw.permafrost) pws.push('Permafrost'); if(pw.venomlord) pws.push('Venom Lord'); if(pw.phantom) pws.push('Phantom');
   h += `<div class="card"><div>Damage: ${Math.round(d.min*d.mult)}–${Math.round(d.max*d.mult)}</div><div>Life: ${d.maxhp} · Mana: ${d.maxmp}</div><div>Armor: ${d.armor} <span class="sub">(${Math.round(100*Math.min(0.75, d.armor/(d.armor + 50 + 10*P.lvl)))}% reduction)</span></div><div>Critical chance: ${(d.crit*100).toFixed(1)}% · Crit damage ×${d.critMult}</div><div>Attack speed: ${d.as.toFixed(2)} · Move speed: ${Math.round(d.ms)}</div><div>Life regen: ${d.hpReg.toFixed(1)}/s · Mana regen: ${d.mpReg.toFixed(1)}/s</div>${d.loh ? `<div>Life per hit: ${d.loh}</div>` : ''}${d.cdr ? `<div>Cooldown reduction: ${Math.round(d.cdr*100)}%</div>` : ''}<div>Resistances: ${Object.entries(ELEMENTS).map(([k, E]) => `<span style="color:${E.color}">${E.name} ${d.res[k]}%</span>`).join(' · ')}<span class="sub"> (${RES_CAP}% max)</span></div>${pws.length ? `<div style="color:#ff4545">Heroic: ${pws.join(' · ')}</div>` : ''}<div style="color:#c3cad8">Carbon: ${P.carbon}</div><div class="sub">Monsters slain: ${P.kills} · Deaths: ${P.deaths}</div></div>`;
   h += stonesHTML(P);
-  return panelShell('Character', (typeof charTabsHTML === 'function' ? charTabsHTML('hero') : '') + h);
+  return panelShell('Character', h);
 }
-function addStat(s){ const P = G.P; if(P.statPts <= 0) return; P.statPts--; P.stats[s]++; const ohp = P.d.maxhp, omp = P.d.maxmp; derive(P); P.hp += P.d.maxhp - ohp; P.mp += P.d.maxmp - omp; sfx('click'); UI.dirty = true; refreshPanel(); }
+function addStat(s, n = 1, quiet){ const P = G.P; n = Math.min(n, P.statPts); if(n <= 0) return false; P.statPts -= n; P.stats[s] += n; const ohp = P.d.maxhp, omp = P.d.maxmp; derive(P); P.hp += P.d.maxhp - ohp; P.mp += P.d.maxmp - omp; if(!quiet) sfx('click'); UI.dirty = true; refreshPanel(); return true; }
+// hold a stat's + to spend points fast (Mathis 2026-12-11): mouse, touch, or the pad's select button on a +.
+// The first point goes on the press (the button's click); after a short wait it repeats, faster and faster (6 a second rising to 40),
+// counted by the time held so a slow frame never slows it. One hold per pointer / per player's pad, each spending its own hero's points
+// in couch co-op (key 'm<pointerId>' or 'pad<who>').
+const STAT_HOLD = {}, STAT_WAIT = 0.38;
+function statHoldStart(key, s, hero, pad){
+  statHoldStop(key); const h = STAT_HOLD[key] = {s, hero, pad, done:0, t0:performance.now(), t:null};   // pad: the indexes of the pads that pressed it
+  h.t = setTimeout(() => statHoldTick(key, h), STAT_WAIT*1000);
+}
+function statHoldStop(key){ const h = STAT_HOLD[key]; if(h){ clearTimeout(h.t); delete STAT_HOLD[key]; } }
+function statHoldOwed(t){ t -= STAT_WAIT; if(t <= 0) return 0; const t1 = 1.7; return t < t1 ? 1 + 6*t + 10*t*t : 1 + 6*t1 + 10*t1*t1 + 40*(t - t1); }   // points by the time held
+function statHoldTick(key, h){
+  if(STAT_HOLD[key] !== h) return;
+  const side = UI.duo && UI.duo.sides[h.hero ?? 0];
+  if(UI.panel !== 'char' && !(side && side.panel === 'char')) return statHoldStop(key);
+  if(h.pad){ let held = false; try{ const gp = navigator.getGamepads(); held = h.pad.some(i => { const b = gp[i] && gp[i].buttons[0]; return b && (b.pressed || b.value > 0.5); }); }catch(e){}
+    if(!held) return statHoldStop(key); }   // the pad's ✕/A let go (read here, so a slow frame never cuts the hold short)
+  if(UI.duo && h.hero != null) duoActive(h.hero);
+  if(h.hero != null && G.heroes && G.P !== G.heroes[h.hero]) return statHoldStop(key);
+  const owe = Math.floor(statHoldOwed((performance.now() - h.t0)/1000)) - h.done;
+  if(owe > 0){ const q = h.done % 4 !== 0; h.done += owe; if(!addStat(h.s, owe, q)) return statHoldStop(key); }
+  h.t = setTimeout(() => statHoldTick(key, h), 30);
+}
+addEventListener('pointerdown', e => {
+  if(!e.isTrusted || (e.button && e.button !== 0)) return;   // (a pad's press is sent as a made-up pointerdown: the pad has its own hold, coop.js padMenuIn)
+  const b = e.target && e.target.closest ? e.target.closest('#modal .btn.pl[data-stat]') : null; if(!b) return;
+  const sd = b.closest('.side[data-hero]'); statHoldStart('m' + e.pointerId, b.dataset.stat, sd ? +sd.dataset.hero : null, false);
+}, true);
+for(const t of ['pointerup', 'pointercancel']) addEventListener(t, e => statHoldStop('m' + e.pointerId), true);
+addEventListener('blur', () => { for(const k in STAT_HOLD) if(k[0] === 'm') statHoldStop(k); });
 // a skill's numbers at rank r (gear's +skills added), with its twist (side 'a' or 'b'; by default the one the hero picked)
 function skillNumbers(sk, r, side){
   const P = G.P, rr = r + P.d.powers.allskills, s = 1 + 0.22*(rr - 1), avg = P.d.avg, cd = skillCdFor(sk, rr).toFixed(1);
@@ -9664,7 +9775,7 @@ function renderJournal(){
   return panelShell('Journal', h);
 }
 function renderMenu(){
-  return panelShell('Paused', `<div class="mbtns" style="width:100%"><button class="btn" onclick="closePanel()">Resume</button>${VO.num ? `<button class="btn" onclick="voStop();refreshPanel()">Stop Narration</button>` : ''}<button class="btn" onclick="saveGame();toast('Game saved.','#a7f070');closePanel()">Save Game</button><button class="btn" onclick="UI.panel='saves';refreshPanel()">Load Game</button><button class="btn" onclick="UI.panel='settings';refreshPanel()">Settings</button>${CHEAT ? `<button class="btn" onclick="UI.panel='cheats';refreshPanel()">Cheats</button>` : ''}<button class="btn" onclick="UI.panel='help';UI.helpTab=null;refreshPanel()">Help &amp; FAQ</button><button class="btn" onclick="openReport()">Report a Bug / Share an Idea</button><button class="btn red" onclick="quitToMenu()">Save & Quit to Main Menu</button></div>`);
+  return panelShell('Paused', `<div class="mbtns" style="width:100%"><button class="btn" onclick="closePanel()">Resume</button>${VO.num ? `<button class="btn" onclick="voStop();refreshPanel()">Stop Narration</button>` : ''}<button class="btn" onclick="saveGame();toast('Game saved.','#a7f070');closePanel()">Save Game</button><button class="btn" onclick="UI.panel='saves';refreshPanel()">Load Game</button>${typeof coopMenuBtn === 'function' ? coopMenuBtn() : ''}<button class="btn" onclick="UI.panel='settings';refreshPanel()">Settings</button>${CHEAT ? `<button class="btn" onclick="UI.panel='cheats';refreshPanel()">Cheats</button>` : ''}<button class="btn" onclick="UI.panel='help';UI.helpTab=null;refreshPanel()">Help &amp; FAQ</button><button class="btn" onclick="openReport()">Report a Bug / Share an Idea</button><button class="btn red" onclick="quitToMenu()">Save & Quit to Main Menu</button></div>`);
 }
 function slotSummary(d){ const P = d.P, un = P.unlocked || {}; const top = un.malformed ? 'malformed' : un.nightmare ? 'nightmare' : 'breeze'; return `Lv ${P.lvl} ${CLASSES[P.cls].name} · <span style="color:${DIFFS[top].color}">${DIFFS[top].name}</span> · Depth ${Math.min(10, (P.done || 0) + 1)}`; }
 function renderSaves(){
@@ -10579,14 +10690,14 @@ function helpKeys(){
   return row(`${k('up')} ${k('left')} ${k('down')} ${k('right')}`, 'Move') + row('Mouse', 'Aim; left click attacks') + row('Right click', 'Skill 1')
     + row(`${k('s1')} – ${k('s5')}`, 'Skills in your five slots') + row(k2('dodge'), 'Dodge') + row(k2('interact'), 'Talk, open, read, pick up')
     + row(`${k('hp')} / ${k('mp')}`, 'Health / mana potion') + row(k('oils'), 'Weapon oils') + row(k('portal'), 'Town portal') + (BIND.mount ? row(k2('mount'), 'Ride, or get off') : '')
-    + row(k2('inv'), 'Bag') + row(k('char'), 'Character') + row(k('skills'), 'Skill tree') + row(k('journal'), 'Journal') + row(k('map'), 'Full map') + row(k('overlay'), 'Map over the screen') + row(`Mouse wheel or ${k('zoom')}`, 'Zoom the camera in and out')
+    + row(k2('inv'), 'Bag') + row(k('char'), 'Character') + (BIND.companion ? row(k('companion'), 'Companion: your mounts') : '') + row(k('skills'), 'Skill tree') + row(k('journal'), 'Journal') + row(k('map'), 'Full map') + row(k('overlay'), 'Map over the screen') + row(`Mouse wheel or ${k('zoom')}`, 'Zoom the camera in and out')
     + row('Esc', 'Pause menu, or close a window') + `<div class="sub" style="margin-top:6px">Change any key in Settings → Controls.</div>`;
 }
 function helpPad(){ return padHelp().replace(/^Controller:\s*/, '').split(' · ').map(s => { const m = /^(.*?)\s+(move|aim|attack|dodge|talk.*|your five skill slots|health potion|mana potion|oils|map|town portal|bag.*|pause|ride.*|in menus.*)$/.exec(s); return m ? `<div class="hrow"><span class="hk">${m[1]}</span><span>${m[2][0].toUpperCase() + m[2].slice(1)}</span></div>` : `<div class="hrow"><span></span><span>${s}</span></div>`; }).join(''); }
 function helpTouch(){
   const row = (keys, what) => `<div class="hrow"><span class="hk">${keys}</span><span>${what}</span></div>`;
   return row('Drag anywhere on the left', 'Move') + row('Big round button', 'Attack (hold to keep swinging)') + row('Small round buttons', 'Your skills') + row('Roll / Dash / Slide', 'Dodge')
-    + (typeof mountsOn === 'function' && mountsOn() ? row('Ride / Off', 'Call your mount, or get off (where it can go)') : '') + row('Talk / Open', 'Shows up when something is close enough') + row('Red / blue flasks', 'Health / mana potion') + row('Top-right icons', 'Settings, bag, character, skills, journal, map') + row('Settings → Camera zoom', 'Get closer to your hero');
+    + (typeof mountsOn === 'function' && mountsOn() ? row('Ride / Off', 'Call your mount, or get off (where it can go)') : '') + row('Talk / Open', 'Shows up when something is close enough') + row('Red / blue flasks', 'Health / mana potion') + row('Top-right icons', `Settings, bag, character, ${typeof companionShown === 'function' && companionShown() ? 'companion, ' : ''}skills, journal, map`) + row('Settings → Camera zoom', 'Get closer to your hero');
 }
 function renderHelp(){
   const tab = UI.helpTab || (isTouch ? 'touch' : 'keys');
@@ -11161,7 +11272,7 @@ function treeDecoHTML(P){
   return h;
 }
 function treeHeadHTML(P){
-  const pts = P.skillPts, hint = isTouch && !(typeof PAD !== 'undefined' && PAD.seen) ? 'Drag to look round · pinch to zoom · tap a node' : p1PadMode() || (coop() && G.heroes.indexOf(P) === 1) ? `Right stick moves · ${padG('L2')} / ${padG('R2')} zoom · ${padG('X')} picks a node` : 'Drag, WASD or the arrows to move · the wheel zooms · click a node';
+  const pts = P.skillPts, hint = isTouch && !(typeof PAD !== 'undefined' && PAD.seen) ? 'Drag to look round · pinch to zoom · tap a node' : p1PadMode() || (coop() && G.heroes.indexOf(P) === 1) ? `Left stick points · right stick moves · ${padG('L2')} / ${padG('R2')} zoom · ${padG('X')} picks a node` : 'Drag, WASD or the arrows to move · the wheel zooms · click a node';
   return `<h2>${coopTag()}Tree of Aranya</h2><span class="tpts${pts > 0 ? '' : ' none'}">${pts > 0 ? `${pts} skill point${pts > 1 ? 's' : ''}` : 'No skill points'}</span>`
     + `<span class="thint">${UI.duo ? 'L1 / R1: Bag · Character · Skills' : hint}</span>`
     + `<button class="tbtn z" onclick="treeZoomBtn(this,-1)" title="Zoom out">−</button><button class="tbtn z" onclick="treeZoomBtn(this,1)" title="Zoom in">+</button><button class="tbtn z" onclick="treeFitBtn(this)" title="The whole tree">⤢</button><button class="tbtn x" onclick="closePanel()" title="Close">✕</button>`;
@@ -11428,6 +11539,23 @@ function treeKey(k, e){
   if(k === 'enter'){ e.preventDefault(); if(UI.sel && UI.sel.tn) treeLearn(); return true; }
   return false;
 }
+// the left stick moves the controller's pointer over the tree freely, like the mouse (Mathis 2026-12-11: no snapping from node to
+// node): speed follows how far the stick leans, and pushing it against the edge of the view pans the tree that way. Only the pointer's
+// place changes (C.x, C.y) and the tree's own translate: nothing new is drawn or kept (iPhone memory, see the drawing notes above).
+function treeCursor(box, C, lx, ly, dt){
+  if(UI.panel !== 'skills') return false;
+  const el = box && (box.matches && box.matches('.treep') ? box : box.querySelector('.treep')), T = el && el._T; if(!T) return false;
+  const m = Math.hypot(lx, ly); if(m < 0.15) return true;
+  const r = T.view.getBoundingClientRect(), a = Math.min(1, (m - 0.15)/0.85), sp = (120 + 1080*a*a)*dt/m;   // gentle near the middle, quick at full lean
+  let x = C.x + lx*sp, y = C.y + ly*sp; const x0 = r.left + 2, x1 = r.right - 2, y0 = r.top + 2, y1 = r.bottom - 2;
+  if(C.x < x0 || C.x > x1 || C.y < y0 || C.y > y1){ x = Math.max(x0, Math.min(x1, C.x)); y = Math.max(y0, Math.min(y1, C.y)); }   // (came from outside: start at the edge)
+  let px = 0, py = 0;
+  if(x < x0){ px = x - x0; x = x0; } else if(x > x1){ px = x - x1; x = x1; }
+  if(y < y0){ py = y - y0; y = y0; } else if(y > y1){ py = y - y1; y = y1; }
+  C.x = x; C.y = y;
+  if(px || py){ const S = T.S, k = 1.6/(treeUZ(T)*S.z); S.anim = null; S.cx += px*k; S.cy += py*k; treeApply(T); }
+  return true;
+}
 // the right stick moves the tree in this box (a co-op side or the whole page), L2 / R2 zoom
 function treePad(box, rx, ry, zoom, dt){
   const el = box && (box.matches && box.matches('.treep') ? box : box.querySelector('.treep')), T = el && el._T; if(!T) return false;
@@ -11544,26 +11672,33 @@ function padHelp(){ const g = GLYPHS[PAD.kind || 'ps'];
   return `Controller: left stick move · right stick aim · ${g.R2} or ${g.X} attack · ${g.O} dodge · ${g.X} talk, open, pick up · ${PAD_GLYPH.join(' ')} your five skill slots · D-pad ↓ health potion · ↑ mana potion · → oils · ← map · ${g.PORTAL}${PAD.kind === 'ps' || !PAD.kind ? ' or R3' : ''} town portal · ${g.OPT} bag (${g.L1}/${g.R1} switch pages) · ${g.CREATE} pause${typeof mountsOn === 'function' && mountsOn() ? ' · L3 ride, or get off' : ''} · in menus: left stick or D-pad move, ${g.X} select, ${g.O} back, right stick scroll`; }
 function p2HUD(){
   const el = $('p2hud'); if(!el) return;
-  const on = coop() && G.state !== 'menu' && !!G.M; el.classList.toggle('hide', !on); if(!on) return;
-  const P = G.heroes[1], C = CLASSES[P.cls], U = ULTIMATES[P.cls];
-  const sl = cleanSlots(P), key = [P.cls, P.lvl, P.name, sl.join(','), C.skills.map(s => P.skills[s.id] ? 1 : 0).join('')].join('|');
-  if(el.dataset.k !== key){ el.dataset.k = key; el.dataset.pots = '';
-    el.innerHTML = `<div class="nm"><b>P2</b> ${esc(P.name)} · Lv ${P.lvl} ${C.name}</div><div class="bar hp"><i></i><span></span></div><div class="bar mp"><i></i><span></span></div>`
-      + `<div class="sks">${sl.map((id, n) => { const sk = slotSkill(P, id); return sk ? `<div class="s${id === 'ult' ? ' u' : ''}${slotOpen(P, id) ? '' : ' off'}"><img src="${skillIconURL(sk)}"><div class="cd"></div><span>${PAD_GLYPH[n]}</span></div>` : `<div class="s empty"><div class="cd"></div><span>${PAD_GLYPH[n]}</span></div>`; }).join('')}</div><div class="pots"></div><div class="dn"></div>`;
+  const on = coop() && G.state !== 'menu' && !!G.M; el.classList.toggle('hide', !on);
+  document.body.classList.toggle('coop2', on && !isTouch); $('p1tag').classList.toggle('hide', !on);   // two heroes: Player 1's belt moves to the left, Player 2's stands on the right
+  if(!on) return;
+  { const H = G.heroes[0]; setHtml($('p1tag'), `<b>P1</b>${esc(H.name)} · Lv ${H.lvl} ${CLASSES[H.cls].name}`); }
+  const P = G.heroes[1], C = CLASSES[P.cls];
+  const sl = cleanSlots(P), key = [P.cls, P.lvl, sl.join(','), C.skills.map(s => P.skills[s.id] ? 1 : 0).join(''), PAD_GLYPH.join('')].join('|');
+  if(el.dataset.k !== key){ el.dataset.k = key;   // the same belt as Player 1's: flask, five skill slots, flask, the XP bar over them
+    asHero(P, () => { el.innerHTML = `<div class="ptag p2"></div><div class="xp"><i></i></div><div class="belt"><div class="flask" id="hpf2"><canvas width="32" height="41"></canvas><div class="v"></div><div class="c"></div></div>`
+      + `<div class="sks">${sl.map((id, n) => { const sk = slotSkill(P, id), k = `<span class="key">${PAD_GLYPH[n]}</span>`; if(!sk) return `<div class="sk empty">${k}</div>`;
+        const ult = id === 'ult', open = ult ? P.lvl >= sk.req : !!P.skills[sk.id];
+        return `<div class="sk${ult ? ' ult' + (open ? '' : ' ultlocked') : open ? '' : ' locked'}"><img src="${skillIconURL(sk)}" draggable="false"><div class="cd"></div><div class="ct"></div>${k}<span class="mn">${manaCost(sk, P)}</span>${ult && !open ? `<span class="lk">Lv ${sk.req}</span>` : ''}</div>`; }).join('')}</div>`
+      + `<div class="flask" id="mpf2"><canvas width="32" height="41"></canvas><div class="v"></div><div class="c"></div></div></div><div class="dn"></div>`; });
   }
-  const hp = Math.max(0, P.hp);
-  el.querySelector('.hp').classList.toggle('poison', P.poisoned > 0); el.querySelector('.hp i').style.width = (100*clamp(hp/P.d.maxhp, 0, 1)) + '%'; el.querySelector('.hp span').textContent = `${Math.ceil(hp)} / ${Math.round(P.d.maxhp)}`;
-  el.querySelector('.mp i').style.width = (100*clamp(P.mp/P.d.maxmp, 0, 1)) + '%'; el.querySelector('.mp span').textContent = `${Math.floor(P.mp)} / ${Math.round(P.d.maxmp)}`;
-  const sks = el.querySelectorAll('.sks .s');
+  setHtml(el.querySelector('.ptag'), `<b>P2</b>${esc(P.name)} · Lv ${P.lvl} ${C.name}` + (P.imbue ? `<span class="oil" style="color:${OILS[P.imbue.k].color}">${esc(OILS[P.imbue.k].name || P.imbue.k)} ${Math.ceil(P.imbue.t)}s</span>` : ''));
+  flaskUpd('hpf2', clamp(P.hp/P.d.maxhp, 0, 1), 'hp', P.poisoned > 0); $('hpf2').classList.toggle('poison', P.poisoned > 0); flaskUpd('mpf2', clamp(P.mp/P.d.maxmp, 0, 1), 'mp', false);
+  setTxt($('hpf2').querySelector('.v'), Math.ceil(Math.max(0, P.hp))); setTxt($('mpf2').querySelector('.v'), Math.floor(P.mp));
+  setTxt($('hpf2').querySelector('.c'), '×' + P.pots.hp); setTxt($('mpf2').querySelector('.c'), '×' + P.pots.mp);
+  setSty(el.querySelector('.xp i'), 'width', (P.lvl >= LEVEL_CAP ? 100 : 100*P.xp/xpNeed(P.lvl)).toFixed(1) + '%');
+  const sks = el.querySelectorAll('.sks .sk');
   asHero(P, () => {
-    sl.forEach((id, n) => { const sk = slotSkill(P, id), el = sks[n]; if(!sk || !el) return;
-      if(id === 'ult'){ const cd = P.cds.ult || 0; el.querySelector('.cd').style.height = (cd > 0 ? 100*cd/ultCd() : 0) + '%'; return; }
-      const cd = P.cds[sk.id] || 0, tot = skillCd(sk); el.querySelector('.cd').style.height = (cd > 0 ? 100*cd/tot : 0) + '%'; el.classList.toggle('nomana', P.mp < manaCost(sk, P) && !!P.skills[sk.id]); });
+    sl.forEach((id, n) => { const sk = slotSkill(P, id), e = sks[n]; if(!sk || !e) return;
+      const ult = id === 'ult', cd = ult ? P.cds.ult || 0 : P.cds[sk.id] || 0, tot = ult ? ultCd() : skillCd(sk), open = ult ? P.lvl >= sk.req : !!P.skills[sk.id];
+      setSty(e.querySelector('.cd'), 'height', (cd > 0 ? 100*cd/tot : 0).toFixed(1) + '%'); setTxt(e.querySelector('.ct'), cd > 0 ? (cd < 1 ? cd.toFixed(1) : Math.ceil(cd)) : '');
+      e.classList.toggle('nomana', open && P.mp < manaCost(sk, P)); if(ult) e.classList.toggle('ready', open && cd <= 0 && P.mp >= manaCost(sk, P)); });
   });
-  const pots = `<span style="color:#ff6a6a">Health ×${P.pots.hp}</span> <span style="color:#7fb4ff">Mana ×${P.pots.mp}</span>` + (P.imbue ? ` <span style="color:${OILS[P.imbue.k].color}">${esc(OILS[P.imbue.k].name || P.imbue.k)} ${Math.ceil(P.imbue.t)}s</span>` : '');
-  if(el.dataset.pots !== pots){ el.dataset.pots = pots; el.querySelector('.pots').innerHTML = pots; }
   const dn = el.querySelector('.dn'); dn.style.display = P.down > 0 ? 'flex' : 'none';
-  if(P.down > 0) dn.textContent = P.revive > 0 ? `Reviving ${Math.round(P.revive*100)}%` : `Fallen · up in ${Math.ceil(DOWN_WAIT - P.downT)}s, or stand beside them`;
+  if(P.down > 0) setTxt(dn, P.revive > 0 ? `Reviving ${Math.round(P.revive*100)}%` : `Fallen · up in ${Math.ceil(DOWN_WAIT - P.downT)}s, or stand beside them`);
 }
 function coopTag(){ if(!coop()) return ''; const i = G.heroes.indexOf(G.P); return i < 0 ? '' : `<span style="color:${HERO_COL[i]}">P${i + 1} · ${esc(G.P.name)}</span> · `; }
 
@@ -11576,7 +11711,31 @@ addEventListener('pointermove', e => { if(e.pointerType === 'mouse' && e.isTrust
 addEventListener('pointerdown', e => { if(e.isTrusted) PAD.kbmT = performance.now(); });
 addEventListener('keydown', e => { PAD.kbmT = performance.now(); });
 addEventListener('gamepadconnected', e => { PAD.seen = true; if(G.state === 'play') toast(`Controller ${e.gamepad.index + 1} connected.`, '#94b0c2'); });
-addEventListener('gamepaddisconnected', e => { if(G.state === 'play') toast(`Controller ${e.gamepad.index + 1} disconnected.`, '#ff8a8a', 4); });
+addEventListener('gamepaddisconnected', e => { if(G.state === 'play' && !(coop() && e.gamepad.index === PAD.p2)) toast(`Controller ${e.gamepad.index + 1} disconnected.`, '#ff8a8a', 4); });
+// Player 2's controller drops out (Mathis 2026-12-11: after a reconnect it steered Player 1): the game stops and asks for it back, and
+// the controller that comes back is Player 2's again, whatever number the browser gives it this time. PAD.lost.p1: the controllers that
+// were Player 1's when it dropped (never taken for Player 2's); PAD.lost.wait: the game is stopped on the notice
+function padLostShow(on){
+  let el = $('padlost'); if(!on){ if(el) el.remove(); return; }
+  if(!el){ el = document.createElement('div'); el.id = 'padlost'; document.body.appendChild(el); }
+  const P = G.heroes && G.heroes[1];
+  el.innerHTML = `<div class="box"><h2>Player 2: controller disconnected</h2><div class="sub">${P ? esc(P.name) + ' is waiting. ' : ''}Reconnect the controller and press <b style="color:#7df9ff">${padG('X')}</b> on it. The game is paused.</div><div class="row" style="justify-content:center"><button class="btn" onclick="padLostSkip()">Play on without it</button><button class="btn" onclick="coopLeave()">Player 2 leaves the game</button></div></div>`;
+}
+function padLostSkip(){ if(PAD.lost){ PAD.lost.wait = false; padLostShow(false); toast('Player 2 can rejoin any time: reconnect the controller and press a button.', HERO_COL[1], 5); } }
+function gamePaused(){ return !!(PAD.lost && PAD.lost.wait); }
+// every frame: has Player 2's controller gone, or come back? Returns true while the game waits on the notice
+function padLostTick(pads){
+  if(!coop() || G.state !== 'play'){ if(PAD.lost){ PAD.lost = null; padLostShow(false); } return false; }
+  if(!PAD.lost){
+    if(PAD.p2 < 0 || pads.some(p => p.i === PAD.p2)) return false;
+    PAD.lost = {wait:true, p1:pads.map(p => p.i)}; const h = G.heroes[1]; if(h.inp){ h.inp.mx = h.inp.my = 0; h.inp.padAtk = h.inp.xHold = false; }
+    PAD.p2 = -2; padLostShow(true); sfx('error'); return true;   // (-2: no controller is Player 2's for now, so none of Player 1's is mistaken for it)
+  }
+  const back = pads.find(p => !PAD.lost.p1.includes(p.i) && (PAD.lost.wait ? p.down(BTN.X) || padUsed(p) : padUsed(p)));
+  if(back){ PAD.p2 = back.i; PAD.p2id = (PAD.ids || {})[back.i] || ''; back.eat[BTN.X] = true; PAD.lost = null; padLostShow(false); sfx('levelup'); toast(`Player 2's controller is back.`, HERO_COL[1], 4); UI.dirty = true; return false; }
+  for(const p of pads) if(!PAD.lost.p1.includes(p.i)) continue; else if(PAD.lost.wait && p.down(BTN.O)){ p.eat[BTN.O] = true; padLostSkip(); }   // Player 1's ○: play on without it
+  return PAD.lost.wait;
+}
 function readPads(){
   if(isTouch && !PAD.seen) return [];   // phones: no polling (and no permission noise in the artifact frame) until a controller actually connects
   let list = []; try{ list = navigator.getGamepads ? Array.from(navigator.getGamepads()) : []; }catch(e){}
@@ -11599,6 +11758,8 @@ function padFrame(dt){
   for(const p of pads) if(padUsed(p)){ PAD.padT = PAD.used[p.i] = now; PAD.lastPad = p.i; }
   padKind();
   if(COOP.lobby) lobbyPads(pads);
+  if(UI.panel === 'p2join' && COOP.mid && COOP.mid.pad < 0) for(const p of pads) if(p.down(BTN.X)){ p.eat[BTN.X] = true; COOP.mid.pad = p.i; sfx('levelup'); PAD.cur.sig = ''; refreshPanel(); break; }   // Player 2 joins a game under way: their ✕
+  if(padLostTick(pads)){ cursorShow(false); cursorShow(false, PAD.cur2); for(const h of party()) clearPad(h); return; }
   if(!pads.length){ cursorShow(false); cursorShow(false, PAD.cur2); return; }
   if(menuUp()){ for(const h of party()) clearPad(h); padMenu(pads, dt); return; }   // padMenu decides whose controller drives what
   cursorShow(false); cursorShow(false, PAD.cur2); PAD.cur.sig = PAD.cur2.sig = '';
@@ -11648,7 +11809,10 @@ function heroInteract(h, o){
 }
 
 // ---------- the controller pointer for menus, shops and dialogs ----------
-const PANEL_CYCLE = ['inv', 'char', 'skills', 'journal', 'map', 'oils'];
+const PANEL_CYCLE = ['inv', 'char', 'companion', 'skills', 'journal', 'map', 'oils'];
+function panelCycle(){ return PANEL_CYCLE.filter(p => p !== 'companion' || (typeof companionShown === 'function' && companionShown(G.P))); }   // L1 / R1: the Companion window once the hero owns a mount (mounts.js)
+// the next page in cyc (d: 1 or -1); from a page cyc leaves out (the Companion window, opened by P with no mount yet), the one after or before its place in full
+function cycStep(full, cyc, cur, d){ let i = cyc.indexOf(cur); if(i < 0){ const j = full.indexOf(cur), k = cyc.findIndex(p => full.indexOf(p) > j); i = (k < 0 ? cyc.length : k) - (d > 0 ? 1 : 0); } return cyc[((i + d) % cyc.length + cyc.length) % cyc.length]; }
 const CLICKABLE = 'button, .btn, [onclick], input, select, .cls, a[href]';
 function cursorPads(pads){
   if(COOP.lobby && COOP.pick){ const own = COOP.pick === 2 ? COOP.p2pad : COOP.p1pad; if(own >= 0) return pads.filter(p => p.i === own); return pads.filter(p => p.i !== COOP.p2pad); }
@@ -11709,7 +11873,7 @@ function padMenuIn(pads, dt, C, box, who, single){
   const tz = (pads.some(p => p.b[BTN.R2]) ? 1 : 0) - (pads.some(p => p.b[BTN.L2]) ? 1 : 0);
   if(UI.panel && (rx || ry || tz) && treePad(box, rx, ry, tz, dt)){}
   else if(ry){ const sc = (C.hot && C.hot.closest('.pb, .slots, .screen')) || box.querySelector('.pb') || box.querySelector('.screen') || box; sc.scrollTop += ry*900*dt; }
-  const dn = k => pads.some(p => p.down(k)), sd = stickStep(C, lx, ly, dt);
+  const dn = k => pads.some(p => p.down(k)), sd = treeCursor(box, C, lx, ly, dt) ? null : stickStep(C, lx, ly, dt);   // (the Tree of Aranya: a free pointer)
   const L = dn(BTN.LEFT) || !!(sd && sd[0] < 0), Rt = dn(BTN.RIGHT) || !!(sd && sd[0] > 0), U = dn(BTN.UP) || !!(sd && sd[1] < 0), D = dn(BTN.DOWN) || !!(sd && sd[1] > 0);
   const hot = C.hot && C.hot.isConnected ? C.hot : null;
   if(hot && hot.matches('input[type=range]') && (L || Rt)){ hot.value = +hot.value + (Rt ? 5 : -5); hot.dispatchEvent(new Event('input', {bubbles:true})); }
@@ -11721,15 +11885,17 @@ function padMenuIn(pads, dt, C, box, who, single){
   if(el !== C.hot){ if(C.hot) C.hot.classList.remove('padhot', 'p2'); C.hot = el; if(el) el.classList.add('padhot'); }
   if(el) el.classList.toggle('p2', p2);
   const duo = !single;
+  if(dn(BTN.X) && el && el.matches('.btn.pl[data-stat]')){ const sd = el.closest('.side[data-hero]');   // holding ✕/A on a stat's + keeps spending (hud.js statHoldStart)
+    statHoldStart('pad' + who, el.dataset.stat, sd ? +sd.dataset.hero : (duo ? who : null), pads.filter(p => p.b[BTN.X]).map(p => p.i)); }
   if(dn(BTN.X)){ if(el){ const sel0 = JSON.stringify(duo ? duoSel(who) : UI.sel); padClick(el, C);
       // picking an item opens its card in the panel's footer: bring the pointer to the card's main button (Equip, Buy...)
       const sel1 = duo ? duoSel(who) : UI.sel, root = duo ? (document.querySelector(`#modal .side[data-hero="${who}"]`) || box) : $('modal');
       if(UI.panel && sel1 && JSON.stringify(sel1) !== sel0){ const b = root.querySelector('.pf .btn.gold, .tcard:not(.hide) .btn.gold') || root.querySelector('.pf .btn'); if(b){ if(!b.closest('.tcard')) b.scrollIntoView({block:'nearest'}); cursorTo(b, C); } } }
     else if(UI.dialog){ const b = $('dlgwrap').querySelectorAll('.btn'); if(b.length === 1) padClick(b[0], C); } }
   else if(dn(BTN.O)){ if(duo){ duoActive(who); if(UI.sel || UI.armSlot){ UI.sel = null; UI.armSlot = null; refreshPanel(); } else closePanel(); } else padBack(box); }
-  else if((dn(BTN.L1) || dn(BTN.R1)) && UI.panel && (duo || PANEL_CYCLE.includes(UI.panel))){
-    if(duo){ duoActive(who); const cyc = DUO_PANELS, i = Math.max(0, cyc.indexOf(UI.panel)); duoTurn(cyc[(i + (dn(BTN.R1) ? 1 : cyc.length - 1)) % cyc.length]); C.sig = ''; }
-    else { const i = PANEL_CYCLE.indexOf(UI.panel), n = PANEL_CYCLE[(i + (dn(BTN.R1) ? 1 : 5)) % 6]; openPanel(n); C.sig = ''; } }
+  else if((dn(BTN.L1) || dn(BTN.R1)) && UI.panel && (duo || PANEL_CYCLE.includes(UI.panel))){ const d = dn(BTN.R1) ? 1 : -1;
+    if(duo){ duoActive(who); duoTurn(cycStep(DUO_PANELS, duoCycle(), UI.panel, d)); C.sig = ''; }
+    else { openPanel(cycStep(PANEL_CYCLE, panelCycle(), UI.panel, d)); C.sig = ''; } }
   else if(UI.panel && (dn(BTN.OPT) || dn(BTN.TOUCH) || (UI.panel === 'menu' && dn(BTN.CREATE)))) closePanel();
 }
 function navTo(box, d, C = PAD.cur){
@@ -11752,26 +11918,37 @@ function padBack(box){
 }
 
 // ================= couch co-op lobby =================
-const COOP = {lobby:false, p1pad:-1, p2pad:-1, s1:null, s2:null, pick:0};
+const COOP = {lobby:false, p1pad:-1, p2pad:-1, s1:null, s2:null, j1:false, j2:false, pick:0};
 function showCoop(){
   auInit(); sfx('click'); menuScene('dim');
-  if(!COOP.lobby){ COOP.lobby = true; COOP.p1pad = p1PadMode() ? PAD.lastPad : -1; if(COOP.p2pad === COOP.p1pad) COOP.p2pad = -1; }
+  // a fresh lobby every time (Mathis 2026-12-11): nobody is in and no hero is chosen until each player presses their button to join,
+  // then picks a saved hero or makes a new one. Nothing is remembered from the last game
+  if(!COOP.lobby){ COOP.lobby = true; COOP.p1pad = COOP.p2pad = -1; COOP.s1 = COOP.s2 = null; COOP.j1 = COOP.j2 = false; }
   COOP.pick = 0; renderCoop();
 }
 function coopSlotName(s){ const d = s == null ? null : loadSlot(s); return d ? `${esc(d.P.name)} · Lv ${d.P.lvl} ${CLASSES[d.P.cls].name}` : 'No hero chosen'; }
+function coopJoin(n, pad){   // Player n is in: on controller pad, or (Player 1 only) on the keyboard and mouse
+  if(COOP['j' + n]) return; COOP['j' + n] = true; COOP['p' + n + 'pad'] = pad; sfx('levelup'); PAD.cur.sig = ''; renderCoop();
+}
 function renderCoop(){
-  const p = (n, s, pad) => `<div class="cp" style="border-color:${HERO_COL[n - 1]}"><h3 style="color:${HERO_COL[n - 1]}">Player ${n}</h3>`
-    + `<div class="sub">${n === 1 ? (COOP.p1pad >= 0 ? `Controller ${COOP.p1pad + 1}` : 'Keyboard & mouse (or any other controller)') : pad >= 0 ? `Controller ${pad + 1}` : `<span class="blink">Press ${padG('X')} on a second controller to join</span>`}</div>`
-    + `${s != null ? `<img src="${heroFace(loadSlot(s).P.cls, 2)}">` : '<div class="noh"></div>'}<div class="hn">${coopSlotName(s)}</div>`
-    + `<button class="btn${s == null ? ' gold' : ''}" onclick="coopPick(${n})">${s == null ? 'Choose hero' : 'Change hero'}</button></div>`;
-  screen(`<h2 class="st">Couch Co-op</h2><div class="sub" style="text-align:center;max-width:620px">Two heroes on one screen. Each player brings a hero from the save slots, and each hero keeps their own gear, levels and loot. Player 1's story and depths lead the way.</div>`
+  const p = (n, s, pad) => { const j = COOP['j' + n], col = HERO_COL[n - 1];
+    let h = `<div class="cp${j ? '' : ' wait'}" style="border-color:${col}"><h3 style="color:${col}">Player ${n}</h3>`;
+    if(!j) return h + `<div class="sub"><span class="blink">Press ${padG('X')} to join</span></div><div class="noh"></div><div class="hn">${n === 1 ? 'on your controller, or' : 'on a second controller'}</div>`
+      + (n === 1 ? `<button class="btn gold" data-pmain onclick="coopJoin(1,-1)">Join with keyboard</button>` : '') + `</div>`;
+    return h + `<div class="sub">${pad >= 0 ? `Controller ${pad + 1}` : 'Keyboard & mouse'}</div>`
+      + `${s != null ? `<img src="${heroFace(loadSlot(s).P.cls, 2)}">` : '<div class="noh"></div>'}<div class="hn">${coopSlotName(s)}</div>`
+      + `<button class="btn${s == null ? ' gold' : ''}" onclick="coopPick(${n})">${s == null ? 'Choose hero' : 'Change hero'}</button></div>`; };
+  screen(`<h2 class="st">Couch Co-op</h2><div class="sub" style="text-align:center;max-width:620px">Two heroes on one screen. Each player joins, then brings a hero from the save slots or makes a new one. Each hero keeps their own gear, levels and loot. Player 1's story and depths lead the way.</div>`
     + `<div class="coop2">${p(1, COOP.s1, COOP.p1pad)}${p(2, COOP.s2, COOP.p2pad)}</div>`
-    + `<div class="row" style="margin-top:14px;justify-content:center"><button class="btn" onclick="COOP.lobby=false;showMainMenu()">Back</button><button class="btn gold" style="font-size:26px" onclick="coopStart()">Start</button></div>`
+    + `<div class="row" style="margin-top:14px;justify-content:center"><button class="btn" data-pback onclick="COOP.lobby=false;showMainMenu()">Back</button><button class="btn gold" style="font-size:26px" onclick="coopStart()">Start</button></div>`
     + `<div class="sub ctl">${padHelp()}</div>`);
 }
 function lobbyPads(pads){
-  if(COOP.pick || COOP.p2pad >= 0) return;
-  for(const p of pads) if(p.i !== COOP.p1pad && p.down(BTN.X)){ COOP.p2pad = p.i; p.eat[BTN.X] = true; sfx('levelup'); PAD.cur.sig = ''; renderCoop(); break; }
+  if(COOP.pick || (COOP.j1 && COOP.j2)) return;
+  for(const p of pads){ if(!p.down(BTN.X)) continue;
+    if(!COOP.j1 && p.i !== COOP.p2pad){ p.eat[BTN.X] = true; coopJoin(1, p.i); break; }        // the first press: Player 1
+    if(COOP.j1 && !COOP.j2 && p.i !== COOP.p1pad){ p.eat[BTN.X] = true; coopJoin(2, p.i); break; }   // another controller: Player 2
+  }
 }
 function coopPick(n){
   sfx('click'); COOP.pick = n; const other = n === 1 ? COOP.s2 : COOP.s1;
@@ -11791,16 +11968,21 @@ function coopMadeHero(slot, cls, name){
   stSet(saveKey(slot), JSON.stringify({v:2, time:Date.now(), P:{...P, d:undefined}}));
   COOP['s' + n] = slot; sfx('portal'); showCoop();
 }
+// a saved hero made ready to play as the second hero
+function guestHero(d, slot){
+  const P2 = migratePlayer(d.P); P2.buffs = []; P2.cds = {}; P2.invuln = 0; P2.atkT = 0; P2.flash = 0; P2.down = 0; derive(P2); P2.hp = P2.d.maxhp; P2.mp = P2.d.maxmp;
+  P2.slot = slot; P2.inp = {mx:0, my:0, attack:false, mouseAim:false, mouseWorld:null, mouseScreen:null, padAtk:false}; return P2;
+}
 function freshHero(P){ return P.lvl <= 1 && !P.done && !Object.keys(P.talked || {}).length; }
 function coopStart(){
+  if(!COOP.j1){ toastScreen(`Player 1: press ${padG('X')} on your controller to join, or choose the keyboard.`); sfx('error'); return; }
+  if(!COOP.j2 || COOP.p2pad < 0){ toastScreen(`Player 2: press ${padG('X')} on a second controller to join.`); sfx('error'); return; }
   if(COOP.s1 == null || COOP.s2 == null){ toastScreen('Choose a hero for both players.'); sfx('error'); return; }
-  if(COOP.p2pad < 0){ toastScreen(`Player 2: press ${padG('X')} on a second controller to join.`); sfx('error'); return; }
   const d1 = loadSlot(COOP.s1), d2 = loadSlot(COOP.s2); if(!d1 || !d2) return;
   const fresh = freshHero(d1.P);
-  PAD.p2 = COOP.p2pad; COOP.lobby = false; COOP.pick = 0;
+  PAD.p2 = COOP.p2pad; PAD.p2id = (PAD.ids || {})[PAD.p2] || ''; PAD.lost = null; padLostShow(false); COOP.lobby = false; COOP.pick = 0;
   startLoaded(COOP.s1);
-  const P2 = migratePlayer(d2.P); P2.buffs = []; P2.cds = {}; P2.invuln = 0; P2.atkT = 0; P2.flash = 0; P2.down = 0; derive(P2); P2.hp = P2.d.maxhp; P2.mp = P2.d.maxmp;
-  P2.slot = COOP.s2; P2.inp = {mx:0, my:0, attack:false, mouseAim:false, mouseWorld:null, mouseScreen:null, padAtk:false};
+  const P2 = guestHero(d2, COOP.s2);
   G.P.inp = INPUT1; G.heroes = [G.P, P2];
   if(fresh){ enterMap(G.town, G.town.start.x, G.town.start.y); G.P.lying = P2.lying = 3.2; G.P.face = P2.face = 1; playOpening(G.P.cls, played => { if(played){ G.P.lying = P2.lying = 1.6; } else setTimeout(() => showDialog('', INTRO_TEXT, [{label:'Rise', fn:closeDialog}], 'intro'), 300); }); }
   else placeParty(G.P, G.M);
@@ -11808,6 +11990,78 @@ function coopStart(){
   toast(`Couch co-op: ${G.P.name} and ${P2.name} enter Palli together.`, HERO_COL[1], 5);
 }
 function nearestHero(o){ let b = null, bd = 1e9; for(const h of heroesUp()){ const d = Math.hypot(h.x - o.x, h.y - o.y); if(d < bd){ bd = d; b = h; } } return b; }
+
+// ================= couch co-op, round two (Mathis's "go", 2026-12-11) =================
+function partner(P = G.P){ return coop() ? G.heroes.find(h => h !== P) || null : null; }
+// ---------- giving: an item, gold, Carbon or a potion from one hero's bag to the other's, both ways ----------
+// G.P is the giver (the side of the two bags that was clicked, or whose controller pressed). to: a bag cell of the other hero's to put it in
+function giveItem(i, to){
+  const P = G.P, Q = partner(P), it = P.inv[i]; if(!Q || !it) return false;
+  let j = to != null && !Q.inv[to] ? to : Q.inv.indexOf(null);
+  if(j < 0){ const msg = `${Q.name}'s bag is full.`; toast(msg, '#e43b44'); sfx('error'); UI.dndMsg = msg; refreshPanel(); return false; }
+  P.inv[i] = null; Q.inv[j] = it; UI.sel = null; sfx('pickup');
+  toast(`${P.name} gave ${itemName(it)} to ${Q.name}.`, rarityDef(it.rarity || 'typical').color, 3);
+  if(P.sortBy) autoSort(P); if(Q.sortBy) asHero(Q, () => autoSort(Q)); saveGame(); uiDirty(); if(UI.panel) refreshPanel(); return true;
+}
+const GIVE = {gold:{get:P => P.gold, n:100, label:'100 gold', word:'gold'}, half:{get:P => P.gold, label:'Half the gold', word:'gold'}, carbon:{get:P => P.carbon, n:10, label:'10 Carbon', word:'Carbon'},
+  hp:{get:P => P.pots.hp, n:1, label:'Health potion', word:'health potion'}, mp:{get:P => P.pots.mp, n:1, label:'Mana potion', word:'mana potion'}};
+function giveSome(k){
+  const P = G.P, Q = partner(P), D = GIVE[k]; if(!Q || !D) return false;
+  let n = Math.min(D.get(P), k === 'half' ? Math.ceil(P.gold/2) : D.n); if(n <= 0){ sfx('error'); return false; }
+  if(k === 'hp' || k === 'mp'){ if(Q.pots[k] >= 10){ toast(`${Q.name} cannot carry more of those.`, '#e43b44'); sfx('error'); return false; } P.pots[k] -= n; Q.pots[k] += n; }
+  else if(k === 'carbon'){ P.carbon -= n; Q.carbon += n; } else { P.gold -= n; Q.gold += n; }
+  sfx(k === 'gold' || k === 'half' ? 'coin' : 'pickup'); toast(`${P.name} gave ${k === 'hp' || k === 'mp' ? 'a ' + D.word : n + ' ' + D.word} to ${Q.name}.`, '#ffcd75', 2.5);
+  saveGame(); uiDirty(); if(UI.panel) refreshPanel(); return true;
+}
+function giveRow(){   // under the purse, in the two bags side by side
+  const P = G.P, Q = partner(P); if(!Q || !UI.duo) return '';
+  const b = k => `<button class="btn sm" onclick="giveSome('${k}')"${GIVE[k].get(P) > 0 ? '' : ' disabled'}>${GIVE[k].label}</button>`;
+  return `<div class="giverow"><span class="sub">Give ${esc(Q.name)}</span>${b('gold')}${b('half')}${b('hp')}${b('mp')}${b('carbon')}</div>`;
+}
+function giveBtn(i){ const Q = partner(); return Q && UI.duo ? `<button class="btn" onclick="giveItem(${i})">Give to ${esc(Q.name)}</button>` : ''; }
+// ---------- "better for your partner": would this piece be an upgrade for that hero? (the game's own measure: eqTarget's) ----------
+function betterFor(it, H){
+  if(!it || !H || !it.slot || it.pet || isStone(it)) return false;
+  if((it.cls && it.cls !== H.cls) || (it.req || 1) > H.lvl) return false;
+  const tgt = eqTarget(it, H); if(!tgt) return false; const cur = H.eq[tgt]; if(!cur) return true; if(cur === it) return false;
+  const score = x => x.slot === 'weapon' ? itMin(x) + itMax(x) : itemValue(x);
+  return score(it) > score(cur)*1.03;
+}
+function partnerTag(it, P = G.P){ const Q = partner(P); return Q && betterFor(it, Q) && !betterFor(it, P) ? Q : null; }   // better for them and not for me
+// ---------- Player 2 joins or leaves a game under way ----------
+function canJoinMid(){ return !coop() && G.state === 'play' && !!G.P && !!G.M && (!isTouch || PAD.seen); }
+function openP2Join(){ COOP.mid = {pad:-1}; UI.panel = 'p2join'; UI.sel = null; sfx('click'); refreshPanel(); $('modal').classList.remove('hide'); }
+function renderP2Join(){
+  const M = COOP.mid || (COOP.mid = {pad:-1});
+  if(M.pad < 0) return panelShell('Player 2 joins', `<div style="text-align:center;padding:18px 8px"><div style="font-size:26px;color:${HERO_COL[1]}" class="blink">Player 2: press ${padG('X')} on your controller</div><div class="sub" style="margin-top:10px">The game is paused. Player 1 keeps the keyboard and mouse, and any other controller.</div><div class="row" style="justify-content:center;margin-top:16px"><button class="btn" data-pback onclick="UI.panel='menu';refreshPanel()">Back</button></div></div>`);
+  let h = `<div class="sub" style="margin-bottom:6px;color:${HERO_COL[1]}">Controller ${M.pad + 1} is Player 2's. Choose a hero:</div><div class="slots" style="width:100%">`;
+  for(let s = 0; s < HERO_SLOTS; s++){ const d = loadSlot(s);
+    if(s === G.slot) continue;
+    if(d) h += `<div class="slot"><img src="${heroFace(d.P.cls, 2)}"><div style="flex:1"><div style="color:var(--gold);font-size:22px">${esc(d.P.name)}</div><div>${slotSummary(d)}</div></div><button class="btn gold" onclick="coopJoinMid(${s})">Choose</button></div>`;
+    else h += `<div class="slot"><div style="flex:1" class="sub">Hero slot ${s + 1}: a new hero</div>${Object.keys(CLASSES).map(k => `<button class="btn sm" onclick="coopJoinMid(${s},'${k}')">${CLASSES[k].name}</button>`).join('')}</div>`; }
+  return panelShell('Player 2 joins', h + `</div><div class="row" style="margin-top:10px"><button class="btn" data-pback onclick="UI.panel='menu';refreshPanel()">Back</button></div>`);
+}
+if(typeof PANEL_FN !== 'undefined') PANEL_FN.p2join = renderP2Join;
+function coopJoinMid(slot, cls){
+  const M = COOP.mid; if(!M || M.pad < 0 || coop() || slot === G.slot) return;
+  if(cls && !loadSlot(slot)){ const N = newPlayer(cls, (typeof DEFAULT_NAMES !== 'undefined' && DEFAULT_NAMES[cls]) || CLASSES[cls].name); stSet(saveKey(slot), JSON.stringify({v:2, time:Date.now(), P:{...N, d:undefined}})); }
+  const d = loadSlot(slot); if(!d) return;
+  const P2 = guestHero(d, slot), H = G.P; H.inp = INPUT1; G.heroes = [H, P2];
+  PAD.p2 = M.pad; PAD.p2id = (PAD.ids || {})[M.pad] || ''; PAD.lost = null; COOP.mid = null;
+  closePanel(); placeParty(H, G.M); P2.face = H.face; saveGame(); uiDirty();
+  sfx('portal'); fxSpr('revive_sc', P2.x, P2.y, 42, 0.9, {follow:P2, wrap:true}); toast(`${P2.name} joins ${H.name}.`, HERO_COL[1], 5);
+}
+function coopLeave(){
+  if(!coop()) return; const P2 = G.heroes[1], H = G.heroes[0];
+  saveGame();   // their hero goes back to its slot as it is
+  if(UI.panel) closePanel(); G.heroes = null; G.P = H; INPUT = INPUT1; UI.owner = UI.padOwner = null; PAD.p2 = -1; PAD.lost = null; padLostShow(false);
+  for(const p of G.projs) if(p.owner === P2) p.owner = null; for(const f of G.fx) if(f.owner === P2) f.owner = null; for(const m of (G.M && G.M.monsters) || []) if(m.tgt === P2) m.tgt = null;
+  burst(P2.x, P2.y - 8, 24, ['#7df9ff', '#d8f8ff', '#5fa8ff'], 60, -30, 0.8); sfx('portal'); uiDirty(); toast(`${P2.name} leaves. Their hero is saved.`, HERO_COL[1], 5);
+}
+function coopMenuBtn(){   // the pause menu's line for it
+  if(coop()) return `<button class="btn" onclick="coopLeave()">Player 2 Leaves</button>`;
+  return canJoinMid() ? `<button class="btn" onclick="openP2Join()">Player 2 Joins</button>` : '';
+}
 
 // ================= title screen =================
 // ChatGPT's title, now in two layers: the background (assets/menu_bg3.webp: the ruined gate, the chains and the eye) and the lettering
@@ -12129,6 +12383,7 @@ addEventListener('keydown', e => {
   if(UI.dialog){ if(a === 'interact' || k === ' ' || k === 'enter'){ if(CUT.on){ cutNext(); return; } const b = document.querySelector('.note [data-pmain]') || document.querySelector('#dlgopts .btn, .note .btn'); if(b) b.click(); } return; }   // (data-pmain: a book's Turn the page, hud.js notePage)
   const PANEL_OF = {inv:'inv', char:'char', skills:'skills', journal:'journal', map:'map', oils:'oils'};
   if(PANEL_OF[a]){ UI.panel === PANEL_OF[a] ? closePanel() : openPanel(PANEL_OF[a]); return; }
+  if(a === 'companion'){ if(typeof openCompanion === 'function') openCompanion(); return; }   // the Companion window (mounts.js)
   if(a === 'hud'){ e.preventDefault(); if(!e.repeat) setNoHud(!UI.noHud); return; }   // hide or show the HUD (clean screenshots and videos)
   if(a === 'overlay'){ e.preventDefault(); if(!e.repeat){ UI.mapOver = !UI.mapOver; saveSettings(); } return; }   // the map in the middle of the screen
   if(UI.panel === 'skills' && treeKey(k, e)) return;   // the Tree of Aranya: + and - zoom, 0 shows it whole, Enter learns (tree.js)
@@ -12215,7 +12470,7 @@ function loop(now){
       if(joy.id !== null){ INPUT.mx = joy.x; INPUT.my = joy.y; }
       if(INPUT.mouseScreen) INPUT.mouseWorld = screenToWorld(INPUT.mouseScreen.x, INPUT.mouseScreen.y);
       padFrame(dt);
-      if((G.state === 'play' || G.state === 'dead') && !UI.panel && !UI.dialog) update(dt);
+      if((G.state === 'play' || G.state === 'dead') && !UI.panel && !UI.dialog && !gamePaused()) update(dt);   // (gamePaused: Player 2's controller dropped out, coop.js)
       if(UI.dialog) G.dlgT = (G.dlgT || 0) + dt;   // the world stands still in a conversation; the one talking keeps talking on this clock (render.js npcTalkT)
       else if(!UI.dialog) for(const h of party()) if(h.lying > 0) h.lying -= dt;
       if(G.state !== 'menu'){ if(!UI.panel || (now - (G.drawnAt || 0) > 100 && !(UI.panel === 'skills' && !UI.duo))){ G.drawnAt = now; render(); } updateHUD(dt); p2HUD(); shadeWatch(ms0); }   // behind an open panel the game stands still: 10 pictures a second are plenty (none behind the Tree of Aranya: it covers the window)
